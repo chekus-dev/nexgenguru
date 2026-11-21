@@ -1,6 +1,5 @@
 .env
 
 .env
-app
 data/
 run.sh
