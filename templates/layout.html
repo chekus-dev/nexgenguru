@@ -92,7 +92,7 @@
             </div>
         </div>
 
-        <!-- Mobile Dropdown Menu (Hidden by default, toggled by hamburger) -->
+        <!-- Mobile Dropdown Menu -->
         <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-gray-100">
             <div class="px-4 py-4 space-y-2">
                 <a href="/" class="block px-4 py-3 rounded-xl text-gray-700 font-semibold hover:bg-indigo-50 hover:text-brand-primary transition-colors">Home</a>
@@ -129,7 +129,8 @@
                 </form>
             </div>
 
-            <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-gray-500 text-sm">
+            <!-- ✅ CHANGED: Now centered vertically -->
+            <div class="flex flex-col items-center gap-4 text-gray-500 text-sm">
                 <div>&copy; 2025 {{ .Site.Company }}. All rights reserved.</div>
                 <div class="flex gap-6">
                     <a href="/contact" class="hover:text-brand-primary transition-colors">Contact Us</a>
@@ -157,7 +158,6 @@
             iconClose.classList.toggle('hidden');
         });
 
-        // Optional: Close menu when a link is clicked
         mobileMenu.querySelectorAll('a').forEach(link => {
             link.addEventListener('click', () => {
                 mobileMenu.classList.add('hidden');

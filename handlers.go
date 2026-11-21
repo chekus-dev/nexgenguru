@@ -24,12 +24,36 @@ type Application struct {
 	Received time.Time `json:"received"`
 }
 
+// ✅ UPDATED: Post struct with blog fields
 type Post struct {
-	Title, Slug, Body string
-	Date              time.Time
+	Title    string
+	Slug     string
+	Body     string
+	Excerpt  string
+	ImageURL string
+	Category string
+	ReadTime int
+	Date     time.Time
 }
 
-var posts = []Post{}
+// ✅ UPDATED: Sample blog post
+var posts = []Post{
+	{
+		Title:    "How AI is Changing the Creative Industry in Nigeria",
+		Slug:     "ai-changing-creative-industry-nigeria",
+		Excerpt:  "Discover how young Nigerians are using AI tools to build successful freelance careers and automate their creative workflows.",
+		ImageURL: "https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=1000&auto=format&fit=crop",
+		Category: "AI & Tech",
+		ReadTime: 5,
+		Date:     time.Now(),
+		Body: `<p class="mb-6">Artificial Intelligence is not just a buzzword anymore. In Nigeria, a new wave of young creatives is leveraging AI to supercharge their output, from generating stunning visuals to writing compelling copy in seconds.</p>
+		<h3 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Why AI Matters for Creatives</h3>
+		<p class="mb-6">Instead of replacing human creativity, AI acts as a powerful assistant. It handles the repetitive tasks, allowing creators to focus on high-level strategy and unique storytelling.</p>
+		<p class="mb-6">At NexGen Guru, our <strong>AI-Integrated Content Creation</strong> course teaches students how to use tools like Midjourney, ChatGPT, and RunwayML to build portfolios that stand out.</p>
+		<blockquote class="border-l-4 border-indigo-600 pl-4 italic text-gray-600 my-8">"The students who embrace AI early will be the ones leading the creative economy in the next 5 years."</blockquote>
+		<p class="mb-6">Ready to master these tools? Check out our courses and start building your future today.</p>`,
+	},
+}
 
 type pageData struct {
 	Title   string
@@ -46,13 +70,21 @@ type pageData struct {
 
 var pages = map[string]*template.Template{}
 
+// ✅ UPDATED: Register safeHTML for rendering blog content
 func loadPages() {
+	funcMap := template.FuncMap{
+		"add":      func(a, b int) int { return a + b },
+		"sub":      func(a, b int) int { return a - b },
+		"safeHTML": func(s string) template.HTML { return template.HTML(s) },
+	}
+	
 	for _, n := range []string{"home", "about", "courses", "schools", "apply", "testimonials", "blog", "post", "contact"} {
-		pages[n] = template.Must(template.ParseFiles("templates/layout.html", "templates/"+n+".html"))
+		tmpl := template.New("root").Funcs(funcMap)
+		pages[n] = template.Must(tmpl.ParseFiles("templates/layout.html", "templates/"+n+".html"))
 	}
 }
 
-// ✅ FIXED: render now preserves custom Site data if it was set before calling render
+// render preserves custom Site data if it was set before calling render
 func render(w http.ResponseWriter, name string, status int, d pageData) {
 	t, ok := pages[name]
 	if !ok {
@@ -95,15 +127,14 @@ func SchoolHandler(w http.ResponseWriter, r *http.Request) {
 	render(w, "schools", http.StatusOK, pageData{Title: "For Schools"})
 }
 
-// UPDATED: TestimonialHandler now fetches testimonials from the database
+// TestimonialHandler fetches testimonials from the database
 func TestimonialHandler(w http.ResponseWriter, r *http.Request) {
 	testimonials, err := getTestimonials(r.Context())
 	if err != nil {
 		log.Println("fetch testimonials:", err)
-		testimonials = []Testimonial{} // Fallback to empty slice if error
+		testimonials = []Testimonial{}
 	}
 	
-	// Create a copy of site info and override the testimonials
 	siteCopy := site
 	siteCopy.Testimonials = testimonials
 	
