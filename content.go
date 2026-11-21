@@ -5,6 +5,7 @@ import "net/url"
 type Course struct {
 	Num   int
 	Title string
+	Desc  string
 }
 
 // No price field on purpose: every course says "Contact for Price".
@@ -56,13 +57,13 @@ var site = SiteInfo{
 	PriceLabel:  "Contact for Price",
 
 	Courses: []Course{
-		{1, "AI-Integrated Content Creation"},
-		{2, "Graphic Design & Digital Branding"},
-		{3, "Audio Editing & Sound Engineering"},
-		{4, "Digital & AI-Supported Music Production"},
-		{5, "Video Editing & Motion Graphics"},
-		{6, "Professional Subtitling & Captioning"},
-		{7, "Digital Entrepreneurship & Freelancing"},
+		{1, "AI-Integrated Content Creation", "Master AI tools to generate high-quality digital content, automate workflows, and build a standout portfolio."},
+		{2, "Graphic Design & Digital Branding", "Create stunning visuals, design logos, and build strong brand identities for businesses and clients."},
+		{3, "Audio Editing & Sound Engineering", "Learn to mix, master, and engineer professional-grade audio tracks using industry-standard software."},
+		{4, "Digital & AI-Supported Music Production", "Produce chart-topping beats using DAWs and cutting-edge AI tools to elevate your sound."},
+		{5, "Video Editing & Motion Graphics", "Edit professional videos, add stunning motion graphics, and tell compelling visual stories."},
+		{6, "Professional Subtitling & Captioning", "Provide accurate, timed captions and subtitles for global video platforms and content creators."},
+		{7, "Digital Entrepreneurship & Freelancing", "Learn how to monetize your skills, find high-paying clients, and build a profitable digital business."},
 	},
 	Delivery: []Option{
 		{"School Clubs", "On-campus after-school programs."},
