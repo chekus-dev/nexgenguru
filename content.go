@@ -53,7 +53,7 @@ var site = SiteInfo{
 	Phone:       "0806 596 7978",
 	Email:       "jameskungwa@gmail.com",
 	WhatsApp:    "2348065967978",
-	MapEmbedURL: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15758.019612835146!2d8.513233900000001!3d7.7325255!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x10516681a12d2e8f%3A0x6b2c6a6d3e6b8c0!2sMakurdi%2C%20Benue%20State!5e0!3m2!1sen!2sng!4v1700000000000!5m2!1sen!2sng",
+	MapEmbedURL: "https://www.google.com/maps?q=No.+18+Atomkpera+Road,+Ankpa+Quarters,+Opp.+Kismet+Hotel,+Makurdi&output=embed",
 	PriceLabel:  "Contact for Price",
 
 	Courses: []Course{
