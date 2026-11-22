@@ -1,29 +1,99 @@
 {{ define "admin_content" }}
 <div class="w-full max-w-md">
-    <div class="bg-white rounded-3xl shadow-2xl p-10">
-        <div class="text-center mb-8">
-            <div class="w-16 h-16 bg-brand-primary rounded-2xl mx-auto flex items-center justify-center text-white font-extrabold text-2xl mb-4">NG</div>
-            <h1 class="text-2xl font-extrabold text-gray-900">Admin Portal</h1>
-            <p class="text-gray-500 text-sm mt-1">NexGen Guru Consulting</p>
-        </div>
-
-        {{ if .Error }}
-        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm font-semibold">
-            {{ .Error }}
-        </div>
-        {{ end }}
-
-        <form action="/admin/login" method="POST" class="space-y-5">
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Password</label>
-                <input type="password" name="password" required autofocus
-                    class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-primary outline-none transition-all">
+    <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+        
+        <!-- Gradient Header with Fancy Logo -->
+        <div class="bg-gradient-to-br from-brand-primary via-indigo-600 to-purple-700 p-10 text-center relative overflow-hidden">
+            <!-- Decorative blobs -->
+            <div class="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -mr-20 -mt-20"></div>
+            <div class="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full -ml-16 -mb-16"></div>
+            
+            <div class="relative">
+                <!-- Fancy Hexagon Logo -->
+                <div class="w-20 h-20 mx-auto mb-4 relative flex items-center justify-center">
+                    <div class="absolute inset-0 bg-white/30 rounded-full blur-xl"></div>
+                    <svg viewBox="0 0 100 100" class="w-20 h-20 relative z-10" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="logoGradLogin" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FFFFFF" />
+                                <stop offset="100%" stop-color="#E0E7FF" />
+                            </linearGradient>
+                            <linearGradient id="sparkGradLogin" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FFD700" />
+                                <stop offset="100%" stop-color="#F0C14B" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M50 2 L93 26 L93 74 L50 98 L7 74 L7 26 Z" fill="url(#logoGradLogin)" />
+                        <path d="M30 65 V35 L50 55 V65" stroke="#4F46E5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <path d="M55 35 H65 A10 10 0 0 1 75 45 V50 A10 10 0 0 1 65 60 H58 A10 10 0 0 1 48 50" stroke="#4F46E5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <path d="M75 25 L78 32 L85 35 L78 38 L75 45 L72 38 L65 35 L72 32 Z" fill="url(#sparkGradLogin)" />
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-extrabold text-white">Admin Portal</h1>
+                <p class="text-indigo-100 text-sm font-medium mt-1">NexGen Guru Consulting</p>
             </div>
-            <button type="submit" class="w-full py-4 rounded-xl text-base font-bold text-white bg-brand-primary hover:bg-indigo-700 transition-all shadow-lg">
-                Login
-            </button>
-        </form>
+        </div>
+
+        <!-- Login Form -->
+        <div class="p-10">
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-gray-900">Welcome back</h2>
+                <p class="text-sm text-gray-500 mt-1">Enter your password to continue.</p>
+            </div>
+
+            {{ if .Error }}
+            <div role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-5 text-sm font-semibold flex items-center gap-2">
+                <svg class="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                {{ .Error }}
+            </div>
+            {{ end }}
+
+            <form action="/admin/login" method="POST" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Password</label>
+                    <div class="relative">
+                        <input type="password" name="password" id="admin-password" required autofocus
+                            class="w-full px-4 py-3 pr-12 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none transition-all text-sm"
+                            placeholder="••••••••">
+                        <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 transition-colors" aria-label="Show password">
+                            <svg id="eye-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                            <svg id="eye-closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full py-3.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-brand-primary to-indigo-600 hover:from-indigo-600 hover:to-purple-600 transition-all shadow-lg shadow-indigo-200 hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+                    Login to Dashboard
+                </button>
+            </form>
+        </div>
     </div>
-    <p class="text-center text-gray-500 text-xs mt-6">© 2025 NexGen Guru Consulting</p>
+    <p class="text-center text-gray-400 text-xs mt-6">© 2025 NexGen Guru Consulting. All rights reserved.</p>
 </div>
+
+<!-- Password Visibility Toggle Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const passwordInput = document.getElementById('admin-password');
+        const toggleBtn = document.getElementById('toggle-password');
+        const eyeOpen = document.getElementById('eye-open');
+        const eyeClosed = document.getElementById('eye-closed');
+
+        if (toggleBtn && passwordInput) {
+            toggleBtn.addEventListener('click', function() {
+                const isPassword = passwordInput.type === 'password';
+                passwordInput.type = isPassword ? 'text' : 'password';
+                eyeOpen.classList.toggle('hidden');
+                eyeClosed.classList.toggle('hidden');
+                this.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+            });
+        }
+    });
+</script>
 {{ end }}

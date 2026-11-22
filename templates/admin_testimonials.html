@@ -4,86 +4,110 @@
         <h1 class="text-3xl font-extrabold text-gray-900">Testimonials</h1>
         <p class="text-gray-500 mt-1">Edit student reviews and choose which ones appear publicly.</p>
     </div>
-    <a href="/admin/history" class="text-sm font-bold text-indigo-600 hover:text-indigo-800">View saved versions →</a>
+    <a href="/admin/history" class="text-sm font-bold text-indigo-600 hover:text-indigo-800 transition-colors">
+        View saved versions →
+    </a>
 </div>
 
 {{ if .Message }}
-<div role="status" class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-6 font-semibold">{{ .Message }}</div>
-{{ end }}
-{{ if .DBError }}
-<div role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 font-semibold">{{ .DBError }}</div>
+<div role="status" class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-6 font-semibold flex items-center gap-2">
+    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    {{ .Message }}
+</div>
 {{ end }}
 
-<div class="grid grid-cols-1 2xl:grid-cols-2 gap-6">
+{{ if .DBError }}
+<div role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 font-semibold flex items-center gap-2">
+    <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    {{ .DBError }}
+</div>
+{{ end }}
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     {{ range .Testimonials }}
-    <form data-admin-editor data-admin-search-item action="/admin/testimonials/save" method="POST" class="group relative overflow-hidden bg-white rounded-3xl shadow-sm border border-gray-200 hover:border-indigo-200 hover:shadow-xl transition-all duration-300">
+    <form data-admin-editor data-admin-search-item action="/admin/testimonials/save" method="POST" class="group bg-white rounded-3xl shadow-sm border border-gray-200 hover:border-indigo-200 hover:shadow-xl transition-all duration-300 flex flex-col">
         <input type="hidden" name="id" value="{{ .ID }}">
-        <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-indigo-50 group-hover:bg-indigo-100/70 transition-colors"></div>
-        <div class="relative p-6 sm:p-7">
+        
+        <div class="p-6 sm:p-8 flex-grow">
+            <!-- Header: Avatar, Name, Status -->
             <div class="flex items-start justify-between gap-4 mb-6">
                 <div class="flex items-center gap-4 min-w-0">
-                    <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-indigo-600 to-teal-500 text-white flex items-center justify-center text-xl font-extrabold shadow-lg shadow-indigo-200">
-                        ★
+                    <div class="w-12 h-12 shrink-0 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-lg font-bold shadow-md">
+                        {{ if .Name }}{{ slice .Name 0 1 }}{{ else }}?{{ end }}
                     </div>
                     <div class="min-w-0">
-                        <div class="text-xs font-bold uppercase tracking-widest text-indigo-500 mb-1">Student review</div>
-                        <div class="font-extrabold text-gray-900 truncate">{{ .Name }}</div>
-                        <div class="text-xs text-gray-500 mt-1">Submitted {{ .CreatedAt.Format "Jan 02, 2006" }}</div>
+                        <div class="font-extrabold text-gray-900 truncate text-lg">{{ .Name }}</div>
+                        <div class="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            {{ .CreatedAt.Format "Jan 02, 2006" }}
+                        </div>
                     </div>
                 </div>
-                <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold {{ if .IsPublic }}bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200{{ else }}bg-gray-100 text-gray-600 ring-1 ring-gray-200{{ end }}">
-                    <span class="w-1.5 h-1.5 rounded-full {{ if .IsPublic }}bg-emerald-500{{ else }}bg-gray-400{{ end }}"></span>
-                    {{ if .IsPublic }}Published{{ else }}Hidden{{ end }}
+                <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ if .IsPublic }}bg-green-50 text-green-700 border border-green-200{{ else }}bg-gray-100 text-gray-600 border border-gray-200{{ end }}">
+                    <span class="w-1.5 h-1.5 rounded-full {{ if .IsPublic }}bg-green-500{{ else }}bg-gray-400{{ end }}"></span>
+                    {{ if .IsPublic }}Visible{{ else }}Hidden{{ end }}
                 </span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label class="block text-xs font-bold uppercase tracking-wide text-gray-500">Student name
-                    <input name="name" required maxlength="200" value="{{ .Name }}" class="mt-2 w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm font-semibold text-gray-800">
-                </label>
-                <label class="block text-xs font-bold uppercase tracking-wide text-gray-500">Email
-                    <input type="email" name="email" value="{{ .Email }}" class="mt-2 w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm font-semibold text-gray-800">
-                </label>
-                <label class="block text-xs font-bold uppercase tracking-wide text-gray-500">Course
-                    <input name="course" required maxlength="200" value="{{ .Course }}" class="mt-2 w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm font-semibold text-gray-800">
-                </label>
-                <label class="block text-xs font-bold uppercase tracking-wide text-gray-500">Rating
-                    <select name="rating" required class="mt-2 w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm font-semibold text-gray-800">
-                        <option value="1" {{ if eq .Rating 1 }}selected{{ end }}>★☆☆☆☆ — 1 star</option>
-                        <option value="2" {{ if eq .Rating 2 }}selected{{ end }}>★★☆☆☆ — 2 stars</option>
-                        <option value="3" {{ if eq .Rating 3 }}selected{{ end }}>★★★☆☆ — 3 stars</option>
-                        <option value="4" {{ if eq .Rating 4 }}selected{{ end }}>★★★★☆ — 4 stars</option>
-                        <option value="5" {{ if eq .Rating 5 }}selected{{ end }}>★★★★★ — 5 stars</option>
-                    </select>
-                </label>
-            </div>
-
-            <label class="block mt-5 text-xs font-bold uppercase tracking-wide text-gray-500">Review
-                <div class="relative mt-2">
-                    <span class="absolute left-4 top-3 text-3xl leading-none text-indigo-200 font-serif">“</span>
-                    <textarea name="quote" required maxlength="5000" rows="4" class="w-full px-11 py-4 rounded-2xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm leading-relaxed text-gray-700">{{ .Quote }}</textarea>
+            <!-- Inputs Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Name</label>
+                    <input name="name" required maxlength="200" value="{{ .Name }}" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm font-medium text-gray-800">
                 </div>
-            </label>
-        </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Email</label>
+                    <input type="email" name="email" value="{{ .Email }}" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm font-medium text-gray-800">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Course</label>
+                    <input name="course" required maxlength="200" value="{{ .Course }}" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm font-medium text-gray-800">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Rating</label>
+                    <select name="rating" required class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm font-medium text-gray-800 bg-white">
+                        <option value="1" {{ if eq .Rating 1 }}selected{{ end }}>★☆☆☆☆ (1)</option>
+                        <option value="2" {{ if eq .Rating 2 }}selected{{ end }}>★★☆☆☆ (2)</option>
+                        <option value="3" {{ if eq .Rating 3 }}selected{{ end }}>★★★☆☆ (3)</option>
+                        <option value="4" {{ if eq .Rating 4 }}selected{{ end }}>★★★★☆ (4)</option>
+                        <option value="5" {{ if eq .Rating 5 }}selected{{ end }}>★★★★★ (5)</option>
+                    </select>
+                </div>
+            </div>
 
-        <div class="relative flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 bg-gray-50/80 px-6 sm:px-7 py-5">
-            <label class="inline-flex items-center gap-3 text-sm font-semibold text-gray-700 cursor-pointer">
-                <input type="checkbox" name="is_public" value="true" {{ if .IsPublic }}checked{{ end }} class="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                <span>Show on public website</span>
-            </label>
-            <div class="flex items-center gap-2">
-                <button type="reset" class="admin-editor-undo px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-700 hover:bg-gray-100 transition-colors">Undo</button>
-                <button type="submit" formmethod="POST" formaction="/admin/testimonials/delete" formnovalidate class="admin-editor-delete px-4 py-2.5 rounded-xl border border-red-200 bg-white text-sm font-bold text-red-600 hover:bg-red-50 transition-colors">Delete</button>
-                <button type="submit" class="admin-editor-save px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 text-sm font-bold text-white shadow-md shadow-indigo-200 hover:from-indigo-700 hover:to-indigo-600 transition-all">Save changes</button>
+            <!-- Review Textarea -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Review</label>
+                <textarea name="quote" required maxlength="5000" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm font-medium text-gray-700 leading-relaxed resize-y">{{ .Quote }}</textarea>
             </div>
         </div>
-        <p data-editor-feedback class="relative px-6 sm:px-7 pb-4 text-right text-sm" role="status" aria-live="polite"></p>
+
+        <!-- Action Bar -->
+        <div class="bg-gray-50 px-6 sm:px-8 py-4 border-t border-gray-200 flex flex-wrap items-center justify-between gap-4 rounded-b-3xl">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="is_public" value="true" {{ if .IsPublic }}checked{{ end }} class="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                <span class="text-sm font-semibold text-gray-700">Show on website</span>
+            </label>
+            
+            <div class="flex items-center gap-2">
+                <button type="reset" class="admin-editor-undo px-4 py-2 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-700 hover:bg-gray-100 transition-colors">Undo</button>
+                <button type="submit" formmethod="POST" formaction="/admin/testimonials/delete" formnovalidate class="admin-editor-delete px-4 py-2 rounded-lg border border-red-200 bg-white text-xs font-bold text-red-600 hover:bg-red-50 transition-colors">Delete</button>
+                <button type="submit" class="admin-editor-save px-5 py-2 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 transition-all">Save</button>
+            </div>
+        </div>
+        
+        <!-- Feedback Area -->
+        <p data-editor-feedback class="px-6 sm:px-8 pb-4 text-right text-xs font-semibold" role="status" aria-live="polite"></p>
     </form>
     {{ else }}
-    <div class="2xl:col-span-2 bg-gradient-to-br from-indigo-50 via-white to-teal-50 rounded-3xl p-12 text-center border border-indigo-100">
-        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white shadow-sm flex items-center justify-center text-3xl">★</div>
-        <h2 class="text-lg font-extrabold text-gray-900">No testimonials yet</h2>
-        <p class="text-sm text-gray-500 mt-2">Student reviews will appear here when they are submitted.</p>
+    
+    <!-- Empty State -->
+    <div class="lg:col-span-2 bg-white rounded-3xl p-16 text-center border border-dashed border-gray-300">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-500 text-2xl">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+        </div>
+        <h2 class="text-xl font-extrabold text-gray-900">No testimonials yet</h2>
+        <p class="text-sm text-gray-500 mt-2 max-w-md mx-auto">Student reviews will appear here once they are submitted through the public website.</p>
     </div>
     {{ end }}
 </div>

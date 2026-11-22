@@ -4,52 +4,101 @@
         <h1 class="text-3xl font-extrabold text-gray-900">Change History</h1>
         <p class="text-gray-500 mt-1">Restore saved website content, testimonials, applications, newsletter subscribers, or messages.</p>
     </div>
-    <a href="/admin" class="text-sm font-bold text-indigo-600 hover:text-indigo-800">Back to dashboard</a>
+    <a href="/admin" class="text-sm font-bold text-indigo-600 hover:text-indigo-800 transition-colors flex items-center gap-1">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Back to dashboard
+    </a>
 </div>
 
 {{ if .Message }}
-<div role="status" class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-6 font-semibold">{{ .Message }}</div>
-{{ end }}
-{{ if .DBError }}
-<div role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 font-semibold">{{ .DBError }}</div>
+<div role="status" class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-6 font-semibold flex items-center gap-2">
+    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    {{ .Message }}
+</div>
 {{ end }}
 
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+{{ if .DBError }}
+<div role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 font-semibold flex items-center gap-2">
+    <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    {{ .DBError }}
+</div>
+{{ end }}
+
+<div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm">
-            <thead class="bg-gray-50 border-b border-gray-100">
+            <thead class="bg-gray-50 border-b border-gray-200">
                 <tr>
-                    <th class="px-5 py-4 text-left font-bold text-gray-600">Change</th>
-                    <th class="px-5 py-4 text-left font-bold text-gray-600">Saved</th>
-                    <th class="px-5 py-4 text-right font-bold text-gray-600">Action</th>
+                    <th class="px-6 py-3 text-left font-bold text-gray-600 text-xs uppercase tracking-wider">Change</th>
+                    <th class="px-6 py-3 text-left font-bold text-gray-600 text-xs uppercase tracking-wider">Saved</th>
+                    <th class="px-6 py-3 text-right font-bold text-gray-600 text-xs uppercase tracking-wider">Action</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
                 {{ range .Revisions }}
-                <tr>
-                    <td class="px-5 py-4 font-semibold text-gray-900">{{ .Label }}</td>
-                    <td class="px-5 py-4 text-gray-500">{{ .CreatedAt }}</td>
-                    <td class="px-5 py-4 text-right">
-                        <form action="/admin/history/restore" method="POST" class="inline">
-                            <input type="hidden" name="revision_id" value="{{ .ID }}">
-                            <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100">Restore</button>
-                        </form>
-                        <form action="/admin/history/delete" method="POST" class="inline ml-2">
-                            <input type="hidden" name="revision_id" value="{{ .ID }}">
-                            <button type="submit" class="px-4 py-2 rounded-lg border border-red-200 text-red-600 font-bold hover:bg-red-50">Remove</button>
-                        </form>
+                <tr class="hover:bg-gray-50 transition-colors" data-admin-search-item>
+                    <!-- Change Label -->
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 shrink-0 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <div class="font-semibold text-gray-900">{{ .Label }}</div>
+                        </div>
+                    </td>
+
+                    <!-- Timestamp -->
+                    <td class="px-6 py-4 text-gray-500 whitespace-nowrap">
+                        <div class="flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            {{ .CreatedAt }}
+                        </div>
+                    </td>
+
+                    <!-- Actions -->
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-2">
+                            <form action="/admin/history/restore" method="POST" class="inline"
+                                  onsubmit="return confirm('Restore this saved version? The current version will also be saved to history.');">
+                                <input type="hidden" name="revision_id" value="{{ .ID }}">
+                                <button type="submit" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 px-3 py-1.5 rounded-lg transition-colors">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
+                                    Restore
+                                </button>
+                            </form>
+                            <form action="/admin/history/delete" method="POST" class="inline"
+                                  onsubmit="return confirm('Permanently remove this history entry? The saved version will no longer be restorable.');">
+                                <input type="hidden" name="revision_id" value="{{ .ID }}">
+                                <button type="submit" class="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 hover:text-red-800 hover:bg-red-50 px-3 py-1.5 rounded-lg border border-transparent hover:border-red-200 transition-colors">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 {{ else }}
-                <tr><td colspan="3" class="px-5 py-12 text-center text-gray-500">No saved changes yet.</td></tr>
+                <tr>
+                    <td colspan="3" class="px-6 py-16 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-500">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-gray-900">No saved changes yet</h3>
+                        <p class="text-sm text-gray-500 mt-1 max-w-sm mx-auto">Saved versions of website content, testimonials, applications, and messages will appear here.</p>
+                    </td>
+                </tr>
                 {{ end }}
             </tbody>
         </table>
     </div>
 </div>
+
 {{ if .HasMore }}
 <div class="mt-6 flex justify-center">
-    <a href="/admin/history?before={{ .NextBefore }}" class="px-5 py-3 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">Load older changes</a>
+    <a href="/admin/history?before={{ .NextBefore }}" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50 hover:border-indigo-300 transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        Load older changes
+    </a>
 </div>
 {{ end }}
 {{ end }}

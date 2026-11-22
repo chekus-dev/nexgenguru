@@ -1,47 +1,76 @@
 {{ define "admin_content" }}
 <div class="mb-8">
     <h1 class="text-3xl font-extrabold text-gray-900">Subscribers</h1>
-    <p class="text-gray-500 mt-1">All newsletter subscribers.</p>
+    <p class="text-gray-500 mt-1">All newsletter subscribers from your website footer.</p>
 </div>
 
 {{ if .Message }}
-<div role="status" class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-6 font-semibold">
+<div role="status" class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-6 font-semibold flex items-center gap-2">
+    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
     {{ .Message }} <a href="/admin/history" class="underline font-bold">View Change History</a>
 </div>
 {{ end }}
 
 {{ if .DBError }}
-<div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 font-semibold">
+<div role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 font-semibold flex items-center gap-2">
+    <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
     {{ .DBError }}
 </div>
 {{ end }}
 
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+<div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm">
-            <thead class="bg-gray-50 border-b border-gray-100">
+            <thead class="bg-gray-50 border-b border-gray-200">
                 <tr>
-                    <th class="px-6 py-4 text-left font-bold text-gray-600 text-xs uppercase tracking-wider">Email</th>
-                    <th class="px-6 py-4 text-left font-bold text-gray-600 text-xs uppercase tracking-wider">Subscribed</th>
-                    <th class="px-6 py-4 text-right font-bold text-gray-600 text-xs uppercase tracking-wider">Action</th>
+                    <th class="px-6 py-3 text-left font-bold text-gray-600 text-xs uppercase tracking-wider">Email</th>
+                    <th class="px-6 py-3 text-left font-bold text-gray-600 text-xs uppercase tracking-wider">Subscribed</th>
+                    <th class="px-6 py-3 text-right font-bold text-gray-600 text-xs uppercase tracking-wider">Action</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
                 {{ range .Subscribers }}
                 <tr data-admin-search-item class="hover:bg-gray-50 transition-colors">
-                    <td class="px-6 py-4 font-semibold text-gray-900">
-                        {{ if .Email }}<a href="mailto:{{ .Email }}" class="text-indigo-700 hover:text-indigo-900 hover:underline">{{ .Email }}</a>{{ else }}<span class="text-gray-400">No email address</span>{{ end }}
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center text-xs font-bold shadow-sm shrink-0">
+                                {{ if .Email }}{{ slice .Email 0 1 }}{{ else }}?{{ end }}
+                            </div>
+                            <div class="min-w-0">
+                                {{ if .Email }}
+                                    <a href="mailto:{{ .Email }}" class="font-semibold text-gray-900 hover:text-indigo-600 transition-colors truncate block">{{ .Email }}</a>
+                                {{ else }}
+                                    <span class="text-gray-400 italic">No email address</span>
+                                {{ end }}
+                            </div>
+                        </div>
                     </td>
-                    <td class="px-6 py-4 text-gray-500">{{ .CreatedAt.Format "Jan 02, 2006" }}</td>
+                    <td class="px-6 py-4 text-gray-500 whitespace-nowrap">
+                        <div class="flex items-center gap-1">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            {{ .CreatedAt.Format "Jan 02, 2006" }}
+                        </div>
+                    </td>
                     <td class="px-6 py-4 text-right">
-                        <form action="/admin/subscribers/delete" method="POST" class="inline">
+                        <form action="/admin/subscribers/delete" method="POST" class="inline"
+                              onsubmit="return confirm('Delete this newsletter subscriber? It will be saved in Change History and can be restored.');">
                             <input type="hidden" name="id" value="{{ .ID }}">
-                            <button type="submit" class="px-3 py-2 rounded-lg border border-red-200 text-red-600 font-bold hover:bg-red-50 transition-colors">Delete</button>
+                            <button type="submit" class="text-xs font-bold text-red-600 hover:text-red-800 hover:bg-red-50 px-3 py-1.5 rounded-lg border border-transparent hover:border-red-200 transition-colors">
+                                Delete
+                            </button>
                         </form>
                     </td>
                 </tr>
                 {{ else }}
-                <tr><td colspan="3" class="px-6 py-12 text-center text-gray-500">No subscribers yet.</td></tr>
+                <tr>
+                    <td colspan="3" class="px-6 py-16 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-500">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-gray-900">No subscribers yet</h3>
+                        <p class="text-sm text-gray-500 mt-1 max-w-sm mx-auto">Email addresses will appear here once visitors subscribe through the website footer.</p>
+                    </td>
+                </tr>
                 {{ end }}
             </tbody>
         </table>
