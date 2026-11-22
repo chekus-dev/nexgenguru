@@ -4,10 +4,12 @@ import (
 	"bytes" // <-- ADDED
 	"crypto/rand"
 	"encoding/base64"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -43,7 +45,7 @@ func requireAuth(w http.ResponseWriter, r *http.Request) bool {
 var adminPages = map[string]*template.Template{}
 
 func loadAdminPages() {
-	for _, n := range []string{"login", "dashboard", "applications", "messages", "subscribers", "testimonials"} {
+	for _, n := range []string{"login", "dashboard", "applications", "messages", "subscribers", "testimonials", "history"} {
 		adminPages[n] = template.Must(template.ParseFiles("templates/admin_layout.html", "templates/admin_"+n+".html"))
 	}
 }
@@ -126,20 +128,205 @@ func AdminLogoutHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func AdminDashboardHandler(w http.ResponseWriter, r *http.Request) {
-	if !requireAuth(w, r) { return }
-	
+	if !requireAuth(w, r) {
+		return
+	}
+
+	type trendPoint struct {
+		X             int
+		ApplicationsY int
+		MessagesY     int
+		Applications  int
+		Messages      int
+		Label         string
+		ShowLabel     bool
+	}
+	type applicationPreview struct {
+		Name, Course, Location string
+		CreatedAt              time.Time
+	}
+	type messagePreview struct {
+		Name, Email, Interest, Message string
+		CreatedAt                      time.Time
+	}
+
+	days := 30
+	switch r.URL.Query().Get("range") {
+	case "7":
+		days = 7
+	case "90":
+		days = 90
+	}
+
+	renderError := func(err error) {
+		log.Printf("AdminDashboardHandler: %v", err)
+		renderAdmin(w, "dashboard", http.StatusInternalServerError, map[string]interface{}{
+			"LoggedIn": true,
+			"DBError":  "Could not load dashboard data. Please try again later.",
+			"Range":    days,
+		})
+	}
+
+	ctx := r.Context()
 	var appCount, msgCount, subCount, testCount int
-	db.QueryRow("SELECT COUNT(*) FROM applications").Scan(&appCount)
-	db.QueryRow("SELECT COUNT(*) FROM messages").Scan(&msgCount)
-	db.QueryRow("SELECT COUNT(*) FROM subscribers").Scan(&subCount)
-	db.QueryRow("SELECT COUNT(*) FROM testimonials").Scan(&testCount)
-	
+	err := db.QueryRowContext(ctx, `
+		SELECT
+			(SELECT COUNT(*) FROM applications),
+			(SELECT COUNT(*) FROM messages),
+			(SELECT COUNT(*) FROM subscribers),
+			(SELECT COUNT(*) FROM testimonials)`,
+	).Scan(&appCount, &msgCount, &subCount, &testCount)
+	if err != nil {
+		renderError(err)
+		return
+	}
+
+	chartRows, err := db.QueryContext(ctx, `
+		WITH days AS (
+			SELECT generate_series(
+				(CURRENT_DATE - ($1::int - 1))::timestamp,
+				CURRENT_DATE::timestamp,
+				INTERVAL '1 day'
+			)::date AS day
+		),
+		app_counts AS (
+			SELECT created_at::date AS day, COUNT(*) AS count
+			FROM applications
+			WHERE created_at >= CURRENT_DATE - ($1::int - 1)
+			  AND created_at < CURRENT_DATE + 1
+			GROUP BY created_at::date
+		),
+		message_counts AS (
+			SELECT created_at::date AS day, COUNT(*) AS count
+			FROM messages
+			WHERE created_at >= CURRENT_DATE - ($1::int - 1)
+			  AND created_at < CURRENT_DATE + 1
+			GROUP BY created_at::date
+		)
+		SELECT days.day, COALESCE(app_counts.count, 0), COALESCE(message_counts.count, 0)
+		FROM days
+		LEFT JOIN app_counts USING (day)
+		LEFT JOIN message_counts USING (day)
+		ORDER BY days.day`, days)
+	if err != nil {
+		renderError(err)
+		return
+	}
+	var trend []trendPoint
+	rangeAppCount, rangeMsgCount, maxDailyCount := 0, 0, 0
+	for chartRows.Next() {
+		var day time.Time
+		var point trendPoint
+		if err := chartRows.Scan(&day, &point.Applications, &point.Messages); err != nil {
+			chartRows.Close()
+			renderError(err)
+			return
+		}
+		point.Label = day.Format("Jan 02")
+		rangeAppCount += point.Applications
+		rangeMsgCount += point.Messages
+		if dailyCount := point.Applications + point.Messages; dailyCount > maxDailyCount {
+			maxDailyCount = dailyCount
+		}
+		trend = append(trend, point)
+	}
+	if err := chartRows.Err(); err != nil {
+		chartRows.Close()
+		renderError(err)
+		return
+	}
+	if err := chartRows.Close(); err != nil {
+		renderError(err)
+		return
+	}
+
+	if maxDailyCount == 0 {
+		maxDailyCount = 1
+	}
+	var appPath, messagePath []string
+	labelInterval := (days - 1) / 6
+	for i := range trend {
+		point := &trend[i]
+		point.X = 40 + i*640/(days-1)
+		point.ApplicationsY = 190 - point.Applications*160/maxDailyCount
+		point.MessagesY = 190 - point.Messages*160/maxDailyCount
+		point.ShowLabel = i == 0 || i == len(trend)-1 || (labelInterval > 0 && i%labelInterval == 0)
+		appPath = append(appPath, fmt.Sprintf("%d,%d", point.X, point.ApplicationsY))
+		messagePath = append(messagePath, fmt.Sprintf("%d,%d", point.X, point.MessagesY))
+	}
+
+	appRows, err := db.QueryContext(ctx, `
+		SELECT name, course, location, created_at
+		FROM applications
+		ORDER BY created_at DESC
+		LIMIT 5`)
+	if err != nil {
+		renderError(err)
+		return
+	}
+	var recentApplications []applicationPreview
+	for appRows.Next() {
+		var item applicationPreview
+		if err := appRows.Scan(&item.Name, &item.Course, &item.Location, &item.CreatedAt); err != nil {
+			appRows.Close()
+			renderError(err)
+			return
+		}
+		recentApplications = append(recentApplications, item)
+	}
+	if err := appRows.Err(); err != nil {
+		appRows.Close()
+		renderError(err)
+		return
+	}
+	if err := appRows.Close(); err != nil {
+		renderError(err)
+		return
+	}
+
+	messageRows, err := db.QueryContext(ctx, `
+		SELECT name, email, interest, message, created_at
+		FROM messages
+		ORDER BY created_at DESC
+		LIMIT 5`)
+	if err != nil {
+		renderError(err)
+		return
+	}
+	var recentMessages []messagePreview
+	for messageRows.Next() {
+		var item messagePreview
+		if err := messageRows.Scan(&item.Name, &item.Email, &item.Interest, &item.Message, &item.CreatedAt); err != nil {
+			messageRows.Close()
+			renderError(err)
+			return
+		}
+		recentMessages = append(recentMessages, item)
+	}
+	if err := messageRows.Err(); err != nil {
+		messageRows.Close()
+		renderError(err)
+		return
+	}
+	if err := messageRows.Close(); err != nil {
+		renderError(err)
+		return
+	}
+
 	renderAdmin(w, "dashboard", http.StatusOK, map[string]interface{}{
-		"LoggedIn":  true,
-		"AppCount":  appCount,
-		"MsgCount":  msgCount,
-		"SubCount":  subCount,
-		"TestCount": testCount,
+		"LoggedIn":           true,
+		"AppCount":           appCount,
+		"MsgCount":           msgCount,
+		"SubCount":           subCount,
+		"TestCount":          testCount,
+		"Range":              days,
+		"RangeAppCount":      rangeAppCount,
+		"RangeMsgCount":      rangeMsgCount,
+		"Trend":              trend,
+		"ApplicationPath":    strings.Join(appPath, " "),
+		"MessagePath":        strings.Join(messagePath, " "),
+		"RecentApplications": recentApplications,
+		"RecentMessages":     recentMessages,
 	})
 }
 
@@ -183,14 +370,25 @@ func AdminApplicationsHandler(w http.ResponseWriter, r *http.Request) {
 		var a AppRow
 		if err := rows.Scan(&a.ID, &a.Name, &a.Email, &a.Phone, &a.Age, &a.Course, &a.Location, &a.CreatedAt); err != nil {
 			log.Println("AdminApplicationsHandler Scan Error:", err)
-			continue
+			renderAdmin(w, "applications", http.StatusInternalServerError, map[string]interface{}{
+				"LoggedIn": true, "DBError": "Could not load applications.",
+			})
+			return
 		}
 		apps = append(apps, a)
+	}
+	if err := rows.Err(); err != nil {
+		log.Println("AdminApplicationsHandler Rows Error:", err)
+		renderAdmin(w, "applications", http.StatusInternalServerError, map[string]interface{}{
+			"LoggedIn": true, "DBError": "Could not load applications.",
+		})
+		return
 	}
 	
 	renderAdmin(w, "applications", http.StatusOK, map[string]interface{}{
 		"LoggedIn":     true,
 		"Applications": apps,
+		"Message":      map[bool]string{true: "Application deleted and saved in Change History.", false: ""}[r.URL.Query().Get("deleted") == "1"],
 	})
 }
 
@@ -240,6 +438,7 @@ func AdminMessagesHandler(w http.ResponseWriter, r *http.Request) {
 	renderAdmin(w, "messages", http.StatusOK, map[string]interface{}{
 		"LoggedIn": true,
 		"Messages": msgs,
+		"Message":  map[bool]string{true: "Message deleted and saved in Change History.", false: ""}[r.URL.Query().Get("deleted") == "1"],
 	})
 }
 
@@ -278,9 +477,14 @@ func AdminSubscribersHandler(w http.ResponseWriter, r *http.Request) {
 		subs = append(subs, s)
 	}
 	
+	message := ""
+	if r.URL.Query().Get("deleted") == "1" {
+		message = "Subscriber deleted and saved in Change History."
+	}
 	renderAdmin(w, "subscribers", http.StatusOK, map[string]interface{}{
 		"LoggedIn":    true,
 		"Subscribers": subs,
+		"Message":     message,
 	})
 }
 
@@ -329,9 +533,19 @@ func AdminTestimonialsHandler(w http.ResponseWriter, r *http.Request) {
 		tests = append(tests, t)
 	}
 	
+	message := ""
+	switch r.URL.Query().Get("saved") {
+	case "1":
+		message = "Testimonial changes saved."
+	case "":
+		if r.URL.Query().Get("deleted") == "1" {
+			message = "Testimonial deleted. You can restore it from Change History."
+		}
+	}
 	renderAdmin(w, "testimonials", http.StatusOK, map[string]interface{}{
 		"LoggedIn":     true,
 		"Testimonials": tests,
+		"Message":      message,
 	})
 }
 

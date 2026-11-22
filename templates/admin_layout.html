@@ -86,6 +86,10 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
             Testimonials
         </a>
+        <a href="/admin/history" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 font-medium text-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            Change History
+        </a>
     </nav>
 
     <!-- Bottom Actions -->
@@ -112,10 +116,10 @@
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             </button>
             
-            <!-- Optional: Search bar (Desktop only) -->
+            <!-- Search the content currently displayed on this admin page -->
             <div class="hidden md:flex items-center bg-gray-100 px-3 py-1.5 rounded-lg border border-transparent focus-within:border-indigo-300 focus-within:bg-white transition-all">
                 <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                <input type="text" placeholder="Search..." class="bg-transparent border-none outline-none text-sm ml-2 w-48 placeholder-gray-500">
+                <input id="admin-search" type="search" placeholder="Search this page..." aria-label="Search this admin page" class="bg-transparent border-none outline-none text-sm ml-2 w-48 placeholder-gray-500">
             </div>
         </div>
 
@@ -279,6 +283,106 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+    document.querySelectorAll('form[action="/admin/applications/delete"]').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            if (!confirm('Delete this application? It will be saved in Change History and can be restored.')) {
+                e.preventDefault();
+            }
+        });
+    });
+    document.querySelectorAll('form[action="/admin/subscribers/delete"]').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            if (!confirm('Delete this newsletter subscriber? It will be saved in Change History and can be restored.')) {
+                e.preventDefault();
+            }
+        });
+    });
+    document.querySelectorAll('form[action="/admin/messages/delete"]').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            if (!confirm('Remove this message? It will be saved in Change History and can be restored.')) {
+                e.preventDefault();
+            }
+        });
+    });
+    document.querySelectorAll('form[action="/admin/history/restore"]').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            if (!confirm('Restore this saved version? The current version will also be saved to history.')) {
+                e.preventDefault();
+            }
+        });
+    });
+    document.querySelectorAll('form[action="/admin/history/delete"]').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            if (!confirm('Permanently remove this history entry? The saved version will no longer be restorable.')) {
+                e.preventDefault();
+            }
+        });
+    });
+
+    // SAVE / UNDO WEBSITE CONTENT AND TESTIMONIAL EDITORS
+    document.querySelectorAll('form[data-admin-editor]').forEach(form => {
+        const feedback = form.querySelector('[data-editor-feedback]');
+        const undoButton = form.querySelector('.admin-editor-undo');
+
+        if (undoButton && feedback) {
+            form.addEventListener('reset', function () {
+                feedback.textContent = 'Unsaved edits discarded.';
+                feedback.className = 'mt-3 text-right text-sm text-gray-500';
+            });
+        }
+
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const submitButton = event.submitter;
+            const isDelete = submitButton && submitButton.classList.contains('admin-editor-delete');
+            if (isDelete && !confirm('Delete this testimonial? You can restore it later from Change History.')) {
+                return;
+            }
+            const action = submitButton?.formAction || form.action;
+            const method = submitButton?.formMethod || form.method;
+            const originalButtonText = submitButton ? submitButton.textContent : '';
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = isDelete ? 'Deleting...' : 'Saving...';
+            }
+            if (feedback) {
+                feedback.textContent = isDelete ? 'Deleting testimonial...' : 'Saving changes...';
+                feedback.className = 'mt-3 text-right text-sm text-gray-500';
+            }
+
+            try {
+                const response = await fetch(action, {
+                    method: method,
+                    body: new URLSearchParams(new FormData(form)),
+                    credentials: 'same-origin',
+                    headers: { Accept: 'application/json' }
+                });
+                if (response.ok && response.redirected) {
+                    window.location.assign(response.url);
+                    return;
+                }
+                const responseText = await response.text();
+                let message = responseText.trim();
+                try {
+                    const payload = JSON.parse(responseText);
+                    message = payload.error || message;
+                } catch (_) {
+                    // Non-JSON error responses are shown as returned.
+                }
+                throw new Error(message || `${isDelete ? 'Delete' : 'Save'} failed (${response.status}).`);
+            } catch (error) {
+                if (feedback) {
+                    feedback.textContent = error.message || `Could not ${isDelete ? 'delete' : 'save'} changes. Please try again.`;
+                    feedback.className = 'mt-3 text-right text-sm text-red-600';
+                }
+            } finally {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = originalButtonText;
+                }
+            }
+        });
+    });
 
     // 5. ANIMATED NUMBER COUNTERS (Dashboard)
     document.querySelectorAll('.stat-card .text-4xl').forEach(counter => {
@@ -297,31 +401,37 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 30);
     });
 
-    // 6. LIVE SEARCH FILTER FOR TABLES
-    document.querySelectorAll('table').forEach(table => {
-        const rows = table.querySelectorAll('tbody tr');
-        if (rows.length <= 3) return;
+    // 6. SEARCH CONTENT ON THE CURRENT ADMIN PAGE
+    const adminSearch = document.getElementById('admin-search');
+    const searchableItems = Array.from(document.querySelectorAll('[data-admin-search-item]'));
+    const adminMain = document.querySelector('main');
+    if (adminSearch && adminMain && searchableItems.length > 0) {
+        const noSearchResults = document.createElement('p');
+        noSearchResults.className = 'hidden mt-6 text-center text-sm text-gray-500';
+        noSearchResults.setAttribute('role', 'status');
+        noSearchResults.textContent = 'No matching results on this page.';
+        adminMain.appendChild(noSearchResults);
 
-        const searchWrapper = document.createElement('div');
-        searchWrapper.className = 'mb-4';
-        searchWrapper.innerHTML = `
-            <div class="relative">
-                <input type="text" placeholder="Search..." 
-                    class="w-full px-4 py-3 pl-10 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand-primary outline-none transition-all bg-white text-sm">
-                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                </svg>
-            </div>
-        `;
-        table.parentElement.parentElement.insertBefore(searchWrapper, table.parentElement);
+        adminSearch.addEventListener('input', function () {
+            const term = this.value.trim().toLocaleLowerCase();
+            let visibleCount = 0;
 
-        searchWrapper.querySelector('input').addEventListener('input', function () {
-            const term = this.value.toLowerCase();
-            rows.forEach(row => {
-                row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+            searchableItems.forEach(item => {
+                const matches = item.textContent.toLocaleLowerCase().includes(term);
+                item.classList.toggle('hidden', !matches);
+                if (matches) visibleCount++;
             });
+
+            noSearchResults.classList.toggle('hidden', term === '' || visibleCount > 0);
         });
-    });
+
+        adminSearch.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                this.value = '';
+                this.dispatchEvent(new Event('input'));
+            }
+        });
+    }
 
     // 7. COPY-TO-CLIPBOARD FOR EMAILS
     document.querySelectorAll('td').forEach(cell => {

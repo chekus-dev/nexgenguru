@@ -9,8 +9,14 @@
     </div>
 </div>
 
+{{ if .DBError }}
+<div role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 font-semibold">
+    {{ .DBError }}
+</div>
+{{ end }}
+
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-    <a href="/admin/applications" class="stat-card bg-white rounded-2xl p-6 shadow-sm border border-gray-100 block relative overflow-hidden">
+    <a data-admin-search-item href="/admin/applications" class="stat-card bg-white rounded-2xl p-6 shadow-sm border border-gray-100 block relative overflow-hidden">
         <div class="absolute top-0 right-0 w-24 h-24 bg-indigo-50 rounded-full -mr-8 -mt-8"></div>
         <div class="relative">
             <div class="flex items-center justify-between mb-4">
@@ -24,7 +30,7 @@
         </div>
     </a>
 
-    <a href="/admin/messages" class="stat-card bg-white rounded-2xl p-6 shadow-sm border border-gray-100 block relative overflow-hidden">
+    <a data-admin-search-item href="/admin/messages" class="stat-card bg-white rounded-2xl p-6 shadow-sm border border-gray-100 block relative overflow-hidden">
         <div class="absolute top-0 right-0 w-24 h-24 bg-teal-50 rounded-full -mr-8 -mt-8"></div>
         <div class="relative">
             <div class="flex items-center justify-between mb-4">
@@ -38,7 +44,7 @@
         </div>
     </a>
 
-    <a href="/admin/subscribers" class="stat-card bg-white rounded-2xl p-6 shadow-sm border border-gray-100 block relative overflow-hidden">
+    <a data-admin-search-item href="/admin/subscribers" class="stat-card bg-white rounded-2xl p-6 shadow-sm border border-gray-100 block relative overflow-hidden">
         <div class="absolute top-0 right-0 w-24 h-24 bg-amber-50 rounded-full -mr-8 -mt-8"></div>
         <div class="relative">
             <div class="flex items-center justify-between mb-4">
@@ -52,7 +58,7 @@
         </div>
     </a>
 
-    <a href="/admin/testimonials" class="stat-card bg-white rounded-2xl p-6 shadow-sm border border-gray-100 block relative overflow-hidden">
+    <a data-admin-search-item href="/admin/testimonials" class="stat-card bg-white rounded-2xl p-6 shadow-sm border border-gray-100 block relative overflow-hidden">
         <div class="absolute top-0 right-0 w-24 h-24 bg-pink-50 rounded-full -mr-8 -mt-8"></div>
         <div class="relative">
             <div class="flex items-center justify-between mb-4">
@@ -67,29 +73,137 @@
     </a>
 </div>
 
+<!-- Activity Analytics -->
+<section class="mt-10 bg-white rounded-2xl p-6 shadow-sm border border-gray-100" aria-labelledby="activity-heading">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
+        <div>
+            <h2 id="activity-heading" class="text-lg font-bold text-gray-900">Activity overview</h2>
+            <p class="text-sm text-gray-500 mt-1">Daily applications and messages over the selected period.</p>
+        </div>
+        <nav class="flex items-center gap-2" aria-label="Activity date range">
+            <a href="/admin?range=7" aria-pressed="{{ if eq .Range 7 }}true{{ else }}false{{ end }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ if eq .Range 7 }}bg-indigo-600 text-white{{ else }}bg-gray-100 text-gray-600 hover:bg-gray-200{{ end }}">7 days</a>
+            <a href="/admin?range=30" aria-pressed="{{ if eq .Range 30 }}true{{ else }}false{{ end }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ if eq .Range 30 }}bg-indigo-600 text-white{{ else }}bg-gray-100 text-gray-600 hover:bg-gray-200{{ end }}">30 days</a>
+            <a href="/admin?range=90" aria-pressed="{{ if eq .Range 90 }}true{{ else }}false{{ end }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ if eq .Range 90 }}bg-indigo-600 text-white{{ else }}bg-gray-100 text-gray-600 hover:bg-gray-200{{ end }}">90 days</a>
+        </nav>
+    </div>
+
+    <div class="flex flex-wrap gap-x-8 gap-y-2 mb-4 text-sm">
+        <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            <span class="text-gray-500">Applications</span>
+            <strong class="text-gray-900">{{ .RangeAppCount }}</strong>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+            <span class="text-gray-500">Messages</span>
+            <strong class="text-gray-900">{{ .RangeMsgCount }}</strong>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <svg viewBox="0 0 720 230" role="img" aria-label="Daily applications and messages for the last {{ .Range }} days" class="w-full min-w-[560px] h-56">
+            <line x1="40" y1="190" x2="680" y2="190" stroke="#E5E7EB" stroke-width="1"></line>
+            <line x1="40" y1="110" x2="680" y2="110" stroke="#F3F4F6" stroke-width="1"></line>
+            <line x1="40" y1="30" x2="680" y2="30" stroke="#F3F4F6" stroke-width="1"></line>
+            <polyline points="{{ .ApplicationPath }}" fill="none" stroke="#4F46E5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <polyline points="{{ .MessagePath }}" fill="none" stroke="#14B8A6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            {{ range .Trend }}
+            <circle cx="{{ .X }}" cy="{{ .ApplicationsY }}" r="3" fill="#4F46E5"><title>{{ .Label }}: {{ .Applications }} applications</title></circle>
+            <circle cx="{{ .X }}" cy="{{ .MessagesY }}" r="3" fill="#14B8A6"><title>{{ .Label }}: {{ .Messages }} messages</title></circle>
+            {{ if .ShowLabel }}<text x="{{ .X }}" y="216" text-anchor="middle" fill="#9CA3AF" font-size="10">{{ .Label }}</text>{{ end }}
+            {{ end }}
+        </svg>
+    </div>
+</section>
+
+<!-- Recent Activity -->
+<section class="mt-10" aria-labelledby="recent-activity-heading">
+    <div class="flex items-center justify-between mb-4">
+        <h2 id="recent-activity-heading" class="text-lg font-bold text-gray-900">Recent activity</h2>
+    </div>
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+                <h3 class="font-bold text-gray-900">Latest applications</h3>
+                <a href="/admin/applications" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">View all</a>
+            </div>
+            <div class="divide-y divide-gray-100">
+                {{ range .RecentApplications }}
+                <article data-admin-search-item class="px-5 py-4 flex items-start justify-between gap-4">
+                    <div class="min-w-0">
+                        <p class="font-semibold text-sm text-gray-900 truncate">{{ .Name }}</p>
+                        <p class="text-xs text-gray-500 mt-1">{{ .Course }} · {{ .Location }}</p>
+                    </div>
+                    <time class="text-xs text-gray-400 whitespace-nowrap" datetime="{{ .CreatedAt.Format "2006-01-02T15:04:05Z07:00" }}">{{ .CreatedAt.Format "Jan 02, 2006" }}</time>
+                </article>
+                {{ else }}
+                <p class="px-5 py-8 text-center text-sm text-gray-500">No applications yet.</p>
+                {{ end }}
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+                <h3 class="font-bold text-gray-900">Latest messages</h3>
+                <a href="/admin/messages" class="text-xs font-bold text-teal-600 hover:text-teal-800">View all</a>
+            </div>
+            <div class="divide-y divide-gray-100">
+                {{ range .RecentMessages }}
+                <article data-admin-search-item class="px-5 py-4">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <p class="font-semibold text-sm text-gray-900 truncate">{{ .Name }}</p>
+                            <p class="text-xs text-gray-500 mt-1 truncate">{{ .Email }}{{ if .Interest }} · {{ .Interest }}{{ end }}</p>
+                        </div>
+                        <time class="text-xs text-gray-400 whitespace-nowrap" datetime="{{ .CreatedAt.Format "2006-01-02T15:04:05Z07:00" }}">{{ .CreatedAt.Format "Jan 02, 2006" }}</time>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2 line-clamp-2">{{ .Message }}</p>
+                </article>
+                {{ else }}
+                <p class="px-5 py-8 text-center text-sm text-gray-500">No messages yet.</p>
+                {{ end }}
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- Quick Actions -->
 <div class="mt-10">
     <h2 class="text-lg font-bold text-gray-900 mb-4">Quick Actions</h2>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <a href="/admin/applications" class="bg-white rounded-2xl p-5 border border-gray-100 hover:border-indigo-300 hover:shadow-md transition-all flex items-center gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <a data-admin-search-item href="/admin/applications" class="bg-white rounded-2xl p-5 border border-gray-100 hover:border-indigo-300 hover:shadow-md transition-all flex items-center gap-4">
             <div class="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">👀</div>
             <div>
                 <div class="font-bold text-gray-900 text-sm">View Applications</div>
                 <div class="text-xs text-gray-500">See all student applications</div>
             </div>
         </a>
-        <a href="/admin/messages" class="bg-white rounded-2xl p-5 border border-gray-100 hover:border-teal-300 hover:shadow-md transition-all flex items-center gap-4">
+        <a data-admin-search-item href="/admin/messages" class="bg-white rounded-2xl p-5 border border-gray-100 hover:border-teal-300 hover:shadow-md transition-all flex items-center gap-4">
             <div class="w-10 h-10 rounded-lg bg-teal-50 flex items-center justify-center text-teal-600">💬</div>
             <div>
                 <div class="font-bold text-gray-900 text-sm">Read Messages</div>
                 <div class="text-xs text-gray-500">Reply to contact form</div>
             </div>
         </a>
-        <a href="/" class="bg-white rounded-2xl p-5 border border-gray-100 hover:border-pink-300 hover:shadow-md transition-all flex items-center gap-4">
+        <a data-admin-search-item href="/" class="bg-white rounded-2xl p-5 border border-gray-100 hover:border-pink-300 hover:shadow-md transition-all flex items-center gap-4">
             <div class="w-10 h-10 rounded-lg bg-pink-50 flex items-center justify-center text-pink-600">🌐</div>
             <div>
                 <div class="font-bold text-gray-900 text-sm">View Website</div>
                 <div class="text-xs text-gray-500">Go back to public site</div>
+            </div>
+        </a>
+        <a data-admin-search-item href="/admin/subscribers" class="bg-white rounded-2xl p-5 border border-gray-100 hover:border-amber-300 hover:shadow-md transition-all flex items-center gap-4">
+            <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600">✉️</div>
+            <div>
+                <div class="font-bold text-gray-900 text-sm">Manage Subscribers</div>
+                <div class="text-xs text-gray-500">View newsletter signups</div>
+            </div>
+        </a>
+        <a data-admin-search-item href="/admin/testimonials" class="bg-white rounded-2xl p-5 border border-gray-100 hover:border-purple-300 hover:shadow-md transition-all flex items-center gap-4">
+            <div class="w-10 h-10 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600">★</div>
+            <div>
+                <div class="font-bold text-gray-900 text-sm">Review Testimonials</div>
+                <div class="text-xs text-gray-500">Manage student reviews</div>
             </div>
         </a>
     </div>

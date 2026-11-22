@@ -46,9 +46,9 @@ func saveApplication(ctx context.Context, a Application) error {
 	defer cancel()
 
 	_, err := db.ExecContext(ctx,
-		`INSERT INTO applications (name, phone, age, course, location) 
-		 VALUES ($1, $2, $3, $4, $5)`,
-		a.Name, a.Phone, a.Age, a.Course, a.Location)
+		`INSERT INTO applications (name, email, phone, age, course, location)
+		 VALUES ($1, $2, $3, $4, $5, $6)`,
+		a.Name, a.Email, a.Phone, a.Age, a.Course, a.Location)
 	
 	if err != nil {
 		log.Printf("SQL Error (applications): %v\n", err)

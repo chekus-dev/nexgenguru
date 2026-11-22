@@ -4,6 +4,12 @@
     <p class="text-gray-500 mt-1">All newsletter subscribers.</p>
 </div>
 
+{{ if .Message }}
+<div role="status" class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-6 font-semibold">
+    {{ .Message }} <a href="/admin/history" class="underline font-bold">View Change History</a>
+</div>
+{{ end }}
+
 {{ if .DBError }}
 <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 font-semibold">
     {{ .DBError }}
@@ -17,16 +23,25 @@
                 <tr>
                     <th class="px-6 py-4 text-left font-bold text-gray-600 text-xs uppercase tracking-wider">Email</th>
                     <th class="px-6 py-4 text-left font-bold text-gray-600 text-xs uppercase tracking-wider">Subscribed</th>
+                    <th class="px-6 py-4 text-right font-bold text-gray-600 text-xs uppercase tracking-wider">Action</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
                 {{ range .Subscribers }}
-                <tr class="hover:bg-gray-50 transition-colors">
-                    <td class="px-6 py-4 font-semibold text-gray-900">{{ .Email }}</td>
+                <tr data-admin-search-item class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-gray-900">
+                        {{ if .Email }}<a href="mailto:{{ .Email }}" class="text-indigo-700 hover:text-indigo-900 hover:underline">{{ .Email }}</a>{{ else }}<span class="text-gray-400">No email address</span>{{ end }}
+                    </td>
                     <td class="px-6 py-4 text-gray-500">{{ .CreatedAt.Format "Jan 02, 2006" }}</td>
+                    <td class="px-6 py-4 text-right">
+                        <form action="/admin/subscribers/delete" method="POST" class="inline">
+                            <input type="hidden" name="id" value="{{ .ID }}">
+                            <button type="submit" class="px-3 py-2 rounded-lg border border-red-200 text-red-600 font-bold hover:bg-red-50 transition-colors">Delete</button>
+                        </form>
+                    </td>
                 </tr>
                 {{ else }}
-                <tr><td colspan="2" class="px-6 py-12 text-center text-gray-500">No subscribers yet.</td></tr>
+                <tr><td colspan="3" class="px-6 py-12 text-center text-gray-500">No subscribers yet.</td></tr>
                 {{ end }}
             </tbody>
         </table>

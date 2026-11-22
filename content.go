@@ -1,6 +1,9 @@
 package main
 
-import "net/url"
+import (
+	"net/url"
+	"sync"
+)
 
 type Course struct {
 	Num   int
@@ -89,6 +92,20 @@ var site = SiteInfo{
 	Testimonials: []Testimonial{}, // Leave empty for now, the HTML will show a "No Testimonials Yet" state.
 }
 
+var siteMu sync.RWMutex
+
+func currentSite() SiteInfo {
+	siteMu.RLock()
+	defer siteMu.RUnlock()
+	return site
+}
+
+func replaceSite(updated SiteInfo) {
+	siteMu.Lock()
+	defer siteMu.Unlock()
+	site = updated
+}
+
 func (s SiteInfo) WhatsAppLink() string { return "https://wa.me/" + s.WhatsApp }
 
 // Only socials that have a URL, so the page never shows dead links.
@@ -103,8 +120,9 @@ func (s SiteInfo) ActiveSocials() []Social {
 }
 
 func courseTitles() []string {
-	t := make([]string, len(site.Courses))
-	for i, c := range site.Courses {
+	courses := currentSite().Courses
+	t := make([]string, len(courses))
+	for i, c := range courses {
 		t[i] = c.Title
 	}
 	return t

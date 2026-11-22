@@ -93,12 +93,13 @@ func render(w http.ResponseWriter, name string, status int, d pageData) {
 	}
 	
 	// Only override Site if it's empty (preserves custom overrides like testimonials)
+	current := currentSite()
 	if d.Site.Company == "" {
-		d.Site = site
+		d.Site = current
 	}
 	
 	// Always set Courses
-	d.Courses = site.Courses
+	d.Courses = current.Courses
 	
 	var buf bytes.Buffer
 	if err := t.ExecuteTemplate(&buf, "layout", d); err != nil {
@@ -135,7 +136,7 @@ func TestimonialHandler(w http.ResponseWriter, r *http.Request) {
 		testimonials = []Testimonial{}
 	}
 	
-	siteCopy := site
+	siteCopy := currentSite()
 	siteCopy.Testimonials = testimonials
 	
 	render(w, "testimonials", http.StatusOK, pageData{
