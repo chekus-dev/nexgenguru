@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ .Title }} | {{ .Site.Company }}</title>
     
-    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="icon" type="image/png" href="/static/logo.png">
     
     <script>
         // ✅ Load theme BEFORE page renders to prevent flash
@@ -114,22 +114,7 @@
                 <a href="/" class="flex items-center gap-3 group">
                     <div class="relative w-12 h-12 flex items-center justify-center">
                         <div class="absolute inset-0 bg-brand-primary rounded-xl blur-md opacity-30 group-hover:opacity-60 transition-opacity"></div>
-                        <svg viewBox="0 0 100 100" class="w-12 h-12 relative z-10" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#4F46E5" />
-                                    <stop offset="100%" stop-color="#0D9488" />
-                                </linearGradient>
-                                <linearGradient id="sparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#FFD700" />
-                                    <stop offset="100%" stop-color="#F0C14B" />
-                                </linearGradient>
-                            </defs>
-                            <path d="M50 2 L93 26 L93 74 L50 98 L7 74 L7 26 Z" fill="url(#logoGrad)" />
-                            <path d="M30 65 V35 L50 55 V65" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                            <path d="M55 35 H65 A10 10 0 0 1 75 45 V50 A10 10 0 0 1 65 60 H58 A10 10 0 0 1 48 50" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                            <path d="M75 25 L78 32 L85 35 L78 38 L75 45 L72 38 L65 35 L72 32 Z" fill="url(#sparkGrad)" />
-                        </svg>
+                        <img src="/static/logo.png" alt="" class="w-12 h-12 relative z-10 object-contain">
                     </div>
                     <div>
                         <span class="font-extrabold text-lg tracking-tight text-gray-900 block leading-none">NexGen Guru</span>
