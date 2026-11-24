@@ -1,148 +1,111 @@
 {{ define "content" }}
-<!-- Hero Section -->
-<section class="relative overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-teal-50 py-16 lg:py-24">
-    <div class="absolute top-0 left-0 w-96 h-96 bg-indigo-200 rounded-full blur-3xl opacity-30 -translate-x-1/2 -translate-y-1/2"></div>
-    <div class="absolute bottom-0 right-0 w-96 h-96 bg-teal-200 rounded-full blur-3xl opacity-30 translate-x-1/2 translate-y-1/2"></div>
-    
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div class="text-center mb-12">
-            <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-indigo-100 text-brand-primary font-bold text-xs px-4 py-2 rounded-full mb-6 shadow-sm">
-                <span class="w-2 h-2 bg-brand-secondary rounded-full animate-pulse"></span>
-                Get In Touch
+<section class="border-b border-gray-200 bg-white">
+    <div class="mx-auto max-w-7xl px-5 py-14 sm:px-6 lg:px-8 lg:py-18">
+        <p class="text-sm font-bold uppercase tracking-[.16em] text-indigo-600">Contact NexGen Guru</p>
+        <div class="mt-4 grid gap-8 md:grid-cols-[1fr_.65fr] md:items-end">
+            <div>
+                <h1 class="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">How can we help?</h1>
+                <p class="mt-5 max-w-2xl text-lg leading-8 text-gray-600">Contact us about courses, student applications, school programmes, or anything else you’d like to know.</p>
             </div>
-            <h1 class="text-4xl md:text-6xl font-extrabold leading-tight text-gray-900 mb-6">
-                Let's Build Your <span class="relative inline-block">
-                    <span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-teal-500 bg-clip-text text-transparent">Future</span>
-                    <svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 12" fill="none"><path d="M2 10C50 2 150 2 198 10" stroke="url(#contactUnderline)" stroke-width="3" stroke-linecap="round"/><defs><linearGradient id="contactUnderline" x1="0" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#4F46E5"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs></svg>
-                </span>
-            </h1>
-            <p class="text-gray-600 text-lg max-w-2xl mx-auto leading-relaxed">
-                Have questions about our courses, programs, or partnerships? We're here to help.
-            </p>
+            <p class="text-sm leading-6 text-gray-500 md:justify-self-end">We’re based in Makurdi, Benue State, and are happy to hear from learners, families, and schools.</p>
         </div>
+    </div>
+</section>
 
-        <div class="bg-white rounded-[3rem] shadow-2xl border border-gray-100 overflow-hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-2">
-                <!-- Contact Info (Left Side) -->
-                <div class="bg-gradient-to-br from-gray-900 via-indigo-950 to-gray-900 text-white p-10 lg:p-16 flex flex-col justify-between relative overflow-hidden">
-                    <div class="absolute -top-20 -right-20 w-64 h-64 bg-indigo-500 rounded-full opacity-20 blur-3xl"></div>
-                    <div class="absolute bottom-0 left-0 w-64 h-64 bg-teal-500 rounded-full opacity-10 blur-3xl"></div>
-                    
-                    <div class="relative">
-                        <h2 class="text-3xl font-extrabold mb-4">Contact Information</h2>
-                        <p class="text-gray-400 mb-10">Reach out to us directly or fill out the form. We typically respond within 24 hours.</p>
-                        
-                        <div class="space-y-8">
-                            <!-- Address -->
-                            <div class="flex items-start gap-4 group">
-                                <div class="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center shrink-0 group-hover:bg-brand-primary transition-colors">
-                                    <svg class="w-6 h-6 text-indigo-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-xs text-gray-400 uppercase tracking-widest mb-2">Our Location</h4>
-                                    <p class="text-sm leading-relaxed">{{ .Site.Address }}</p>
-                                </div>
-                            </div>
-
-                            <!-- Phone -->
-                            <a href="tel:+2348065967978" class="flex items-start gap-4 group">
-                                <div class="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center shrink-0 group-hover:bg-brand-secondary transition-colors">
-                                    <svg class="w-6 h-6 text-teal-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-xs text-gray-400 uppercase tracking-widest mb-2">Call or WhatsApp</h4>
-                                    <p class="text-sm font-semibold text-white group-hover:text-brand-secondary transition-colors">{{ .Site.Phone }}</p>
-                                </div>
-                            </a>
-
-                            <!-- Email (Clickable) -->
-                            <a href="mailto:{{ .Site.Email }}" class="flex items-start gap-4 group">
-                                <div class="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center shrink-0 group-hover:bg-orange-500 transition-colors">
-                                    <svg class="w-6 h-6 text-orange-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-xs text-gray-400 uppercase tracking-widest mb-2">Email Us</h4>
-                                    <p class="text-sm font-semibold text-white group-hover:text-orange-400 transition-colors">{{ .Site.Email }}</p>
-                                </div>
-                            </a>
-                        </div>
-
-                        <!-- Google Map (Fixed to Makurdi) -->
-                        <div class="mt-10 rounded-2xl overflow-hidden h-56 border-2 border-white/10 shadow-2xl relative group bg-white">
-                            <iframe 
-                                src="{{ .Site.MapEmbedURL }}"
-                                width="100%" height="100%" style="border:0; background-color:#fff;" allowfullscreen="" loading="lazy">
-                            </iframe>
-                        </div>
+<section class="bg-gray-50 py-12 sm:py-16">
+    <div class="mx-auto grid max-w-7xl gap-8 px-5 sm:px-6 lg:grid-cols-[.8fr_1.2fr] lg:px-8">
+        <aside class="space-y-5">
+            <div class="rounded-2xl border border-gray-200 bg-white p-6 sm:p-7">
+                <h2 class="text-lg font-bold text-gray-900">Contact information</h2>
+                <p class="mt-2 text-sm leading-6 text-gray-600">Choose the way that works best for you.</p>
+                <div class="mt-6 space-y-5">
+                    <div class="flex gap-3">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657 13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        </span>
+                        <div><p class="text-xs font-bold uppercase tracking-wider text-gray-500">Visit us</p><p class="mt-1 text-sm leading-6 text-gray-800">{{ .Site.Address }}</p></div>
                     </div>
-
-                    <!-- Socials -->
-                    {{ if .Site.ActiveSocials }}
-                    <div class="mt-10 pt-8 border-t border-white/10 relative">
-                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Connect With Us</p>
-                        <div class="flex flex-wrap gap-3">
-                            {{ range .Site.ActiveSocials }}
-                            <a href="{{ .URL }}" target="_blank" class="px-4 py-2 rounded-full bg-white/5 hover:bg-brand-primary text-xs font-bold transition-all border border-white/10 hover:border-transparent">{{ .Name }}</a>
-                            {{ end }}
-                        </div>
-                    </div>
-                    {{ end }}
-                </div>
-
-                <!-- Contact Form (Right Side) -->
-                <div class="p-10 lg:p-16">
-                    <div class="mb-8">
-                        <div class="inline-block bg-indigo-50 text-indigo-600 font-bold text-xs px-4 py-2 rounded-full mb-4">Send a Message</div>
-                        <h3 class="text-2xl font-extrabold text-gray-900 mb-2">We'd love to hear from you</h3>
-                        <p class="text-gray-500 text-sm">Fill out the form and our team will get back to you within 24 hours.</p>
-                    </div>
-
-                    {{ if .Sent }}
-                    <div class="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 text-green-700 px-6 py-4 rounded-2xl mb-6 font-semibold flex items-center gap-3">
-                        <svg class="w-6 h-6 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Message sent successfully! We will get back to you soon.
-                    </div>
-                    {{ end }}
-
-                    <form action="/contact" method="POST" class="space-y-5">
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
-                            <input type="text" name="name" required value="{{ .Form.name }}" placeholder="John Doe"
-                                class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none transition-all">
-                        </div>
-                        
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
-                                <input type="email" name="email" value="{{ .Form.email }}" placeholder="you@example.com"
-                                    class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none transition-all">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">Phone Number</label>
-                                <input type="tel" name="phone" value="{{ .Form.phone }}" placeholder="0803 000 0000"
-                                    class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none transition-all">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-2">Interest / Course</label>
-                            <input type="text" name="interest" value="{{ .Form.interest }}" placeholder="e.g. Graphic Design, General Enquiry" 
-                                class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none transition-all">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-2">Message</label>
-                            <textarea name="message" required rows="5" placeholder="Tell us how we can help you..."
-                                class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none transition-all">{{ .Form.message }}</textarea>
-                        </div>
-
-                        <button type="submit" class="group w-full py-4 rounded-xl text-base font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 transition-all shadow-xl shadow-indigo-200 hover:-translate-y-0.5 flex items-center justify-center gap-2">
-                            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
-                            Send Message
-                        </button>
-                    </form>
+                    <a href="tel:+2348065967978" class="flex gap-3">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 011.9.63l1.5 4.49a1 1 0 01-.5 1.21l-2.26 1.13a11.04 11.04 0 005.52 5.52l1.13-2.26a1 1 0 011.21-.5l4.49 1.5a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.72 21 3 14.28 3 6V5z"/></svg>
+                        </span>
+                        <div><p class="text-xs font-bold uppercase tracking-wider text-gray-500">Call us</p><p class="mt-1 text-sm font-semibold text-gray-800">{{ .Site.Phone }}</p></div>
+                    </a>
+                    <a href="mailto:{{ .Site.Email }}" class="flex gap-3">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        </span>
+                        <div><p class="text-xs font-bold uppercase tracking-wider text-gray-500">Email us</p><p class="mt-1 break-all text-sm font-semibold text-gray-800">{{ .Site.Email }}</p></div>
+                    </a>
+                    <a href="{{ .Site.WhatsAppLink }}" target="_blank" rel="noopener noreferrer" class="flex gap-3">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-green-50 text-green-700">
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347"/></svg>
+                        </span>
+                        <div><p class="text-xs font-bold uppercase tracking-wider text-gray-500">WhatsApp</p><p class="mt-1 text-sm font-semibold text-gray-800">Message our team</p></div>
+                    </a>
                 </div>
             </div>
+
+            <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+                <iframe src="{{ .Site.MapEmbedURL }}" title="Map showing the NexGen Guru location in Makurdi" class="h-56 w-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            </div>
+
+            {{ if .Site.ActiveSocials }}
+            <div class="rounded-2xl border border-gray-200 bg-white p-6">
+                <h2 class="text-sm font-bold text-gray-900">Follow NexGen Guru</h2>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    {{ range .Site.ActiveSocials }}
+                    <a href="{{ .URL }}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-indigo-300 hover:text-indigo-700">{{ .Name }}</a>
+                    {{ end }}
+                </div>
+            </div>
+            {{ end }}
+        </aside>
+
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10">
+            <div class="mb-7 border-b border-gray-100 pb-6">
+                <h2 class="text-2xl font-extrabold text-gray-900">Send us a message</h2>
+                <p class="mt-2 text-sm leading-6 text-gray-600">Share a few details and we’ll direct your message to the right place.</p>
+            </div>
+
+            {{ if .Sent }}
+            <div class="mb-6 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-800" role="status">
+                <svg class="mt-0.5 h-5 w-5 shrink-0 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 13 4 4L19 7"/></svg>
+                Your message has been received. Thank you for getting in touch.
+            </div>
+            {{ end }}
+
+            <form action="/contact" method="POST" class="space-y-5">
+                <div>
+                    <label for="contact-name" class="mb-2 block text-sm font-semibold text-gray-700">Full name <span class="text-red-600">*</span></label>
+                    <input id="contact-name" type="text" name="name" required autocomplete="name" value="{{ .Form.name }}" placeholder="Your name" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                </div>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="contact-email" class="mb-2 block text-sm font-semibold text-gray-700">Email address <span class="text-gray-400">(optional)</span></label>
+                        <input id="contact-email" type="email" name="email" autocomplete="email" value="{{ .Form.email }}" placeholder="you@example.com" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                    </div>
+                    <div>
+                        <label for="contact-phone" class="mb-2 block text-sm font-semibold text-gray-700">Phone number <span class="text-gray-400">(optional)</span></label>
+                        <input id="contact-phone" type="tel" name="phone" autocomplete="tel" value="{{ .Form.phone }}" placeholder="0803 000 0000" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                    </div>
+                </div>
+                <div>
+                    <label for="contact-interest" class="mb-2 block text-sm font-semibold text-gray-700">What is your message about? <span class="text-gray-400">(optional)</span></label>
+                    <input id="contact-interest" type="text" name="interest" value="{{ .Form.interest }}" placeholder="Course, school partnership, or general enquiry" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                </div>
+                <div>
+                    <label for="contact-message" class="mb-2 block text-sm font-semibold text-gray-700">Message <span class="text-red-600">*</span></label>
+                    <textarea id="contact-message" name="message" required rows="6" placeholder="How can we help?" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm leading-6 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">{{ .Form.message }}</textarea>
+                </div>
+                <div class="border-t border-gray-100 pt-5">
+                    <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto">
+                        Send message
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5 5 5-5 5"/></svg>
+                    </button>
+                    <p class="mt-3 text-xs leading-5 text-gray-500">Your information will only be used to respond to your enquiry.</p>
+                </div>
+            </form>
         </div>
     </div>
 </section>
