@@ -1,31 +1,96 @@
 {{ define "content" }}
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-    <div class="mb-12">
-        <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">Insights & Ideas</h1>
-        <p class="text-gray-500 text-lg">Stay inspired and informed with expert tips, industry trends, and practical advice.</p>
-    </div>
-
-    {{ if .Posts }}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {{ range .Posts }}
-        <article class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow group">
-            <div class="p-8">
-                <time class="text-sm font-semibold text-brand-primary mb-2 block">{{ .Date.Format "Jan 02, 2006" }}</time>
-                <h2 class="text-2xl font-bold text-gray-900 mb-3 group-hover:text-brand-primary transition-colors">
-                    <a href="/blog/{{ .Slug }}">{{ .Title }}</a>
-                </h2>
-                <a href="/blog/{{ .Slug }}" class="inline-flex items-center text-brand-secondary font-bold hover:text-brand-primary mt-4">
-                    Read Article &rarr;
-                </a>
+<section class="relative overflow-hidden bg-[#211f32] text-white">
+    <div class="absolute -right-36 -top-40 h-[32rem] w-[32rem] rounded-full border border-white/10" aria-hidden="true"></div>
+    <div class="absolute -right-16 -top-20 h-[22rem] w-[22rem] rounded-full border border-white/10" aria-hidden="true"></div>
+    <div class="absolute bottom-[-13rem] left-[12%] h-[28rem] w-[28rem] rounded-full bg-[#6259d9]/20 blur-3xl" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:px-6 lg:grid-cols-[1.1fr_.9fr] lg:px-8 lg:py-24">
+        <div>
+            <p class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[.22em] text-[#c7c2ff]">
+                <span class="h-px w-8 bg-[#f2ce6d]"></span>
+                The NexGen journal
+            </p>
+            <h1 class="mt-6 max-w-3xl text-5xl font-extrabold leading-[1.06] tracking-tight sm:text-6xl lg:text-7xl">
+                Ideas for a more
+                <span class="font-serif font-medium italic text-[#f2ce6d]"> creative future.</span>
+            </h1>
+            <p class="mt-7 max-w-2xl text-base leading-7 text-white/70 sm:text-lg">
+                Practical insights on AI, digital creativity, and the skills shaping new opportunities.
+            </p>
+        </div>
+        <div class="rounded-[2rem] border border-white/10 bg-white/[.06] p-6 backdrop-blur sm:p-8">
+            <div class="flex items-center justify-between">
+                <p class="text-xs font-extrabold uppercase tracking-[.16em] text-[#c7c2ff]">From learning to doing</p>
+                <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#f2ce6d] text-xl text-[#26243a]" aria-hidden="true">✦</span>
             </div>
-        </article>
+            <p class="mt-5 text-4xl font-extrabold text-[#f2ce6d]">{{ len .Posts }}</p>
+            <p class="mt-2 text-sm font-semibold text-white/85">Published {{ if eq (len .Posts) 1 }}article{{ else }}articles{{ end }}</p>
+            <p class="mt-3 text-sm leading-6 text-white/60">Explore perspectives and practical guidance from the worlds of technology and creative work.</p>
+            {{ if .Posts }}
+            <a href="#articles" class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#f2ce6d] px-5 py-3 text-sm font-extrabold text-[#29273a] transition hover:-translate-y-0.5 hover:bg-[#ffdf82]">
+                Browse the articles
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5 5 5-5 5"/></svg>
+            </a>
+            {{ end }}
+        </div>
+    </div>
+</section>
+
+<section id="articles" class="bg-[#f8f7f3] py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div class="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <p class="text-xs font-extrabold uppercase tracking-[.2em] text-[#6b62d3]">Read, learn, create</p>
+                <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-[#25233a] sm:text-4xl">Latest articles</h2>
+            </div>
+            <p class="max-w-md text-sm leading-6 text-[#747386]">Ideas and useful perspectives for your next creative or digital project.</p>
+        </div>
+
+        {{ if .Posts }}
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {{ range .Posts }}
+            <article class="group flex h-full flex-col overflow-hidden rounded-[1.7rem] border border-[#e9e7df] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#c9c4ff] hover:shadow-[0_20px_50px_rgba(39,35,78,.10)]">
+                {{ if .ImageURL }}
+                <a href="/blog/{{ .Slug }}" class="block overflow-hidden" aria-label="Read {{ .Title }}">
+                    <img src="{{ .ImageURL }}" alt="" loading="lazy" class="h-56 w-full object-cover transition duration-500 group-hover:scale-105">
+                </a>
+                {{ else }}
+                <div class="flex h-56 items-center justify-center bg-[#e8e4ff]" aria-hidden="true">
+                    <span class="font-serif text-6xl italic text-[#5b53cb]">N.</span>
+                </div>
+                {{ end }}
+                <div class="flex flex-1 flex-col p-6 sm:p-7">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-bold">
+                        {{ if .Category }}<span class="rounded-full bg-[#f0edff] px-3 py-1.5 text-[#5b53cb]">{{ .Category }}</span>{{ end }}
+                        <time class="text-[#777687]">{{ .Date.Format "Jan 02, 2006" }}</time>
+                        {{ if .ReadTime }}<span class="text-[#777687]">{{ .ReadTime }} min read</span>{{ end }}
+                    </div>
+                    <h3 class="mt-5 text-xl font-extrabold leading-snug text-[#29273a] transition-colors group-hover:text-[#5b53cb]">
+                        <a href="/blog/{{ .Slug }}">{{ .Title }}</a>
+                    </h3>
+                    {{ if .Excerpt }}<p class="mt-3 flex-1 text-sm leading-6 text-[#777687]">{{ .Excerpt }}</p>{{ end }}
+                    <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+                        <a href="/blog/{{ .Slug }}" class="inline-flex items-center gap-2 text-sm font-extrabold text-[#5b53cb]">
+                            Read article
+                            <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5 5 5-5 5"/></svg>
+                        </a>
+                        {{ if .YouTubeURL }}
+                        <a href="{{ .YouTubeURL }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-[#eee2e2] px-4 py-2 text-xs font-extrabold text-[#b42335] transition hover:border-[#b42335] hover:bg-[#fff5f5]">
+                            <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
+                            Watch video
+                        </a>
+                        {{ end }}
+                    </div>
+                </div>
+            </article>
+            {{ end }}
+        </div>
+        {{ else }}
+        <div class="rounded-[1.7rem] border border-dashed border-[#d8d5ca] bg-white px-6 py-14 text-center">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f0edff] text-2xl text-[#5b53cb]" aria-hidden="true">✦</div>
+            <h3 class="mt-5 text-xl font-extrabold text-[#29273a]">New ideas are on the way</h3>
+            <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-[#777687]">We’re preparing helpful stories and insights. Check back soon.</p>
+        </div>
         {{ end }}
     </div>
-    {{ else }}
-    <div class="text-center bg-white p-12 rounded-3xl border border-dashed border-gray-300 max-w-2xl mx-auto">
-        <h3 class="text-xl font-bold text-gray-800 mb-2">No Posts Yet</h3>
-        <p class="text-gray-500">We are busy writing amazing content. Check back soon!</p>
-    </div>
-    {{ end }}
 </section>
 {{ end }}

@@ -55,6 +55,24 @@ func TestReadTestimonialProfileImage(t *testing.T) {
 	}
 }
 
+func TestBlogPostRendersBodyHTML(t *testing.T) {
+	loadPages()
+
+	request := httptest.NewRequest(http.MethodGet, "/blog/"+posts[0].Slug, nil)
+	request.SetPathValue("slug", posts[0].Slug)
+	response := httptest.NewRecorder()
+
+	BlogPostHandler(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("BlogPostHandler() status = %d, want %d", response.Code, http.StatusOK)
+	}
+	body := response.Body.String()
+	if !strings.Contains(body, "<h3") || strings.Contains(body, "&lt;h3") {
+		t.Fatal("blog post body HTML was escaped instead of rendered")
+	}
+}
+
 func multipartTestimonialRequest(t *testing.T, content []byte) *http.Request {
 	t.Helper()
 	var body bytes.Buffer

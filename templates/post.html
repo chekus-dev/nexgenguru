@@ -1,14 +1,44 @@
 {{ define "content" }}
-<section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-    <a href="/blog" class="text-brand-primary font-bold hover:underline mb-8 inline-block">&larr; Back to Blog</a>
-    <article class="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-gray-100">
-        <header class="mb-8 border-b border-gray-100 pb-8">
-            <time class="text-sm font-bold text-brand-secondary mb-2 block">{{ .Post.Date.Format "January 02, 2006" }}</time>
-            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight">{{ .Post.Title }}</h1>
-        </header>
-        <div class="prose prose-lg text-gray-600 max-w-none">
-            {{ .Post.Body }}
-        </div>
-    </article>
+<section class="bg-white">
+    <div class="mx-auto max-w-3xl px-5 py-12 sm:px-6 sm:py-16">
+        <a href="/blog" class="inline-flex items-center gap-2 text-sm font-semibold text-[#5b53cb] transition hover:text-[#4940b8]">
+            <svg class="h-4 w-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5 5 5-5 5"/></svg>
+            Back to the blog
+        </a>
+
+        <article class="mt-8">
+            <header class="border-b border-gray-200 pb-8">
+                {{ if .Post.Category }}<p class="text-sm font-bold text-[#5b53cb]">{{ .Post.Category }}</p>{{ end }}
+                <h1 class="mt-3 text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">{{ .Post.Title }}</h1>
+                {{ if .Post.Excerpt }}<p class="mt-5 text-lg leading-8 text-gray-600">{{ .Post.Excerpt }}</p>{{ end }}
+                <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-gray-500">
+                    <time datetime="{{ .Post.Date.Format "2006-01-02" }}">{{ .Post.Date.Format "January 02, 2006" }}</time>
+                    {{ if .Post.ReadTime }}
+                    <span aria-hidden="true">·</span>
+                    <span>{{ .Post.ReadTime }} min read</span>
+                    {{ end }}
+                </div>
+            </header>
+
+            {{ if .Post.ImageURL }}
+            <figure class="mt-8">
+                <img src="{{ .Post.ImageURL }}" alt="" class="aspect-video w-full rounded-2xl bg-gray-100 object-cover">
+            </figure>
+            {{ end }}
+
+            <div class="prose prose-lg mt-9 max-w-none text-gray-700 prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-gray-900 prose-h2:mb-3 prose-h2:mt-10 prose-h2:text-2xl prose-p:leading-8 prose-a:font-semibold prose-a:text-[#5b53cb] prose-strong:text-gray-900 prose-ul:my-5 prose-ul:space-y-2 prose-li:pl-1">
+                {{ .Post.Body | safeHTML }}
+            </div>
+        </article>
+
+        {{ if .Post.YouTubeURL }}
+        <aside class="mt-10 border-t border-gray-200 pt-7">
+            <a href="{{ .Post.YouTubeURL }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 rounded-lg bg-[#c62838] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#a91f2d]">
+                <svg class="h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
+                Watch the full interview
+            </a>
+        </aside>
+        {{ end }}
+    </div>
 </section>
 {{ end }}

@@ -32,32 +32,43 @@ type Application struct {
 
 // ✅ UPDATED: Post struct with blog fields
 type Post struct {
-	Title    string
-	Slug     string
-	Body     string
-	Excerpt  string
-	ImageURL string
-	Category string
-	ReadTime int
-	Date     time.Time
+	Title      string
+	Slug       string
+	Body       string
+	Excerpt    string
+	ImageURL   string
+	Category   string
+	ReadTime   int
+	YouTubeURL string
+	Date       time.Time
 }
 
 // ✅ UPDATED: Sample blog post
 var posts = []Post{
 	{
-		Title:    "How AI is Changing the Creative Industry in Nigeria",
-		Slug:     "ai-changing-creative-industry-nigeria",
-		Excerpt:  "Discover how young Nigerians are using AI tools to build successful freelance careers and automate their creative workflows.",
-		ImageURL: "https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=1000&auto=format&fit=crop",
-		Category: "AI & Tech",
-		ReadTime: 5,
-		Date:     time.Now(),
-		Body: `<p class="mb-6">Artificial Intelligence is not just a buzzword anymore. In Nigeria, a new wave of young creatives is leveraging AI to supercharge their output, from generating stunning visuals to writing compelling copy in seconds.</p>
-		<h3 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Why AI Matters for Creatives</h3>
-		<p class="mb-6">Instead of replacing human creativity, AI acts as a powerful assistant. It handles the repetitive tasks, allowing creators to focus on high-level strategy and unique storytelling.</p>
-		<p class="mb-6">At NexGen Guru, our <strong>AI-Integrated Content Creation</strong> course teaches students how to use tools like Midjourney, ChatGPT, and RunwayML to build portfolios that stand out.</p>
-		<blockquote class="border-l-4 border-indigo-600 pl-4 italic text-gray-600 my-8">"The students who embrace AI early will be the ones leading the creative economy in the next 5 years."</blockquote>
-		<p class="mb-6">Ready to master these tools? Check out our courses and start building your future today.</p>`,
+		Title:      "How AI, Creativity and Technology Can Help Shape Nigeria's Future",
+		Slug:       "ai-changing-creative-industry-nigeria",
+		Excerpt:    "Creative technologist Muhammad Nurudeen Al-Mustafa discusses practical applications of AI, digital innovation, and the importance of human creativity.",
+		ImageURL:   "https://i.ytimg.com/vi/Xz51nzko0Zk/hqdefault.jpg",
+		Category:   "AI & Tech",
+		ReadTime:   4,
+		YouTubeURL: "https://youtu.be/Xz51nzko0Zk?si=F5amNB6jUjcrBHvY",
+		Date:       time.Now(),
+		Body: `<p class="mb-6 text-lg leading-8 text-gray-700">Artificial intelligence is creating new possibilities across creative work and essential services. In an episode of <em>Creative Pulse</em>, host Kadija Muhammad speaks with Muhammad Nurudeen Al-Mustafa, a creative technologist, AI enthusiast, and founder of Box Creative and Digital Solutions, about applying technology to practical challenges in Nigeria.</p>
+		<h2 class="mt-10 mb-4 text-2xl font-extrabold tracking-tight text-gray-900">A career built across disciplines</h2>
+		<p class="mb-6">Al-Mustafa’s professional journey began in Geoinformatics and expanded into geographic information systems (GIS), graphic design, branding, artificial intelligence, and digital strategy. His experience illustrates how combining technical and creative disciplines can help organisations communicate clearly and approach complex problems from new perspectives.</p>
+		<h2 class="mt-10 mb-4 text-2xl font-extrabold tracking-tight text-gray-900">Putting technology to practical use</h2>
+		<p class="mb-4">The conversation explores potential applications of AI and digital tools in areas including:</p>
+		<ul class="mb-6 list-disc space-y-2 pl-6">
+			<li>Education, healthcare, and agricultural services</li>
+			<li>Security, flood prediction, and identifying misinformation</li>
+			<li>Business productivity and digital communication</li>
+		</ul>
+		<p class="mb-6">These examples point to opportunities, not guaranteed outcomes. Effective solutions require reliable information, thoughtful implementation, and a clear understanding of the people and problems they are intended to serve.</p>
+		<h2 class="mt-10 mb-4 text-2xl font-extrabold tracking-tight text-gray-900">Human creativity remains essential</h2>
+		<p class="mb-6">A key theme in the interview is that AI works best as part of a human-led process. Critical thinking, sound judgement, and an understanding of context remain vital—especially when deciding how a tool should be used and whether its results are appropriate.</p>
+		<p class="mb-6">The episode also considers youth empowerment, digital inclusion, entrepreneurship, and the role of design and branding in helping businesses express their ideas. For learners and professionals, the message is practical: develop relevant skills, understand real needs, and use technology with purpose.</p>
+		<p class="mb-6">Watch the full <em>Creative Pulse</em> interview for Al-Mustafa’s perspective and the programme’s Creative Pulse Challenge.</p>`,
 	},
 }
 
