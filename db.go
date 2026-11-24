@@ -49,7 +49,7 @@ func saveApplication(ctx context.Context, a Application) error {
 		`INSERT INTO applications (name, email, phone, age, course, location)
 		 VALUES ($1, $2, $3, $4, $5, $6)`,
 		a.Name, a.Email, a.Phone, a.Age, a.Course, a.Location)
-	
+
 	if err != nil {
 		log.Printf("SQL Error (applications): %v\n", err)
 	}
@@ -57,8 +57,8 @@ func saveApplication(ctx context.Context, a Application) error {
 }
 
 // --- CONTACT MESSAGES ---
-type ContactMessage struct{ 
-	Name, Email, Phone, Interest, Message string 
+type ContactMessage struct {
+	Name, Email, Phone, Interest, Message string
 }
 
 func saveMessage(ctx context.Context, m ContactMessage) error {
@@ -69,7 +69,7 @@ func saveMessage(ctx context.Context, m ContactMessage) error {
 		`INSERT INTO messages (name, email, phone, interest, message) 
 		 VALUES ($1, $2, $3, $4, $5)`,
 		m.Name, m.Email, m.Phone, m.Interest, m.Message)
-	
+
 	if err != nil {
 		log.Printf("SQL Error (messages): %v\n", err)
 	}
@@ -85,23 +85,22 @@ func saveSubscriber(ctx context.Context, email string) error {
 	_, err := db.ExecContext(ctx,
 		`INSERT INTO subscribers (email) VALUES ($1) ON CONFLICT (email) DO NOTHING`,
 		email)
-	
+
 	if err != nil {
 		log.Printf("SQL Error (subscribers): %v\n", err)
 	}
 	return err
 }
 
-
 func saveTestimonial(ctx context.Context, t Testimonial) error {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
 
 	_, err := db.ExecContext(ctx,
-		`INSERT INTO testimonials (name, course, quote, rating) 
-		 VALUES ($1, $2, $3, $4)`,
-		t.Name, t.Course, t.Quote, t.Rating)
-	
+		`INSERT INTO testimonials (name, email, course, quote, rating, profile_image, profile_image_type)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+		t.Name, t.Email, t.Course, t.Quote, t.Rating, t.ProfileImage, t.ProfileImageType)
+
 	if err != nil {
 		log.Printf("SQL Error (testimonials): %v\n", err)
 	}
@@ -116,7 +115,7 @@ func getTestimonials(ctx context.Context) ([]Testimonial, error) {
 	defer cancel()
 
 	rows, err := db.QueryContext(ctx,
-		`SELECT id, name, course, quote, rating 
+		`SELECT id, name, course, quote, rating, profile_image, profile_image_type
 		 FROM testimonials 
 		 WHERE is_public = true 
 		 ORDER BY created_at DESC`)
@@ -128,16 +127,16 @@ func getTestimonials(ctx context.Context) ([]Testimonial, error) {
 	var testimonials []Testimonial
 	for rows.Next() {
 		var t Testimonial
-		if err := rows.Scan(&t.ID, &t.Name, &t.Course, &t.Quote, &t.Rating); err != nil {
+		if err := rows.Scan(&t.ID, &t.Name, &t.Course, &t.Quote, &t.Rating, &t.ProfileImage, &t.ProfileImageType); err != nil {
 			return nil, err
 		}
 		testimonials = append(testimonials, t)
 	}
-	
+
 	// Check for errors from iterating over rows
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	
+
 	return testimonials, nil
 }

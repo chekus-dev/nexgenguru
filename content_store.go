@@ -15,13 +15,15 @@ import (
 var adminContentMu sync.Mutex
 
 type testimonialSnapshot struct {
-	ID       int    `json:"id"`
-	Name     string `json:"name"`
-	Email    string `json:"email"`
-	Course   string `json:"course"`
-	Quote    string `json:"quote"`
-	Rating   int    `json:"rating"`
-	IsPublic bool   `json:"is_public"`
+	ID               int    `json:"id"`
+	Name             string `json:"name"`
+	Email            string `json:"email"`
+	Course           string `json:"course"`
+	Quote            string `json:"quote"`
+	Rating           int    `json:"rating"`
+	ProfileImage     []byte `json:"profile_image,omitempty"`
+	ProfileImageType string `json:"profile_image_type,omitempty"`
+	IsPublic         bool   `json:"is_public"`
 }
 
 type applicationSnapshot struct {
@@ -61,6 +63,8 @@ func initializeAdminContentStore() error {
 			updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 		)`,
 		`ALTER TABLE testimonials ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE testimonials ADD COLUMN IF NOT EXISTS profile_image BYTEA`,
+		`ALTER TABLE testimonials ADD COLUMN IF NOT EXISTS profile_image_type TEXT NOT NULL DEFAULT ''`,
 		`CREATE TABLE IF NOT EXISTS admin_edit_revisions (
 			id BIGSERIAL PRIMARY KEY,
 			entity_type TEXT NOT NULL CHECK (entity_type IN ('site', 'testimonial', 'application', 'subscriber', 'message')),
@@ -159,13 +163,19 @@ func saveAdminTestimonial(ctx context.Context, updated testimonialSnapshot) erro
 
 	var current testimonialSnapshot
 	err = tx.QueryRowContext(ctx, `
-		SELECT id, name, COALESCE(email, ''), course, quote, rating, is_public
+		SELECT id, name, COALESCE(email, ''), course, quote, rating, profile_image, profile_image_type, is_public
 		FROM testimonials WHERE id = $1 FOR UPDATE`, updated.ID,
-	).Scan(&current.ID, &current.Name, &current.Email, &current.Course, &current.Quote, &current.Rating, &current.IsPublic)
+	).Scan(&current.ID, &current.Name, &current.Email, &current.Course, &current.Quote, &current.Rating, &current.ProfileImage, &current.ProfileImageType, &current.IsPublic)
 	if err != nil {
 		return fmt.Errorf("load testimonial: %w", err)
 	}
-	if current == updated {
+	if current.ID == updated.ID &&
+		current.Name == updated.Name &&
+		current.Email == updated.Email &&
+		current.Course == updated.Course &&
+		current.Quote == updated.Quote &&
+		current.Rating == updated.Rating &&
+		current.IsPublic == updated.IsPublic {
 		return nil
 	}
 
@@ -207,9 +217,9 @@ func deleteAdminTestimonial(ctx context.Context, id int) error {
 
 	var current testimonialSnapshot
 	err = tx.QueryRowContext(ctx, `
-		SELECT id, name, COALESCE(email, ''), course, quote, rating, is_public
+		SELECT id, name, COALESCE(email, ''), course, quote, rating, profile_image, profile_image_type, is_public
 		FROM testimonials WHERE id = $1 FOR UPDATE`, id,
-	).Scan(&current.ID, &current.Name, &current.Email, &current.Course, &current.Quote, &current.Rating, &current.IsPublic)
+	).Scan(&current.ID, &current.Name, &current.Email, &current.Course, &current.Quote, &current.Rating, &current.ProfileImage, &current.ProfileImageType, &current.IsPublic)
 	if err != nil {
 		return fmt.Errorf("load testimonial for delete: %w", err)
 	}
@@ -417,14 +427,14 @@ func restoreRevision(ctx context.Context, revisionID int64) error {
 		}
 		var current testimonialSnapshot
 		err := tx.QueryRowContext(ctx, `
-			SELECT id, name, COALESCE(email, ''), course, quote, rating, is_public
+			SELECT id, name, COALESCE(email, ''), course, quote, rating, profile_image, profile_image_type, is_public
 			FROM testimonials WHERE id = $1 FOR UPDATE`, updated.ID,
-		).Scan(&current.ID, &current.Name, &current.Email, &current.Course, &current.Quote, &current.Rating, &current.IsPublic)
+		).Scan(&current.ID, &current.Name, &current.Email, &current.Course, &current.Quote, &current.Rating, &current.ProfileImage, &current.ProfileImageType, &current.IsPublic)
 		if errors.Is(err, sql.ErrNoRows) {
 			if _, err := tx.ExecContext(ctx, `
-				INSERT INTO testimonials (id, name, email, course, quote, rating, is_public)
-				VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-				updated.ID, updated.Name, updated.Email, updated.Course, updated.Quote, updated.Rating, updated.IsPublic); err != nil {
+				INSERT INTO testimonials (id, name, email, course, quote, rating, profile_image, profile_image_type, is_public)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+				updated.ID, updated.Name, updated.Email, updated.Course, updated.Quote, updated.Rating, updated.ProfileImage, updated.ProfileImageType, updated.IsPublic); err != nil {
 				return fmt.Errorf("restore deleted testimonial: %w", err)
 			}
 			if err := tx.Commit(); err != nil {
@@ -446,9 +456,9 @@ func restoreRevision(ctx context.Context, revisionID int64) error {
 		}
 		if _, err := tx.ExecContext(ctx, `
 			UPDATE testimonials
-			SET name = $1, email = $2, course = $3, quote = $4, rating = $5, is_public = $6
-			WHERE id = $7`,
-			updated.Name, updated.Email, updated.Course, updated.Quote, updated.Rating, updated.IsPublic, updated.ID); err != nil {
+			SET name = $1, email = $2, course = $3, quote = $4, rating = $5, profile_image = $6, profile_image_type = $7, is_public = $8
+			WHERE id = $9`,
+			updated.Name, updated.Email, updated.Course, updated.Quote, updated.Rating, updated.ProfileImage, updated.ProfileImageType, updated.IsPublic, updated.ID); err != nil {
 			return fmt.Errorf("restore testimonial: %w", err)
 		}
 		if err := tx.Commit(); err != nil {

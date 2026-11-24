@@ -37,9 +37,13 @@
                 </div>
                 <blockquote class="mt-5 flex-grow text-base leading-7 text-gray-700">“{{ .Quote }}”</blockquote>
                 <div class="mt-6 flex items-center gap-3 border-t border-gray-100 pt-5">
+                    {{ if .ProfileImage }}
+                    <img src="/testimonials/{{ .ID }}/image" alt="Profile picture of {{ .Name }}" class="h-10 w-10 rounded-full object-cover">
+                    {{ else }}
                     <div class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-sm font-bold text-indigo-700">
                         {{ if .Name }}{{ slice .Name 0 1 }}{{ else }}?{{ end }}
                     </div>
+                    {{ end }}
                     <div class="min-w-0">
                         <p class="truncate text-sm font-bold text-gray-900">{{ .Name }}</p>
                         <p class="truncate text-xs text-gray-500">{{ .Course }}</p>
@@ -76,7 +80,7 @@
         </div>
         {{ end }}
 
-        <form action="/testimonials" method="POST" class="space-y-5 rounded-2xl border border-gray-200 bg-gray-50 p-5 sm:p-8">
+        <form action="/testimonials" method="POST" enctype="multipart/form-data" class="space-y-5 rounded-2xl border border-gray-200 bg-gray-50 p-5 sm:p-8">
             <div class="grid gap-5 sm:grid-cols-2">
                 <div>
                     <label for="testimonial-name" class="mb-2 block text-sm font-semibold text-gray-700">Full name</label>
@@ -105,6 +109,11 @@
                         <option value="1">1 — Poor</option>
                     </select>
                 </div>
+            </div>
+            <div>
+                <label for="testimonial-profile-image" class="mb-2 block text-sm font-semibold text-gray-700">Profile picture <span class="font-normal text-gray-400">(optional)</span></label>
+                <input id="testimonial-profile-image" type="file" name="profile_image" accept="image/jpeg,image/png" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+                <p class="mt-2 text-xs leading-5 text-gray-500">Add a JPG or PNG image, up to 2 MB. This is optional; we’ll use your initials if you skip it.</p>
             </div>
             <div>
                 <label for="testimonial-quote" class="mb-2 block text-sm font-semibold text-gray-700">Your testimonial</label>

@@ -19,12 +19,14 @@ func (c Course) EnquireURL() string {
 type Social struct{ Name, URL string }
 
 type Testimonial struct {
-	ID     int
-	Quote  string
-	Name   string
-	Email  string // <-- ADDED
-	Course string
-	Rating int
+	ID               int
+	Quote            string
+	Name             string
+	Email            string
+	Course           string
+	Rating           int
+	ProfileImage     []byte
+	ProfileImageType string
 }
 
 type Option struct{ Title, Blurb string }

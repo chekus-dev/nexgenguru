@@ -2,7 +2,13 @@ package main
 
 import (
 	"bytes"
+	"database/sql"
+	"errors"
 	"html/template"
+	"image"
+	_ "image/jpeg"
+	_ "image/png"
+	"io"
 	"log"
 	"net/http"
 	"regexp"
@@ -77,7 +83,7 @@ func loadPages() {
 		"sub":      func(a, b int) int { return a - b },
 		"safeHTML": func(s string) template.HTML { return template.HTML(s) },
 	}
-	
+
 	for _, n := range []string{"home", "about", "courses", "schools", "apply", "testimonials", "blog", "post", "contact"} {
 		tmpl := template.New("root").Funcs(funcMap)
 		pages[n] = template.Must(tmpl.ParseFiles("templates/layout.html", "templates/"+n+".html"))
@@ -91,23 +97,23 @@ func render(w http.ResponseWriter, name string, status int, d pageData) {
 		http.Error(w, "page not found", http.StatusInternalServerError)
 		return
 	}
-	
+
 	// Only override Site if it's empty (preserves custom overrides like testimonials)
 	current := currentSite()
 	if d.Site.Company == "" {
 		d.Site = current
 	}
-	
+
 	// Always set Courses
 	d.Courses = current.Courses
-	
+
 	var buf bytes.Buffer
 	if err := t.ExecuteTemplate(&buf, "layout", d); err != nil {
 		log.Println("render error:", err)
 		http.Error(w, "Internal Server Error: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
-	
+
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
 	buf.WriteTo(w)
@@ -135,10 +141,10 @@ func TestimonialHandler(w http.ResponseWriter, r *http.Request) {
 		log.Println("fetch testimonials:", err)
 		testimonials = []Testimonial{}
 	}
-	
+
 	siteCopy := currentSite()
 	siteCopy.Testimonials = testimonials
-	
+
 	render(w, "testimonials", http.StatusOK, pageData{
 		Title: "Testimonials",
 		Site:  siteCopy,
@@ -246,7 +252,7 @@ func ApplySubmitHandler(w http.ResponseWriter, r *http.Request) {
 		Location: form["location"],
 		Received: time.Now(),
 	}
-	
+
 	if err := saveApplication(r.Context(), app); err != nil {
 		log.Println("save application:", err)
 		http.Error(w, "could not save, please try again or use WhatsApp", http.StatusInternalServerError)
@@ -306,7 +312,7 @@ func ContactSubmitHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "could not save your message, please try again or use WhatsApp", http.StatusInternalServerError)
 		return
 	}
-	
+
 	http.Redirect(w, r, "/contact?sent=1", http.StatusSeeOther)
 }
 
@@ -320,7 +326,7 @@ func SubscribeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	email := strings.TrimSpace(r.PostFormValue("email"))
-	
+
 	if email == "" || !strings.Contains(email, "@") || len(email) > 150 {
 		http.Error(w, "Please provide a valid email address.", http.StatusBadRequest)
 		return
@@ -338,10 +344,14 @@ func SubscribeHandler(w http.ResponseWriter, r *http.Request) {
 // ---------- TESTIMONIALS ----------
 
 func SubmitTestimonialHandler(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, 1<<16)
-	if err := r.ParseForm(); err != nil {
+	const maxProfileImageSize = 2 << 20
+	r.Body = http.MaxBytesReader(w, r.Body, maxProfileImageSize+(64<<10))
+	if err := r.ParseMultipartForm(1 << 20); err != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
+	}
+	if r.MultipartForm != nil {
+		defer r.MultipartForm.RemoveAll()
 	}
 
 	name := strings.TrimSpace(r.PostFormValue("name"))
@@ -349,6 +359,11 @@ func SubmitTestimonialHandler(w http.ResponseWriter, r *http.Request) {
 	course := strings.TrimSpace(r.PostFormValue("course"))
 	quote := strings.TrimSpace(r.PostFormValue("quote"))
 	rating, _ := strconv.Atoi(r.PostFormValue("rating"))
+	profileImage, profileImageType, err := readTestimonialProfileImage(r, maxProfileImageSize)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 
 	if name == "" || quote == "" || rating < 1 || rating > 5 {
 		http.Error(w, "Please fill all required fields correctly.", http.StatusBadRequest)
@@ -361,11 +376,13 @@ func SubmitTestimonialHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	t := Testimonial{
-		Name:   name,
-		Email:  email,
-		Course: course,
-		Quote:  quote,
-		Rating: rating,
+		Name:             name,
+		Email:            email,
+		Course:           course,
+		Quote:            quote,
+		Rating:           rating,
+		ProfileImage:     profileImage,
+		ProfileImageType: profileImageType,
 	}
 
 	if err := saveTestimonial(r.Context(), t); err != nil {
@@ -375,4 +392,72 @@ func SubmitTestimonialHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.Redirect(w, r, "/testimonials?submitted=1", http.StatusSeeOther)
+}
+
+func readTestimonialProfileImage(r *http.Request, maxSize int64) ([]byte, string, error) {
+	file, _, err := r.FormFile("profile_image")
+	if err != nil {
+		if err == http.ErrMissingFile {
+			return nil, "", nil
+		}
+		return nil, "", err
+	}
+	defer file.Close()
+
+	data, err := io.ReadAll(io.LimitReader(file, maxSize+1))
+	if err != nil {
+		return nil, "", err
+	}
+	if len(data) > int(maxSize) {
+		return nil, "", errors.New("profile picture must be 2 MB or smaller")
+	}
+	if len(data) == 0 {
+		return nil, "", nil
+	}
+
+	cfg, format, err := image.DecodeConfig(bytes.NewReader(data))
+	if err != nil || (format != "jpeg" && format != "png") {
+		return nil, "", errors.New("profile picture must be a valid JPG or PNG image")
+	}
+	if cfg.Width < 1 || cfg.Height < 1 || cfg.Width > 2048 || cfg.Height > 2048 {
+		return nil, "", errors.New("profile picture dimensions must be 2048 by 2048 pixels or smaller")
+	}
+	if _, _, err := image.Decode(bytes.NewReader(data)); err != nil {
+		return nil, "", errors.New("profile picture is not a valid image")
+	}
+	contentType := "image/jpeg"
+	if format == "png" {
+		contentType = "image/png"
+	}
+	return data, contentType, nil
+}
+
+func TestimonialProfileImageHandler(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil || id < 1 {
+		http.NotFound(w, r)
+		return
+	}
+
+	var data []byte
+	var contentType string
+	err = db.QueryRowContext(r.Context(), `
+		SELECT profile_image, profile_image_type
+		FROM testimonials
+		WHERE id = $1 AND is_public = true AND profile_image IS NOT NULL`, id,
+	).Scan(&data, &contentType)
+	if errors.Is(err, sql.ErrNoRows) {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		log.Println("fetch testimonial profile image:", err)
+		http.Error(w, "Could not load profile picture.", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	w.Write(data)
 }

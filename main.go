@@ -60,6 +60,7 @@ func main() {
 	mux.Handle("GET /register", http.RedirectHandler("/apply", http.StatusMovedPermanently))
 	mux.HandleFunc("GET /testimonials", TestimonialHandler)
 	mux.HandleFunc("POST /testimonials", SubmitTestimonialHandler)
+	mux.HandleFunc("GET /testimonials/{id}/image", TestimonialProfileImageHandler)
 	mux.HandleFunc("GET /blog", BlogHandler)
 	mux.HandleFunc("GET /blog/{slug}", BlogPostHandler)
 	mux.HandleFunc("GET /contact", ContactHandler)
