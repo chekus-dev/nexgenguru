@@ -6,9 +6,11 @@ import (
 )
 
 type Course struct {
-	Num   int
-	Title string
-	Desc  string
+	Num     int
+	Title   string
+	Desc    string
+	Topics  []string
+	Project string
 }
 
 // No price field on purpose: every course says "Contact for Price".
@@ -62,13 +64,83 @@ var site = SiteInfo{
 	PriceLabel:  "Contact for Price",
 
 	Courses: []Course{
-		{1, "AI-Integrated Content Creation", "Master AI tools to generate high-quality digital content, automate workflows, and build a standout portfolio."},
-		{2, "Graphic Design & Digital Branding", "Create stunning visuals, design logos, and build strong brand identities for businesses and clients."},
-		{3, "Audio Editing & Sound Engineering", "Learn to mix, master, and engineer professional-grade audio tracks using industry-standard software."},
-		{4, "Digital & AI-Supported Music Production", "Produce chart-topping beats using DAWs and cutting-edge AI tools to elevate your sound."},
-		{5, "Video Editing & Motion Graphics", "Edit professional videos, add stunning motion graphics, and tell compelling visual stories."},
-		{6, "Professional Subtitling & Captioning", "Provide accurate, timed captions and subtitles for global video platforms and content creators."},
-		{7, "Digital Entrepreneurship & Freelancing", "Learn how to monetize your skills, find high-paying clients, and build a profitable digital business."},
+		{
+			Num: 1, Title: "AI-Integrated Content Creation",
+			Desc: "Plan, create, and refine digital content with AI as a practical creative assistant.",
+			Topics: []string{
+				"Content planning and audience-focused ideas",
+				"Writing useful prompts and reviewing AI output",
+				"Creating and editing written and visual content",
+				"Responsible use, fact-checking, and quality control",
+			},
+			Project: "Create a coordinated content pack for a brand, campaign, or personal portfolio.",
+		},
+		{
+			Num: 2, Title: "Graphic Design & Digital Branding",
+			Desc: "Learn to communicate ideas visually and build consistent identities for brands and projects.",
+			Topics: []string{
+				"Layout, colour, typography, and visual hierarchy",
+				"Designing logos and reusable visual assets",
+				"Creating social media and promotional graphics",
+				"Applying a consistent look across brand materials",
+			},
+			Project: "Develop a mini brand identity with a logo concept and supporting digital graphics.",
+		},
+		{
+			Num: 3, Title: "Audio Editing & Sound Engineering",
+			Desc: "Work with recorded sound, from careful editing and cleanup through to a balanced final mix.",
+			Topics: []string{
+				"Audio recording and file organisation basics",
+				"Editing, trimming, and cleaning up audio",
+				"Using levels, equalisation, and effects",
+				"Preparing and exporting a clear final mix",
+			},
+			Project: "Edit and mix a short podcast, voice recording, or other audio production.",
+		},
+		{
+			Num: 4, Title: "Digital & AI-Supported Music Production",
+			Desc: "Explore digital music production workflows and use creative tools to develop original ideas.",
+			Topics: []string{
+				"Getting familiar with a digital audio workstation",
+				"Building rhythms, melodies, and song arrangements",
+				"Working with samples, instruments, and sound layers",
+				"Using AI-assisted tools thoughtfully in the creative process",
+			},
+			Project: "Produce and export an original short music piece or beat demo.",
+		},
+		{
+			Num: 5, Title: "Video Editing & Motion Graphics",
+			Desc: "Shape raw footage into clear, engaging videos with editing, titles, and motion graphics.",
+			Topics: []string{
+				"Organising footage and building a clean timeline",
+				"Editing sequences, pacing, and transitions",
+				"Adding titles, graphics, and simple motion",
+				"Balancing sound and preparing a finished export",
+			},
+			Project: "Create a short promotional or social video from a brief.",
+		},
+		{
+			Num: 6, Title: "Professional Subtitling & Captioning",
+			Desc: "Make video content easier to follow with accurate, readable, well-timed captions and subtitles.",
+			Topics: []string{
+				"Transcribing speech accurately",
+				"Timing captions to dialogue and scene changes",
+				"Formatting for readability and accessibility",
+				"Proofreading and preparing subtitle files for delivery",
+			},
+			Project: "Prepare a proofread, correctly timed subtitle or caption file for a video.",
+		},
+		{
+			Num: 7, Title: "Digital Entrepreneurship & Freelancing",
+			Desc: "Learn how to present digital skills as services and manage the practical side of freelance work.",
+			Topics: []string{
+				"Choosing a service and understanding potential clients",
+				"Building a portfolio that demonstrates your work",
+				"Writing proposals and communicating with clients",
+				"Planning pricing, delivery, and professional follow-up",
+			},
+			Project: "Draft a simple freelance service profile and client proposal.",
+		},
 	},
 	Delivery: []Option{
 		{"School Clubs", "On-campus after-school programs."},

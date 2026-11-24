@@ -106,11 +106,32 @@ func initializeAdminContentStore() error {
 	if err := json.Unmarshal(stored, &persisted); err != nil {
 		return fmt.Errorf("decode site content: %w", err)
 	}
+	persisted.Courses = fillMissingCourseDetails(persisted.Courses)
 	if err := validateSiteInfo(persisted); err != nil {
 		return fmt.Errorf("validate stored site content: %w", err)
 	}
 	replaceSite(persisted)
 	return nil
+}
+
+func fillMissingCourseDetails(courses []Course) []Course {
+	detailsByNumber := make(map[int]Course, len(site.Courses))
+	for _, course := range site.Courses {
+		detailsByNumber[course.Num] = course
+	}
+	for i := range courses {
+		defaults, ok := detailsByNumber[courses[i].Num]
+		if !ok {
+			continue
+		}
+		if len(courses[i].Topics) == 0 {
+			courses[i].Topics = defaults.Topics
+		}
+		if courses[i].Project == "" {
+			courses[i].Project = defaults.Project
+		}
+	}
+	return courses
 }
 
 func validateSiteInfo(content SiteInfo) error {
@@ -397,6 +418,7 @@ func restoreRevision(ctx context.Context, revisionID int64) error {
 		if err := json.Unmarshal(snapshot, &updated); err != nil {
 			return fmt.Errorf("decode site revision: %w", err)
 		}
+		updated.Courses = fillMissingCourseDetails(updated.Courses)
 		if err := validateSiteInfo(updated); err != nil {
 			return fmt.Errorf("validate site revision: %w", err)
 		}

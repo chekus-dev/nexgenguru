@@ -1,20 +1,32 @@
 {{ define "content" }}
-<section class="border-b border-gray-200 bg-white">
-    <div class="mx-auto max-w-7xl px-5 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <p class="text-sm font-bold uppercase tracking-[.16em] text-indigo-600">Testimonials</p>
-        <div class="mt-4 grid gap-8 md:grid-cols-[1fr_.65fr] md:items-end">
-            <div>
-                <h1 class="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">Learner experiences, in their own words.</h1>
-                <p class="mt-5 max-w-2xl text-lg leading-8 text-gray-600">Read how NexGen learners are developing practical skills in AI, creativity, and digital technology.</p>
+<section class="relative overflow-hidden bg-[#26243a] text-white">
+    <div class="absolute -right-36 -top-40 h-[32rem] w-[32rem] rounded-full border border-white/10" aria-hidden="true"></div>
+    <div class="absolute -right-16 -top-20 h-[22rem] w-[22rem] rounded-full border border-white/10" aria-hidden="true"></div>
+    <div class="absolute bottom-[-14rem] left-[12%] h-[28rem] w-[28rem] rounded-full bg-[#6259d9]/20 blur-3xl" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-6 lg:grid-cols-[1fr_.7fr] lg:px-8 lg:py-20">
+        <div>
+            <p class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[.22em] text-[#c7c2ff]">
+                <span class="h-px w-8 bg-[#f2ce6d]"></span>
+                Learner voices
+            </p>
+            <h1 class="mt-6 max-w-3xl text-5xl font-extrabold leading-[1.06] tracking-tight sm:text-6xl lg:text-7xl">
+                Progress, told by the people
+                <span class="font-serif font-medium italic text-[#f2ce6d]"> learning.</span>
+            </h1>
+            <p class="mt-7 max-w-2xl text-base leading-7 text-white/70 sm:text-lg">Read reflections from NexGen learners as they build practical skills in AI, creativity, and digital technology.</p>
+        </div>
+        <div class="rounded-[2rem] border border-white/10 bg-white/[.06] p-6 backdrop-blur sm:p-8">
+            <div class="flex items-center justify-between">
+                <p class="text-xs font-extrabold uppercase tracking-[.16em] text-[#c7c2ff]">Shared experiences</p>
+                <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#f2ce6d] text-xl text-[#26243a]">“</span>
             </div>
-            <div class="rounded-2xl border border-gray-200 bg-gray-50 p-5 md:justify-self-end">
-                <p class="text-sm font-bold text-gray-900">Took a course with us?</p>
-                <p class="mt-1 text-sm text-gray-600">Share your experience with future learners.</p>
-                <a href="#submit" class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-indigo-600 hover:text-indigo-700">
-                    Write a testimonial
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0-7-7m7 7V3"/></svg>
-                </a>
-            </div>
+            <p class="mt-5 text-4xl font-extrabold text-[#f2ce6d]">{{ len .Site.Testimonials }}</p>
+            <p class="mt-2 text-sm font-semibold text-white/85">Published learner stories</p>
+            <p class="mt-3 text-sm leading-6 text-white/60">Every journey is different. These experiences offer a glimpse of what learning and creating can look like.</p>
+            <a href="#submit" class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#f2ce6d] px-5 py-3 text-sm font-extrabold text-[#29273a] transition hover:-translate-y-0.5 hover:bg-[#ffdf82]">
+                Share your experience
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5 5 5-5 5"/></svg>
+            </a>
         </div>
     </div>
 </section>

@@ -1,29 +1,39 @@
 {{ define "content" }}
-<section class="bg-white">
-    <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-6 lg:grid-cols-[1.05fr_.95fr] lg:px-8 lg:py-24">
+<section class="relative overflow-hidden bg-[#1f3028] text-white">
+    <div class="absolute -left-40 -top-48 h-[34rem] w-[34rem] rounded-full border border-white/10" aria-hidden="true"></div>
+    <div class="absolute -left-20 -top-28 h-[24rem] w-[24rem] rounded-full border border-white/10" aria-hidden="true"></div>
+    <div class="absolute bottom-[-12rem] right-[22%] h-[28rem] w-[28rem] rounded-full bg-[#668866]/20 blur-3xl" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-6 lg:grid-cols-[1.05fr_.95fr] lg:px-8 lg:py-24">
         <div>
-            <p class="text-sm font-bold uppercase tracking-[.16em] text-indigo-600">About NexGen Guru</p>
-            <h1 class="mt-5 max-w-2xl text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-6xl">Practical learning for a changing world.</h1>
-            <p class="mt-6 max-w-2xl text-lg leading-8 text-gray-600">{{ .Site.Who }}</p>
-            <p class="mt-4 max-w-2xl text-base leading-7 text-gray-600">Based in Makurdi, we focus on helping young people learn by doing—developing digital and creative skills through guided, project-based training.</p>
+            <p class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[.22em] text-[#c5d6bd]">
+                <span class="h-px w-8 bg-[#e6bd63]"></span>
+                About NexGen Guru
+            </p>
+            <h1 class="mt-6 max-w-2xl text-5xl font-extrabold leading-[1.06] tracking-tight sm:text-6xl lg:text-7xl">
+                Learning that starts with
+                <span class="font-serif font-medium italic text-[#e6bd63]"> doing.</span>
+            </h1>
+            <p class="mt-7 max-w-2xl text-base leading-7 text-white/75 sm:text-lg">{{ .Site.Who }}</p>
+            <p class="mt-4 max-w-xl text-sm leading-6 text-white/60">Based in Makurdi, we help young people explore digital and creative skills through guided, project-based training.</p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a href="/courses" class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-700">
+                <a href="/courses" class="inline-flex items-center justify-center gap-2 rounded-full bg-[#e6bd63] px-6 py-3.5 text-sm font-extrabold text-[#263329] transition hover:-translate-y-1 hover:bg-[#f1cd7a]">
                     Explore our courses
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5 5 5-5 5"/></svg>
                 </a>
-                <a href="/contact" class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-6 py-3.5 text-sm font-bold text-gray-700 transition hover:border-indigo-300 hover:text-indigo-700">Contact our team</a>
+                <a href="/contact" class="inline-flex items-center justify-center rounded-full border border-white/25 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/10">Contact our team</a>
             </div>
         </div>
-        <div class="relative">
-            <div class="overflow-hidden rounded-2xl border border-gray-200 bg-gray-100">
-                <img src="/static/nexgen-innovation-hub.png" alt="NexGen Guru Innovation Hub in Makurdi" class="h-[320px] w-full object-cover sm:h-[440px]">
+        <div class="relative mx-auto w-full max-w-[560px]">
+            <div class="absolute -right-4 -top-5 z-10 rounded-2xl bg-[#e6bd63] px-5 py-4 text-[#28352b] shadow-lg sm:-right-7">
+                <p class="text-xs font-bold uppercase tracking-[.14em]">Rooted in</p>
+                <p class="mt-1 text-lg font-extrabold">Makurdi, Nigeria</p>
             </div>
-            <div class="mt-4 flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
-                <svg class="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657 13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                <div>
-                    <p class="text-sm font-bold text-gray-900">Our home is Makurdi, Benue State</p>
-                    <p class="mt-1 text-sm leading-6 text-gray-600">{{ .Site.Address }}</p>
-                </div>
+            <div class="overflow-hidden rounded-[2rem] border-[8px] border-white/10 shadow-2xl">
+                <img src="/static/nexgen-innovation-hub.png" alt="NexGen Guru Innovation Hub in Makurdi" class="h-[320px] w-full object-cover sm:h-[430px]">
+            </div>
+            <div class="relative -mt-7 ml-5 max-w-sm rounded-2xl border border-white/10 bg-[#2b4034] p-5 shadow-xl sm:ml-8">
+                <p class="text-xs font-extrabold uppercase tracking-[.16em] text-[#c5d6bd]">Our approach</p>
+                <p class="mt-2 text-lg font-bold leading-snug">Practical projects. Creative thinking. Skills for what’s next.</p>
             </div>
         </div>
     </div>

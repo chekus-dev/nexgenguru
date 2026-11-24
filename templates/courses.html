@@ -31,7 +31,8 @@
         <div class="grid grid-cols-2 gap-3 sm:gap-4">
             <div class="rounded-3xl border border-white/10 bg-white/[.06] p-5 backdrop-blur sm:p-7">
                 <p class="text-4xl font-extrabold text-[#f2ce6d]">{{ len .Site.Courses }}</p>
-                <p class="mt-2 text-sm font-semibold text-white/70">Career-ready courses</p>
+                <p class="mt-2 text-sm font-semibold text-white/90">Practical learning tracks</p>
+                <p class="mt-2 text-xs leading-5 text-white/60">Explore AI content, design, audio, music, video, captioning, and digital business.</p>
             </div>
             <div class="mt-8 rounded-3xl bg-[#5b53cb] p-5 sm:mt-12 sm:p-7">
                 <p class="text-2xl font-extrabold">Learn by doing</p>
@@ -61,7 +62,7 @@
 
         <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {{ range .Site.Courses }}
-            <article class="group relative flex min-h-[310px] flex-col overflow-hidden rounded-[1.7rem] border border-[#e9e7df] bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-[#c9c4ff] hover:shadow-[0_20px_50px_rgba(39,35,78,.10)] sm:p-8">
+            <article class="group relative flex flex-col overflow-hidden rounded-[1.7rem] border border-[#e9e7df] bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-[#c9c4ff] hover:shadow-[0_20px_50px_rgba(39,35,78,.10)] sm:p-8">
                 <div class="absolute right-0 top-0 h-28 w-28 rounded-bl-[5rem] {{ if eq .Num 1 }}bg-[#fff1bd]{{ else if eq .Num 2 }}bg-[#e7e5ff]{{ else if eq .Num 3 }}bg-[#e1f3ea]{{ else if eq .Num 4 }}bg-[#ffe8dc]{{ else if eq .Num 5 }}bg-[#deeff7]{{ else if eq .Num 6 }}bg-[#f8e1ef]{{ else }}bg-[#e9e5ff]{{ end }}"></div>
                 <div class="relative flex items-start justify-between">
                     <span class="font-serif text-5xl font-bold leading-none text-[#5b53cb]">0{{ .Num }}</span>
@@ -70,6 +71,19 @@
                 <div class="relative mt-11">
                     <h3 class="text-xl font-extrabold leading-snug text-[#29273a]">{{ .Title }}</h3>
                     <p class="mt-3 text-sm leading-6 text-[#777687]">{{ .Desc }}</p>
+                    <h4 class="mt-6 text-xs font-extrabold uppercase tracking-[.14em] text-[#777386]">What you’ll learn</h4>
+                    <ul class="mt-3 space-y-2.5">
+                        {{ range .Topics }}
+                        <li class="flex items-start gap-2 text-sm leading-5 text-[#666576]">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#5b53cb]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 13 4 4L19 7"/></svg>
+                            <span>{{ . }}</span>
+                        </li>
+                        {{ end }}
+                    </ul>
+                    <div class="mt-5 rounded-xl bg-[#f7f6fb] p-4">
+                        <p class="text-[10px] font-extrabold uppercase tracking-[.14em] text-[#716aaf]">Sample project</p>
+                        <p class="mt-1.5 text-sm leading-5 text-[#555366]">{{ .Project }}</p>
+                    </div>
                 </div>
                 <a href="{{ .EnquireURL }}" class="mt-auto inline-flex items-center gap-2 pt-7 text-sm font-extrabold text-[#5b53cb]">
                     Enquire about this course
