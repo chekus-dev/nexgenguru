@@ -1,146 +1,118 @@
 {{ define "content" }}
-<!-- Hero Section -->
-<section class="relative overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-teal-50 py-16 lg:py-24">
-    <div class="absolute top-0 left-0 w-96 h-96 bg-indigo-200 rounded-full blur-3xl opacity-30 -translate-x-1/2 -translate-y-1/2"></div>
-    <div class="absolute bottom-0 right-0 w-96 h-96 bg-teal-200 rounded-full blur-3xl opacity-30 translate-x-1/2 translate-y-1/2"></div>
-    
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div class="text-center mb-12">
-            <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-indigo-100 text-brand-primary font-bold text-xs px-4 py-2 rounded-full mb-6 shadow-sm">
-                <span class="w-2 h-2 bg-brand-secondary rounded-full animate-pulse"></span>
-                Apply Now
+<section class="border-b border-gray-200 bg-white">
+    <div class="mx-auto max-w-7xl px-5 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <p class="text-sm font-bold uppercase tracking-[.16em] text-indigo-600">Course application</p>
+        <div class="mt-4 grid gap-8 lg:grid-cols-[1fr_.65fr] lg:items-end">
+            <div>
+                <h1 class="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">Take the first step toward learning something new.</h1>
+                <p class="mt-5 max-w-2xl text-lg leading-8 text-gray-600">Tell us a little about yourself and the course you’re interested in. Our team will follow up to discuss the next steps.</p>
             </div>
-            <h1 class="text-4xl md:text-6xl font-extrabold leading-tight text-gray-900 mb-6">
-                Start Your <span class="relative inline-block">
-                    <span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-teal-500 bg-clip-text text-transparent">Journey</span>
-                    <svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 12" fill="none"><path d="M2 10C50 2 150 2 198 10" stroke="url(#applyUnderline)" stroke-width="3" stroke-linecap="round"/><defs><linearGradient id="applyUnderline" x1="0" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#4F46E5"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs></svg>
-                </span>
-            </h1>
-            <p class="text-gray-600 text-lg max-w-2xl mx-auto leading-relaxed">
-                Fill out the form below. We'll review your application and get back to you within 24 hours.
-            </p>
+            <div class="rounded-2xl border border-gray-200 bg-gray-50 p-5">
+                <p class="text-sm font-bold text-gray-900">Have a question before applying?</p>
+                <p class="mt-1 text-sm leading-6 text-gray-600">Talk with our team in Makurdi.</p>
+                <a href="{{ .Site.WhatsAppLink }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-2 text-sm font-bold text-indigo-600 hover:text-indigo-700">
+                    Message us on WhatsApp
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5 5 5-5 5"/></svg>
+                </a>
+                <p class="mt-2 text-xs text-gray-500">{{ .Site.Phone }} · {{ .Site.Email }}</p>
+            </div>
         </div>
+    </div>
+</section>
 
-        <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
-            <!-- Left Side: Benefits -->
-            <div class="lg:col-span-2 space-y-6">
-                <!-- Benefit 1 -->
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow">
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mb-4 text-white shadow-lg shadow-indigo-200">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </div>
-                    <h3 class="font-bold text-gray-900 mb-1">100% Practical</h3>
-                    <p class="text-sm text-gray-500">Learn by doing real projects — no boring theory.</p>
-                </div>
+<section class="bg-gray-50 py-12 sm:py-16">
+    <div class="mx-auto grid max-w-7xl gap-8 px-5 sm:px-6 lg:grid-cols-[.72fr_1.28fr] lg:px-8">
+        <aside class="space-y-5">
+            <div class="rounded-2xl border border-gray-200 bg-white p-6">
+                <h2 class="text-lg font-bold text-gray-900">What happens next?</h2>
+                <ol class="mt-5 space-y-5">
+                    <li class="flex gap-4">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-bold text-indigo-700">1</span>
+                        <div><p class="text-sm font-bold text-gray-900">Send your details</p><p class="mt-1 text-sm leading-5 text-gray-600">Let us know how to reach you and which course interests you.</p></div>
+                    </li>
+                    <li class="flex gap-4">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-bold text-indigo-700">2</span>
+                        <div><p class="text-sm font-bold text-gray-900">We’ll get in touch</p><p class="mt-1 text-sm leading-5 text-gray-600">Our team will contact you to talk through your enquiry and answer questions.</p></div>
+                    </li>
+                    <li class="flex gap-4">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-bold text-indigo-700">3</span>
+                        <div><p class="text-sm font-bold text-gray-900">Discuss your next steps</p><p class="mt-1 text-sm leading-5 text-gray-600">We’ll share the relevant course and enrolment information with you.</p></div>
+                    </li>
+                </ol>
+            </div>
+            <div class="rounded-2xl border border-indigo-100 bg-indigo-50 p-6">
+                <h2 class="text-sm font-bold text-gray-900">A note about this form</h2>
+                <p class="mt-2 text-sm leading-6 text-gray-700">Sending an application is an enquiry, not a confirmed place or a payment. We’ll discuss availability and details with you before you decide what to do next.</p>
+            </div>
+        </aside>
 
-                <!-- Benefit 2 -->
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow">
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center mb-4 text-white shadow-lg shadow-teal-200">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                    </div>
-                    <h3 class="font-bold text-gray-900 mb-1">Portfolio-First</h3>
-                    <p class="text-sm text-gray-500">Graduate with a real portfolio, not just a certificate.</p>
-                </div>
-
-                <!-- Benefit 3 -->
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow">
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center mb-4 text-white shadow-lg shadow-pink-200">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                    </div>
-                    <h3 class="font-bold text-gray-900 mb-1">AI-Integrated Skills</h3>
-                    <p class="text-sm text-gray-500">Master the tools shaping the future of work.</p>
-                </div>
-
-                <!-- Trust Badge -->
-                <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-2xl p-6 text-white shadow-xl shadow-indigo-200">
-                    <div class="flex items-center gap-3 mb-3">
-                        <svg class="w-6 h-6 text-yellow-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-                        <span class="font-bold text-sm">Trusted by Students</span>
-                    </div>
-                    <p class="text-xs text-indigo-100 leading-relaxed">Join hundreds of young innovators already building their future with NexGen Guru Consulting.</p>
-                </div>
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10">
+            <div class="mb-7 border-b border-gray-100 pb-6">
+                <h2 class="text-2xl font-extrabold text-gray-900">Your application details</h2>
+                <p class="mt-2 text-sm leading-6 text-gray-600">Fields marked required help us understand your enquiry and get back to you.</p>
             </div>
 
-            <!-- Right Side: Form -->
-            <div class="lg:col-span-3">
-                <div class="bg-white rounded-[2.5rem] shadow-2xl border border-gray-100 p-8 md:p-12">
-                    <div class="mb-8">
-                        <h2 class="text-2xl font-extrabold text-gray-900 mb-2">Register / Apply Now</h2>
-                        <p class="text-gray-500 text-sm">Fill out the form below. We will contact you shortly.</p>
-                    </div>
-
-                    {{ if .Sent }}
-                    <div class="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 text-green-700 px-6 py-4 rounded-2xl mb-6 font-semibold flex items-center gap-3">
-                        <svg class="w-6 h-6 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Application submitted successfully! We will be in touch soon.
-                    </div>
-                    {{ end }}
-
-                    <form action="/apply" method="POST" class="space-y-5">
-                        <!-- Name -->
-                        <div>
-                            <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
-                            <input type="text" id="name" name="name" value="{{ index .Form "name" }}" required placeholder="John Doe"
-                                class="w-full px-4 py-3 rounded-xl border {{ if index .Errors "name" }}border-red-500 bg-red-50{{ else }}border-gray-300{{ end }} focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none transition-all">
-                            {{ if index .Errors "name" }}<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>{{ index .Errors "name" }}</p>{{ end }}
-                        </div>
-
-                        <!-- Email -->
-                        <div>
-                            <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
-                            <input type="email" id="email" name="email" value="{{ index .Form "email" }}" placeholder="you@example.com"
-                                class="w-full px-4 py-3 rounded-xl border {{ if index .Errors "email" }}border-red-500 bg-red-50{{ else }}border-gray-300{{ end }} focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none transition-all">
-                            {{ if index .Errors "email" }}<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>{{ index .Errors "email" }}</p>{{ end }}
-                        </div>
-                        
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            <!-- Phone -->
-                            <div>
-                                <label for="phone" class="block text-sm font-semibold text-gray-700 mb-2">Phone Number</label>
-                                <input type="tel" id="phone" name="phone" value="{{ index .Form "phone" }}" required placeholder="0803 000 0000"
-                                    class="w-full px-4 py-3 rounded-xl border {{ if index .Errors "phone" }}border-red-500 bg-red-50{{ else }}border-gray-300{{ end }} focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none transition-all">
-                                {{ if index .Errors "phone" }}<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>{{ index .Errors "phone" }}</p>{{ end }}
-                            </div>
-                            <!-- Age -->
-                            <div>
-                                <label for="age" class="block text-sm font-semibold text-gray-700 mb-2">Age</label>
-                                <input type="number" id="age" name="age" value="{{ index .Form "age" }}" required placeholder="16"
-                                    class="w-full px-4 py-3 rounded-xl border {{ if index .Errors "age" }}border-red-500 bg-red-50{{ else }}border-gray-300{{ end }} focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none transition-all">
-                                {{ if index .Errors "age" }}<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>{{ index .Errors "age" }}</p>{{ end }}
-                            </div>
-                        </div>
-
-                        <!-- Course -->
-                        <div>
-                            <label for="course" class="block text-sm font-semibold text-gray-700 mb-2">Select Course</label>
-                            <select id="course" name="course" required 
-                                class="w-full px-4 py-3 rounded-xl border {{ if index .Errors "course" }}border-red-500 bg-red-50{{ else }}border-gray-300{{ end }} focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none transition-all bg-white">
-                                <option value="" disabled {{ if not (index .Form "course") }}selected{{ end }}>Choose a course</option>
-                                {{ $selected := index .Form "course" }}
-                                {{ range .Site.Courses }}
-                                    <option value="{{ .Title }}" {{ if eq .Title $selected }}selected{{ end }}>{{ .Title }}</option>
-                                {{ end }}
-                            </select>
-                            {{ if index .Errors "course" }}<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>{{ index .Errors "course" }}</p>{{ end }}
-                        </div>
-
-                        <!-- Location -->
-                        <div>
-                            <label for="location" class="block text-sm font-semibold text-gray-700 mb-2">Location</label>
-                            <input type="text" id="location" name="location" value="{{ index .Form "location" }}" required placeholder="City / Area"
-                                class="w-full px-4 py-3 rounded-xl border {{ if index .Errors "location" }}border-red-500 bg-red-50{{ else }}border-gray-300{{ end }} focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none transition-all">
-                            {{ if index .Errors "location" }}<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>{{ index .Errors "location" }}</p>{{ end }}
-                        </div>
-
-                        <button type="submit" class="group w-full py-4 rounded-xl text-base font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 transition-all shadow-xl shadow-indigo-200 hover:-translate-y-0.5 flex items-center justify-center gap-2 mt-6">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
-                            Submit Application
-                        </button>
-                        
-                        <p class="text-xs text-gray-500 text-center">By submitting, you agree to be contacted by our team.</p>
-                    </form>
-                </div>
+            {{ if .Sent }}
+            <div class="mb-6 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-800" role="status">
+                <svg class="mt-0.5 h-5 w-5 shrink-0 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 13 4 4L19 7"/></svg>
+                <span>Thanks for reaching out. Your application has been received; our team will follow up with you.</span>
             </div>
+            {{ end }}
+
+            <form action="/apply" method="POST" class="space-y-5">
+                <div>
+                    <label for="name" class="mb-2 block text-sm font-semibold text-gray-700">Full name <span class="text-red-600">*</span></label>
+                    <input type="text" id="name" name="name" value="{{ index .Form "name" }}" required autocomplete="name" placeholder="Your full name"
+                        class="w-full rounded-lg border {{ if index .Errors "name" }}border-red-500 bg-red-50{{ else }}border-gray-300 bg-white{{ end }} px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                    {{ if index .Errors "name" }}<p class="mt-1 text-sm text-red-600">{{ index .Errors "name" }}</p>{{ end }}
+                </div>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="email" class="mb-2 block text-sm font-semibold text-gray-700">Email address <span class="text-gray-400">(optional)</span></label>
+                        <input type="email" id="email" name="email" value="{{ index .Form "email" }}" autocomplete="email" placeholder="you@example.com"
+                            class="w-full rounded-lg border {{ if index .Errors "email" }}border-red-500 bg-red-50{{ else }}border-gray-300 bg-white{{ end }} px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                        {{ if index .Errors "email" }}<p class="mt-1 text-sm text-red-600">{{ index .Errors "email" }}</p>{{ end }}
+                    </div>
+                    <div>
+                        <label for="phone" class="mb-2 block text-sm font-semibold text-gray-700">Phone number <span class="text-red-600">*</span></label>
+                        <input type="tel" id="phone" name="phone" value="{{ index .Form "phone" }}" required autocomplete="tel" inputmode="tel" placeholder="0803 000 0000"
+                            class="w-full rounded-lg border {{ if index .Errors "phone" }}border-red-500 bg-red-50{{ else }}border-gray-300 bg-white{{ end }} px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                        {{ if index .Errors "phone" }}<p class="mt-1 text-sm text-red-600">{{ index .Errors "phone" }}</p>{{ end }}
+                    </div>
+                </div>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="age" class="mb-2 block text-sm font-semibold text-gray-700">Age <span class="text-red-600">*</span></label>
+                        <input type="number" id="age" name="age" value="{{ index .Form "age" }}" required min="5" max="100" inputmode="numeric" placeholder="Your age"
+                            class="w-full rounded-lg border {{ if index .Errors "age" }}border-red-500 bg-red-50{{ else }}border-gray-300 bg-white{{ end }} px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                        {{ if index .Errors "age" }}<p class="mt-1 text-sm text-red-600">{{ index .Errors "age" }}</p>{{ end }}
+                    </div>
+                    <div>
+                        <label for="location" class="mb-2 block text-sm font-semibold text-gray-700">City or area <span class="text-red-600">*</span></label>
+                        <input type="text" id="location" name="location" value="{{ index .Form "location" }}" required autocomplete="address-level2" placeholder="e.g. Makurdi"
+                            class="w-full rounded-lg border {{ if index .Errors "location" }}border-red-500 bg-red-50{{ else }}border-gray-300 bg-white{{ end }} px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                        {{ if index .Errors "location" }}<p class="mt-1 text-sm text-red-600">{{ index .Errors "location" }}</p>{{ end }}
+                    </div>
+                </div>
+                <div>
+                    <label for="course" class="mb-2 block text-sm font-semibold text-gray-700">Course of interest <span class="text-red-600">*</span></label>
+                    <select id="course" name="course" required class="w-full rounded-lg border {{ if index .Errors "course" }}border-red-500 bg-red-50{{ else }}border-gray-300 bg-white{{ end }} px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                        <option value="" disabled {{ if not (index .Form "course") }}selected{{ end }}>Choose a course</option>
+                        {{ $selected := index .Form "course" }}
+                        {{ range .Site.Courses }}
+                        <option value="{{ .Title }}" {{ if eq .Title $selected }}selected{{ end }}>{{ .Title }}</option>
+                        {{ end }}
+                    </select>
+                    {{ if index .Errors "course" }}<p class="mt-1 text-sm text-red-600">{{ index .Errors "course" }}</p>{{ end }}
+                </div>
+                <div class="border-t border-gray-100 pt-5">
+                    <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                        Send my application
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5 5 5-5 5"/></svg>
+                    </button>
+                    <p class="mt-3 text-center text-xs leading-5 text-gray-500">We’ll use these details to respond to your course enquiry.</p>
+                </div>
+            </form>
         </div>
     </div>
 </section>

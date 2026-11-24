@@ -1,162 +1,96 @@
 {{ define "content" }}
-<!-- Hero Section -->
-<section class="relative overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-teal-50 py-20 lg:py-32">
-    <div class="absolute top-0 left-0 w-96 h-96 bg-indigo-200 rounded-full blur-3xl opacity-30 -translate-x-1/2 -translate-y-1/2"></div>
-    <div class="absolute bottom-0 right-0 w-96 h-96 bg-teal-200 rounded-full blur-3xl opacity-30 translate-x-1/2 translate-y-1/2"></div>
-    
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <!-- Left Content -->
+<section class="bg-white">
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-6 lg:grid-cols-[1.05fr_.95fr] lg:px-8 lg:py-24">
+        <div>
+            <p class="text-sm font-bold uppercase tracking-[.16em] text-indigo-600">About NexGen Guru</p>
+            <h1 class="mt-5 max-w-2xl text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-6xl">Practical learning for a changing world.</h1>
+            <p class="mt-6 max-w-2xl text-lg leading-8 text-gray-600">{{ .Site.Who }}</p>
+            <p class="mt-4 max-w-2xl text-base leading-7 text-gray-600">Based in Makurdi, we focus on helping young people learn by doing—developing digital and creative skills through guided, project-based training.</p>
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a href="/courses" class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-700">
+                    Explore our courses
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5 5 5-5 5"/></svg>
+                </a>
+                <a href="/contact" class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-6 py-3.5 text-sm font-bold text-gray-700 transition hover:border-indigo-300 hover:text-indigo-700">Contact our team</a>
+            </div>
+        </div>
+        <div class="relative">
+            <div class="overflow-hidden rounded-2xl border border-gray-200 bg-gray-100">
+                <img src="/static/nexgen-innovation-hub.png" alt="NexGen Guru Innovation Hub in Makurdi" class="h-[320px] w-full object-cover sm:h-[440px]">
+            </div>
+            <div class="mt-4 flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                <svg class="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657 13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <div>
+                    <p class="text-sm font-bold text-gray-900">Our home is Makurdi, Benue State</p>
+                    <p class="mt-1 text-sm leading-6 text-gray-600">{{ .Site.Address }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="border-y border-gray-200 bg-gray-50 py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+            <p class="text-sm font-bold uppercase tracking-[.16em] text-indigo-600">What guides our work</p>
+            <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">Our purpose is simple: help learners build skills by building things.</h2>
+        </div>
+        <div class="mt-10 grid gap-5 md:grid-cols-2">
+            <article class="rounded-2xl border border-gray-200 bg-white p-7 sm:p-9">
+                <p class="text-sm font-bold uppercase tracking-[.14em] text-indigo-600">Our vision</p>
+                <h3 class="mt-4 text-2xl font-bold text-gray-900">The future we’re working toward</h3>
+                <p class="mt-4 text-base leading-7 text-gray-600">{{ .Site.Vision }}</p>
+            </article>
+            <article class="rounded-2xl border border-gray-200 bg-white p-7 sm:p-9">
+                <p class="text-sm font-bold uppercase tracking-[.14em] text-indigo-600">Our mission</p>
+                <h3 class="mt-4 text-2xl font-bold text-gray-900">How we work toward it</h3>
+                <p class="mt-4 text-base leading-7 text-gray-600">{{ .Site.Mission }}</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
             <div>
-                <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-indigo-100 text-brand-primary font-bold text-xs px-4 py-2 rounded-full mb-6 shadow-sm">
-                    <span class="w-2 h-2 bg-brand-secondary rounded-full animate-pulse"></span>
-                    About Us
-                </div>
-                <h1 class="text-5xl lg:text-6xl font-extrabold leading-[1.1] mb-6 text-gray-900 tracking-tight">
-                    Who <span class="relative inline-block">
-                        <span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-teal-500 bg-clip-text text-transparent">We Are</span>
-                        <svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 12" fill="none"><path d="M2 10C50 2 150 2 198 10" stroke="url(#aboutUnderline)" stroke-width="3" stroke-linecap="round"/><defs><linearGradient id="aboutUnderline" x1="0" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#4F46E5"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs></svg>
-                    </span>
-                </h1>
-                <p class="text-gray-600 text-lg mb-10 max-w-lg leading-relaxed">
-                    {{ .Site.Who }}
-                </p>
-                
-                <div class="flex flex-col sm:flex-row items-center gap-4 mb-14">
-                    <a href="/courses" class="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-bold rounded-full text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 transition-all shadow-xl shadow-indigo-300/50 hover:shadow-indigo-400/60 hover:-translate-y-1">
-                        Explore Courses
-                        <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                    </a>
-                    <a href="/apply" class="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 border-2 border-gray-300 text-base font-bold rounded-full text-gray-700 hover:border-indigo-600 hover:text-indigo-600 hover:bg-indigo-50 transition-all">
-                        Join Us
-                    </a>
-                </div>
-
-                <div class="flex items-center gap-10">
-                    <div>
-                        <div class="text-4xl font-extrabold bg-gradient-to-r from-indigo-600 to-teal-500 bg-clip-text text-transparent">7+</div>
-                        <div class="text-sm text-gray-500 font-medium mt-1">Core Courses</div>
-                    </div>
-                    <div class="w-px h-12 bg-gray-200"></div>
-                    <div>
-                        <div class="text-4xl font-extrabold bg-gradient-to-r from-indigo-600 to-teal-500 bg-clip-text text-transparent">100%</div>
-                        <div class="text-sm text-gray-500 font-medium mt-1">Practical Learning</div>
-                    </div>
-                </div>
+                <p class="text-sm font-bold uppercase tracking-[.16em] text-indigo-600">What learning looks like</p>
+                <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">Useful skills, learned through practice.</h2>
+                <p class="mt-4 text-base leading-7 text-gray-600">Our course catalogue reflects the areas we teach, from creating digital content to building a freelance career.</p>
             </div>
-
-            <!-- Right Image -->
-            <div class="relative">
-                <div class="absolute inset-0 bg-gradient-to-br from-indigo-200 to-teal-200 rounded-[3rem] transform rotate-3 scale-105 -z-10"></div>
-                
-                <div class="relative overflow-hidden rounded-[2rem] shadow-xl group">
-                    <img src="/static/nexgen-innovation-hub.png" alt="Exterior of the NexGen Innovation Hub" class="w-full h-[420px] object-cover object-center transition-transform duration-500 group-hover:scale-105">
+            <div class="grid gap-3 sm:grid-cols-2">
+                {{ range .Site.Courses }}
+                <div class="flex items-start gap-3 rounded-xl border border-gray-200 p-4">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-xs font-extrabold text-indigo-700">{{ .Num }}</span>
+                    <span class="pt-1 text-sm font-semibold leading-5 text-gray-800">{{ .Title }}</span>
                 </div>
-
-                <!-- Badge BELOW the image -->
-                <div class="mt-6 bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-xl inline-flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-500 to-emerald-500 flex items-center justify-center text-white">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </div>
-                    <div>
-                        <div class="text-xs font-bold text-gray-500">Portfolio-First</div>
-                        <div class="text-sm font-extrabold text-gray-900">Certified Training</div>
-                    </div>
+                {{ end }}
+            </div>
+        </div>
+        <div class="mt-8 rounded-2xl bg-gray-50 p-6 sm:p-8">
+            <h3 class="text-lg font-bold text-gray-900">How we approach learning</h3>
+            <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {{ range .Site.WhyUs }}
+                <div class="flex items-center gap-3 text-sm font-semibold text-gray-700">
+                    <svg class="h-5 w-5 shrink-0 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 13 4 4L19 7"/></svg>
+                    {{ . }}
                 </div>
+                {{ end }}
             </div>
         </div>
     </div>
 </section>
 
-<!-- Vision & Mission Section -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <!-- Vision -->
-        <div class="group bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-gray-200 hover:shadow-xl hover:border-indigo-100 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-16 -mt-16 group-hover:bg-indigo-50 transition-colors"></div>
-            <div class="relative">
-                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-6 group-hover:bg-indigo-600 group-hover:text-white transition-colors shadow-sm">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                </div>
-                <div class="text-xs font-bold text-gray-400 mb-2 tracking-widest uppercase">Our Vision</div>
-                <h2 class="text-2xl font-bold text-gray-900 mb-4 group-hover:text-indigo-600 transition-colors">Shaping the Future</h2>
-                <p class="text-gray-600 leading-relaxed">{{ .Site.Vision }}</p>
-            </div>
+<section class="border-t border-gray-200 bg-gray-50 py-14">
+    <div class="mx-auto flex max-w-7xl flex-col gap-5 px-5 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <div>
+            <p class="text-sm font-bold uppercase tracking-[.16em] text-indigo-600">Get to know us</p>
+            <h2 class="mt-2 text-2xl font-extrabold text-gray-900">Have a question about learning with NexGen?</h2>
         </div>
-
-        <!-- Mission -->
-        <div class="group bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-gray-200 hover:shadow-xl hover:border-teal-100 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-16 -mt-16 group-hover:bg-teal-50 transition-colors"></div>
-            <div class="relative">
-                <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mb-6 group-hover:bg-teal-600 group-hover:text-white transition-colors shadow-sm">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                </div>
-                <div class="text-xs font-bold text-gray-400 mb-2 tracking-widest uppercase">Our Mission</div>
-                <h2 class="text-2xl font-bold text-gray-900 mb-4 group-hover:text-teal-600 transition-colors">Empowering Students</h2>
-                <p class="text-gray-600 leading-relaxed">{{ .Site.Mission }}</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Why Choose Us (Exactly matches Home Page) -->
-<section class="bg-white border-y border-gray-100 py-16">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {{ range .Site.WhyUs }}
-            <div class="group text-center p-6 rounded-2xl hover:bg-indigo-50 transition-colors">
-                <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-indigo-100 to-indigo-50 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <svg class="w-7 h-7 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                </div>
-                <div class="font-extrabold text-gray-900">{{ . }}</div>
-            </div>
-            {{ end }}
-        </div>
-    </div>
-</section>
-
-<!-- Impact Stats Section -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-    <div class="bg-gradient-to-br from-gray-50 to-indigo-50/30 rounded-[3rem] p-12 lg:p-16 border border-gray-100">
-        <div class="text-center mb-10">
-            <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Building Africa's Next Tech Leaders</h2>
-            <p class="text-gray-500 max-w-2xl mx-auto">We're not just teaching skills — we're building the next generation of African innovators.</p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                <div class="text-4xl font-extrabold text-gray-900 mb-2">7+</div>
-                <div class="text-xs text-gray-500 font-bold uppercase tracking-wider">Core Courses</div>
-            </div>
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                <div class="text-4xl font-extrabold text-gray-900 mb-2">100%</div>
-                <div class="text-xs text-gray-500 font-bold uppercase tracking-wider">Practical</div>
-            </div>
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                <div class="text-4xl font-extrabold text-gray-900 mb-2">5★</div>
-                <div class="text-xs text-gray-500 font-bold uppercase tracking-wider">Rated</div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- CTA Section -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-    <div class="bg-slate-900 rounded-[3rem] p-12 lg:p-20 text-center relative overflow-hidden shadow-2xl shadow-slate-300">
-        <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500/20 rounded-full -mr-32 -mt-32 blur-3xl"></div>
-        <div class="absolute bottom-0 left-0 w-48 h-48 bg-teal-500/20 rounded-full -ml-24 -mb-24 blur-3xl"></div>
-        <div class="relative z-10">
-            <h2 class="text-3xl md:text-4xl font-extrabold text-white mb-4">Ready to Join Us?</h2>
-            <p class="text-slate-300 max-w-xl mx-auto mb-8 text-lg">Take the first step toward a career in AI, tech, and creativity.</p>
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <a href="/apply" class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-indigo-600 text-white font-semibold rounded-full hover:bg-indigo-500 transition-all shadow-lg hover:-translate-y-1">
-                    Apply Now
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                </a>
-                <a href="/courses" class="inline-flex items-center justify-center px-8 py-4 border-2 border-slate-700 text-white font-semibold rounded-full hover:bg-slate-800 transition-all">
-                    View Courses
-                </a>
-            </div>
-        </div>
+        <a href="/contact" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-700">
+            Get in touch
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5 5 5-5 5"/></svg>
+        </a>
     </div>
 </section>
 {{ end }}

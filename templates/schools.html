@@ -1,175 +1,125 @@
 {{ define "content" }}
-<!-- Hero Section -->
-<section class="relative overflow-hidden bg-gradient-to-br from-gray-900 via-indigo-950 to-gray-900 py-24 lg:py-32">
-    <!-- Decorative blobs -->
-    <div class="absolute top-0 left-0 w-96 h-96 bg-indigo-500 rounded-full opacity-10 blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
-    <div class="absolute bottom-0 right-0 w-96 h-96 bg-teal-500 rounded-full opacity-10 blur-3xl translate-x-1/2 translate-y-1/2"></div>
-    <div class="absolute top-1/2 left-1/2 w-64 h-64 bg-purple-500 rounded-full opacity-10 blur-3xl"></div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-        <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white font-bold text-xs px-4 py-2 rounded-full mb-6">
-            <span class="w-2 h-2 bg-teal-400 rounded-full animate-pulse"></span>
-            For Schools & Institutions
-        </div>
-        
-        <h1 class="text-4xl md:text-6xl font-extrabold leading-tight text-white mb-6">
-            Bring <span class="relative inline-block">
-                <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-teal-400 bg-clip-text text-transparent">AI & Tech</span>
-                <svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 250 12" fill="none"><path d="M2 10C60 2 150 2 248 10" stroke="url(#schoolsUnderline)" stroke-width="3" stroke-linecap="round"/><defs><linearGradient id="schoolsUnderline" x1="0" y1="0" x2="250" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#818CF8"/><stop offset="1" stop-color="#2DD4BF"/></linearGradient></defs></svg>
-            </span> To Your School
-        </h1>
-        
-        <p class="text-gray-400 max-w-3xl mx-auto mb-12 text-lg leading-relaxed">
-            Flexible delivery options designed to fit your school's schedule, infrastructure, and budget. We bring the tools, the trainers, and the curriculum.
-        </p>
-
-        <div class="flex flex-wrap justify-center gap-4">
-            <a href="/contact?interest=School%20Program" class="inline-flex items-center gap-2 px-8 py-4 text-base font-bold rounded-full text-gray-900 bg-white hover:bg-gray-100 transition-all shadow-xl hover:-translate-y-1">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                Partner With Us
-            </a>
-            <a href="/courses" class="inline-flex items-center gap-2 px-8 py-4 text-base font-bold rounded-full text-white border-2 border-white/20 hover:bg-white/10 transition-all">
-                View Courses
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-            </a>
-        </div>
-    </div>
-</section>
-
-<!-- Delivery Options -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 bg-white">
-    <div class="text-center mb-16">
-        <div class="inline-block bg-indigo-50 text-indigo-600 font-bold text-xs px-4 py-2 rounded-full mb-4 tracking-widest uppercase">5 Delivery Modes</div>
-        <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">How We Deliver</h2>
-        <p class="text-gray-500 max-w-2xl mx-auto text-lg">Choose the delivery mode that works best for your school's needs.</p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {{ range $i, $mode := .Site.Delivery }}
-        
-        {{ if eq $i 3 }}
-        <!-- Mode 04: Premium (Dark Theme) -->
-        <div class="group bg-slate-900 p-8 rounded-3xl shadow-xl shadow-slate-300 hover:-translate-y-2 transition-all duration-300 relative overflow-hidden flex flex-col border border-slate-800">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl -mr-16 -mt-16"></div>
-            <div class="relative flex flex-col h-full">
-                <div class="w-14 h-14 bg-white/10 backdrop-blur-sm rounded-2xl mb-6 flex items-center justify-center group-hover:scale-110 transition-transform border border-white/10">
-                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"></path></svg>
-                </div>
-                <div class="text-xs font-bold text-indigo-400 mb-2 tracking-widest uppercase">Mode 04 · Premium</div>
-                <h2 class="text-xl font-bold text-white mb-4 flex-grow leading-snug">{{ $mode.Title }}</h2>
-                <p class="text-slate-400 text-sm leading-relaxed mb-6">{{ $mode.Blurb }}</p>
-                <a href="/contact?interest=School%20Academy" class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-500 transition-colors mt-auto">
-                    Enquire Now
-                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                </a>
-            </div>
-        </div>
-        
-        {{ else }}
-        <!-- Standard Delivery Modes (Clean & Professional) -->
-        <div class="group bg-white p-8 rounded-3xl shadow-sm border border-gray-200 hover:shadow-xl hover:border-indigo-100 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-16 -mt-16 group-hover:bg-indigo-50 transition-colors"></div>
-            <div class="relative flex flex-col h-full">
-                <!-- Unified Professional Icon -->
-                <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl mb-6 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-colors shadow-sm">
-                    {{ if eq $i 0 }}
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                    {{ else if eq $i 1 }}
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                    {{ else if eq $i 2 }}
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                    {{ else }}
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
-                    {{ end }}
-                </div>
-                <div class="text-xs font-bold text-gray-400 mb-2 tracking-widest uppercase">Mode 0{{ add $i 1 }}</div>
-                <h2 class="text-xl font-bold text-gray-900 mb-4 flex-grow leading-snug group-hover:text-indigo-600 transition-colors">{{ $mode.Title }}</h2>
-                <p class="text-gray-500 text-sm leading-relaxed mb-6">{{ $mode.Blurb }}</p>
-                
-                <a href="/contact?interest=School%20Program" class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-white border border-gray-200 text-gray-700 font-semibold hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-all mt-auto">
-                    Enquire Now
-                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                </a>
-            </div>
-        </div>
-        {{ end }}
-        
-        {{ end }}
-    </div>
-</section>
-
-<!-- Why Partner With Us -->
-<section class="bg-gray-50 border-y border-gray-200 py-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-16">
-            <div class="inline-block bg-indigo-100 text-indigo-700 font-bold text-xs px-4 py-2 rounded-full mb-4 tracking-widest uppercase">Benefits</div>
-            <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">Why Partner With Us?</h2>
-            <p class="text-gray-500 max-w-2xl mx-auto text-lg">We make it easy for your school to offer world-class tech education.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <!-- Benefit 1 -->
-            <div class="group bg-white p-8 rounded-3xl border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300">
-                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-6 group-hover:bg-indigo-600 group-hover:text-white transition-colors shadow-sm">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                </div>
-                <h3 class="text-xl font-bold text-gray-900 mb-3">Trained Instructors</h3>
-                <p class="text-gray-600 text-sm leading-relaxed">Our team of expert trainers come directly to your campus, ready to teach.</p>
-            </div>
-
-            <!-- Benefit 2 -->
-            <div class="group bg-white p-8 rounded-3xl border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300">
-                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-6 group-hover:bg-indigo-600 group-hover:text-white transition-colors shadow-sm">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-                </div>
-                <h3 class="text-xl font-bold text-gray-900 mb-3">Custom Curriculum</h3>
-                <p class="text-gray-600 text-sm leading-relaxed">We tailor the program to match your school's academic calendar and goals.</p>
-            </div>
-
-            <!-- Benefit 3 -->
-            <div class="group bg-white p-8 rounded-3xl border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300">
-                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-6 group-hover:bg-indigo-600 group-hover:text-white transition-colors shadow-sm">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>
-                </div>
-                <h3 class="text-xl font-bold text-gray-900 mb-3">Certified Outcomes</h3>
-                <p class="text-gray-600 text-sm leading-relaxed">Every student walks away with a portfolio and certificate they can show off.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Stats Section -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-    <div class="bg-slate-900 rounded-[3rem] p-12 lg:p-16 shadow-2xl shadow-slate-300 relative overflow-hidden">
-        <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full -mr-32 -mt-32 blur-3xl"></div>
-        <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <div>
-                <div class="text-5xl font-extrabold text-white mb-2">5</div>
-                <div class="text-sm font-bold text-slate-400 uppercase tracking-widest">Delivery Modes</div>
-            </div>
-            <div>
-                <div class="text-5xl font-extrabold text-white mb-2">7</div>
-                <div class="text-sm font-bold text-slate-400 uppercase tracking-widest">Core Courses</div>
-            </div>
-            <div>
-                <div class="text-5xl font-extrabold text-white mb-2">100%</div>
-                <div class="text-sm font-bold text-slate-400 uppercase tracking-widest">Practical Learning</div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- CTA Section -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-    <div class="bg-indigo-600 rounded-[3rem] p-12 lg:p-20 text-center relative overflow-hidden shadow-2xl shadow-indigo-200">
-        <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32"></div>
-        <div class="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full -ml-24 -mb-24"></div>
+<!-- School partnership hero -->
+<section class="relative overflow-hidden bg-[#eff5ed]">
+    <div class="absolute -right-36 -top-32 h-[34rem] w-[34rem] rounded-full border border-[#cbdac8]" aria-hidden="true"></div>
+    <div class="absolute -right-20 -top-16 h-[25rem] w-[25rem] rounded-full border border-[#cbdac8]" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-6 lg:grid-cols-[1fr_.92fr] lg:px-8 lg:py-24">
         <div class="relative z-10">
-            <h2 class="text-3xl md:text-4xl font-extrabold text-white mb-4">Let's Bring This To Your School</h2>
-            <p class="text-indigo-100 max-w-xl mx-auto mb-8 text-lg">Schedule a call with us to discuss how we can partner with your school.</p>
-            <a href="/contact?interest=School%20Program" class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-indigo-600 font-bold rounded-full hover:bg-gray-100 transition-all shadow-xl hover:-translate-y-1">
-                Get in Touch
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+            <p class="mb-6 inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[.2em] text-[#37704b]">
+                <span class="h-2 w-2 rounded-full bg-[#e6a83f]"></span>
+                School partnerships
+            </p>
+            <h1 class="max-w-2xl text-5xl font-extrabold leading-[1.06] tracking-tight text-[#23372b] sm:text-6xl lg:text-7xl">
+                Bring future-ready learning
+                <span class="font-serif font-medium italic text-[#4c805c]"> to your school.</span>
+            </h1>
+            <p class="mt-7 max-w-xl text-base leading-7 text-[#647568] sm:text-lg">
+                Give students practical experience in AI, creativity, and digital technology. We work with your school to make a programme that fits your learners and schedule.
+            </p>
+            <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+                <a href="/contact?interest=School%20Program" class="inline-flex items-center justify-center gap-2 rounded-full bg-[#2f6844] px-7 py-4 text-sm font-extrabold text-white shadow-lg shadow-[#2f6844]/20 transition hover:-translate-y-1 hover:bg-[#255438]">
+                    Discuss a partnership
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5 5 5-5 5"/></svg>
+                </a>
+                <a href="#delivery-options" class="inline-flex items-center justify-center rounded-full border border-[#cbd8c9] bg-white/70 px-7 py-4 text-sm font-extrabold text-[#31563c] transition hover:border-[#2f6844] hover:bg-white">
+                    See delivery options
+                </a>
+            </div>
+            <div class="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm font-bold text-[#55705c]">
+                <span class="inline-flex items-center gap-2"><span class="text-[#d39832]">✓</span> Flexible formats</span>
+                <span class="inline-flex items-center gap-2"><span class="text-[#d39832]">✓</span> Hands-on projects</span>
+                <span class="inline-flex items-center gap-2"><span class="text-[#d39832]">✓</span> Curriculum support</span>
+            </div>
+        </div>
+
+        <div class="relative mx-auto w-full max-w-[560px]">
+            <div class="absolute -left-5 top-8 z-10 rounded-2xl bg-[#f0c66c] px-5 py-4 shadow-lg sm:-left-9">
+                <p class="text-xs font-extrabold uppercase tracking-[.14em] text-[#70521d]">Learning together</p>
+                <p class="mt-1 text-sm font-extrabold text-[#44351d]">Skills for what's next</p>
+            </div>
+            <div class="overflow-hidden rounded-[2rem] border-[10px] border-white shadow-[0_28px_70px_rgba(39,70,45,.18)]">
+                <img src="/static/classroom-2.png" alt="Students taking part in practical technology learning" class="h-[390px] w-full object-cover sm:h-[500px]">
+            </div>
+            <div class="absolute -bottom-5 right-5 h-24 w-24 rounded-full bg-[#dce8d8] -z-10"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Partnership value -->
+<section class="bg-white py-16 lg:py-20">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
+            <div>
+                <p class="mb-3 text-xs font-extrabold uppercase tracking-[.2em] text-[#568260]">More than a class</p>
+                <h2 class="text-3xl font-extrabold leading-tight tracking-tight text-[#25352a] sm:text-4xl">A practical programme built around your school.</h2>
+            </div>
+            <p class="max-w-2xl text-base leading-7 text-[#747d73] lg:justify-self-end">
+                From a weekly club to a complete digital academy, we help schools bring relevant skills into students’ learning experience with trainers, guidance, and project-based activities.
+            </p>
+        </div>
+        <div class="mt-10 grid gap-4 md:grid-cols-3">
+            <div class="rounded-2xl bg-[#f3f6f0] p-6">
+                <span class="font-serif text-3xl font-bold text-[#6c946b]">01</span>
+                <h3 class="mt-5 text-lg font-extrabold text-[#2b3c2f]">Designed for your context</h3>
+                <p class="mt-2 text-sm leading-6 text-[#747d73]">Choose a format that works with your calendar, facilities, and student needs.</p>
+            </div>
+            <div class="rounded-2xl bg-[#f9f3e7] p-6">
+                <span class="font-serif text-3xl font-bold text-[#bb8a36]">02</span>
+                <h3 class="mt-5 text-lg font-extrabold text-[#2b3c2f]">Learning through projects</h3>
+                <p class="mt-2 text-sm leading-6 text-[#747d73]">Students practise new concepts by making, experimenting, and collaborating.</p>
+            </div>
+            <div class="rounded-2xl bg-[#eef2f7] p-6">
+                <span class="font-serif text-3xl font-bold text-[#647f9a]">03</span>
+                <h3 class="mt-5 text-lg font-extrabold text-[#2b3c2f]">Support from our team</h3>
+                <p class="mt-2 text-sm leading-6 text-[#747d73]">We bring instruction and programme guidance to help your learners get started.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Delivery options -->
+<section id="delivery-options" class="bg-[#f6f6f1] py-20 lg:py-24">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div class="mb-11 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <p class="mb-3 text-xs font-extrabold uppercase tracking-[.2em] text-[#568260]">Ways to work together</p>
+                <h2 class="text-3xl font-extrabold tracking-tight text-[#25352a] sm:text-4xl">Choose a delivery model</h2>
+            </div>
+            <p class="max-w-md text-sm leading-6 text-[#747d73]">Start with the format that best fits your school. We can discuss the right setup together.</p>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {{ range $i, $mode := .Site.Delivery }}
+            <article class="group relative flex min-h-[230px] flex-col overflow-hidden rounded-[1.5rem] border border-[#e5e6dd] bg-white p-6 transition hover:-translate-y-1 hover:border-[#b8ceb6] hover:shadow-[0_18px_40px_rgba(41,63,44,.09)] sm:p-7">
+                <div class="absolute right-0 top-0 h-20 w-20 rounded-bl-[3rem] {{ if eq $i 0 }}bg-[#e6f0df]{{ else if eq $i 1 }}bg-[#f8efd9]{{ else if eq $i 2 }}bg-[#f8e6db]{{ else if eq $i 3 }}bg-[#e6e9f4]{{ else }}bg-[#e2f0ed]{{ end }}"></div>
+                <div class="relative flex items-center justify-between">
+                    <span class="font-serif text-4xl font-bold text-[#4c805c]">0{{ add $i 1 }}</span>
+                    <span class="text-xs font-bold uppercase tracking-[.14em] text-[#a2a496]">Delivery option</span>
+                </div>
+                <h3 class="relative mt-8 text-xl font-extrabold text-[#2b3c2f]">{{ $mode.Title }}</h3>
+                <p class="relative mt-2 text-sm leading-6 text-[#747d73]">{{ $mode.Blurb }}</p>
+                <a href="/contact?interest=School%20Program" class="relative mt-auto inline-flex items-center gap-2 pt-6 text-sm font-extrabold text-[#39734c]">
+                    Ask about this option
+                    <span class="transition-transform group-hover:translate-x-1">→</span>
+                </a>
+            </article>
+            {{ end }}
+        </div>
+    </div>
+</section>
+
+<!-- Partnership CTA -->
+<section class="bg-[#f6f6f1] px-5 pb-20 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#2f6844] text-white">
+        <div class="grid items-center gap-8 px-7 py-10 sm:px-10 lg:grid-cols-[1fr_auto] lg:px-14 lg:py-12">
+            <div>
+                <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#c8dfc4]">Let’s build something meaningful</p>
+                <h2 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Ready to bring practical tech learning to your students?</h2>
+                <p class="mt-3 max-w-2xl text-sm leading-6 text-white/75">Tell us about your school and we’ll talk through a programme that fits.</p>
+            </div>
+            <a href="/contact?interest=School%20Program" class="inline-flex items-center justify-center gap-2 rounded-full bg-[#f0c66c] px-7 py-4 text-sm font-extrabold text-[#28372c] transition hover:-translate-y-1 hover:bg-[#ffda83]">
+                Partner with NexGen
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5 5 5-5 5"/></svg>
             </a>
         </div>
     </div>

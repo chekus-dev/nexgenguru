@@ -174,10 +174,14 @@ func BlogPostHandler(w http.ResponseWriter, r *http.Request) {
 // ---------- apply / register ----------
 
 func ApplyHandler(w http.ResponseWriter, r *http.Request) {
+	course := r.URL.Query().Get("interest")
+	if !slices.Contains(courseTitles(), course) {
+		course = ""
+	}
 	render(w, "apply", http.StatusOK, pageData{
 		Title: "Apply",
 		Sent:  r.URL.Query().Get("sent") == "1",
-		Form:  map[string]string{},
+		Form:  map[string]string{"course": course},
 	})
 }
 
