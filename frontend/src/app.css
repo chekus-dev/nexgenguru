@@ -1,0 +1,200 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+    scroll-behavior: smooth;
+}
+
+.bg-pattern {
+    background-color: #f9f9fb;
+    background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
+.dark {
+    color-scheme: dark;
+}
+
+.dark .bg-pattern {
+    background-color: #0a0a0f;
+    background-image: radial-gradient(#1e293b 1px, transparent 1px);
+}
+
+.dark .bg-white {
+    background-color: #0f172a !important;
+}
+
+.dark .bg-white\/90 {
+    background-color: rgba(15, 23, 42, 0.9) !important;
+}
+
+.dark .bg-white\/95 {
+    background-color: rgba(15, 23, 42, 0.95) !important;
+}
+
+.dark .bg-white\/80 {
+    background-color: rgba(15, 23, 42, 0.8) !important;
+}
+
+.dark .bg-gray-50 {
+    background-color: #0a0a0f !important;
+}
+
+.dark .bg-gray-100 {
+    background-color: #1e293b !important;
+}
+
+.dark .from-indigo-50 {
+    --tw-gradient-from: #0a0a0f var(--tw-gradient-from-position) !important;
+}
+
+.dark .via-white {
+    --tw-gradient-via: #0f172a var(--tw-gradient-via-position) !important;
+}
+
+.dark .to-teal-50 {
+    --tw-gradient-to: #0a0a0f var(--tw-gradient-to-position) !important;
+}
+
+.dark .text-gray-900 {
+    color: #f1f5f9 !important;
+}
+
+.dark .text-gray-800 {
+    color: #e2e8f0 !important;
+}
+
+.dark .text-gray-700 {
+    color: #cbd5e1 !important;
+}
+
+.dark .text-gray-600,
+.dark .text-gray-500 {
+    color: #94a3b8 !important;
+}
+
+.dark .text-gray-400 {
+    color: #64748b !important;
+}
+
+.dark .border-gray-100,
+.dark .divide-gray-100 > * + * {
+    border-color: #1e293b !important;
+}
+
+.dark .border-gray-200 {
+    border-color: #334155 !important;
+}
+
+.dark .border-gray-300 {
+    border-color: #475569 !important;
+}
+
+.dark .bg-indigo-50 {
+    background-color: rgba(79, 70, 229, 0.15) !important;
+}
+
+.dark .bg-indigo-100 {
+    background-color: rgba(79, 70, 229, 0.25) !important;
+}
+
+.dark .bg-teal-50 {
+    background-color: rgba(13, 148, 136, 0.15) !important;
+}
+
+.dark .bg-teal-100 {
+    background-color: rgba(13, 148, 136, 0.25) !important;
+}
+
+.dark .bg-purple-50 {
+    background-color: rgba(168, 85, 247, 0.15) !important;
+}
+
+.dark .bg-pink-50 {
+    background-color: rgba(236, 72, 153, 0.15) !important;
+}
+
+.dark .bg-orange-50 {
+    background-color: rgba(249, 115, 22, 0.15) !important;
+}
+
+.dark .bg-blue-50 {
+    background-color: rgba(59, 130, 246, 0.15) !important;
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+    color: #64748b !important;
+}
+
+.dark .shadow-sm {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+}
+
+.dark .shadow-xl {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5) !important;
+}
+
+.dark .shadow-2xl {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+}
+
+#theme-toggle svg {
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+}
+
+.sidebar-link {
+    transition: all 0.2s ease;
+}
+
+.sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateX(4px);
+}
+
+.sidebar-link.active {
+    background: #4F46E5;
+    color: white;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+.stat-card {
+    transition: all 0.25s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+}
+
+.login-gradient {
+    background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 50%, #0F172A 100%);
+}
+
+.login-progress {
+    animation: login-progress 1.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes login-progress {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(250%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-progress {
+        animation: none;
+    }
+}

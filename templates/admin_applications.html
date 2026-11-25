@@ -99,8 +99,7 @@
 
                     <!-- Action -->
                     <td class="px-6 py-4 text-right">
-                        <form action="/admin/applications/delete" method="POST" class="inline"
-                              onsubmit="return confirm('Delete this application? It will be saved in Change History and can be restored.');">
+                        <form action="/admin/applications/delete" method="POST" class="inline">
                             <input type="hidden" name="id" value="{{ .ID }}">
                             <button type="submit" class="text-xs font-bold text-red-600 hover:text-red-800 hover:bg-red-50 px-3 py-1.5 rounded-lg border border-transparent hover:border-red-200 transition-colors">
                                 Delete

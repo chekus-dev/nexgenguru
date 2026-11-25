@@ -58,16 +58,14 @@
                     <!-- Actions -->
                     <td class="px-6 py-4 text-right whitespace-nowrap">
                         <div class="inline-flex items-center gap-2">
-                            <form action="/admin/history/restore" method="POST" class="inline"
-                                  onsubmit="return confirm('Restore this saved version? The current version will also be saved to history.');">
+                            <form action="/admin/history/restore" method="POST" class="inline">
                                 <input type="hidden" name="revision_id" value="{{ .ID }}">
                                 <button type="submit" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 px-3 py-1.5 rounded-lg transition-colors">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
                                     Restore
                                 </button>
                             </form>
-                            <form action="/admin/history/delete" method="POST" class="inline"
-                                  onsubmit="return confirm('Permanently remove this history entry? The saved version will no longer be restorable.');">
+                            <form action="/admin/history/delete" method="POST" class="inline">
                                 <input type="hidden" name="revision_id" value="{{ .ID }}">
                                 <button type="submit" class="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 hover:text-red-800 hover:bg-red-50 px-3 py-1.5 rounded-lg border border-transparent hover:border-red-200 transition-colors">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>

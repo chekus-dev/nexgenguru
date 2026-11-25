@@ -61,23 +61,4 @@
     <p class="mt-6 text-center text-xs text-slate-400">NexGen Guru Consulting</p>
 </div>
 
-<!-- Password Visibility Toggle Script -->
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const passwordInput = document.getElementById('admin-password');
-        const toggleBtn = document.getElementById('toggle-password');
-        const eyeOpen = document.getElementById('eye-open');
-        const eyeClosed = document.getElementById('eye-closed');
-
-        if (toggleBtn && passwordInput) {
-            toggleBtn.addEventListener('click', function() {
-                const isPassword = passwordInput.type === 'password';
-                passwordInput.type = isPassword ? 'text' : 'password';
-                eyeOpen.classList.toggle('hidden');
-                eyeClosed.classList.toggle('hidden');
-                this.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
-            });
-        }
-    });
-</script>
 {{ end }}

@@ -233,6 +233,28 @@ func TestBlogPostRendersBodyHTML(t *testing.T) {
 	}
 }
 
+func TestContactPageDoesNotLoadMapBeforeConsent(t *testing.T) {
+	loadPages()
+
+	request := httptest.NewRequest(http.MethodGet, "/contact", nil)
+	response := httptest.NewRecorder()
+	ContactHandler(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("ContactHandler() status = %d, want %d", response.Code, http.StatusOK)
+	}
+	body := response.Body.String()
+	if strings.Contains(body, `<iframe src="`+currentSite().MapEmbedURL) {
+		t.Fatal("contact map was loaded before consent")
+	}
+	if !strings.Contains(body, `id="contact-map" data-map-src="`) {
+		t.Fatal("contact map source was not deferred")
+	}
+	if !strings.Contains(body, `id="accept-optional-content"`) || !strings.Contains(body, `id="reject-optional-content"`) {
+		t.Fatal("cookie consent accept/reject controls are missing")
+	}
+}
+
 func multipartTestimonialRequest(t *testing.T, content []byte) *http.Request {
 	return multipartImageRequest(t, "profile_image", content)
 }

@@ -48,6 +48,7 @@ This repository contains the **complete source code** for our website: a modern,
 - ✅ Newsletter subscription in footer
 - ✅ Floating WhatsApp button
 - ✅ Google Maps integration
+- ✅ Cookie consent with optional Google Maps loading
 - ✅ Dynamic 5-star rating system
 
 </td>
@@ -116,3 +117,14 @@ This repository contains the **complete source code** for our website: a modern,
 ![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?style=flat-square&logo=go&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
+
+### Frontend assets
+
+Install Node.js and build the local, minified CSS and JavaScript bundles:
+
+```sh
+npm ci
+npm run build
+```
+
+The generated assets are written to `static/`. Source maps are not generated. Rebuild them after changing files under `frontend/src/` or the HTML templates.
