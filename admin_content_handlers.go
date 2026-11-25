@@ -20,6 +20,130 @@ func adminEditorError(w http.ResponseWriter, r *http.Request, status int, messag
 	http.Error(w, message, status)
 }
 
+func adminTestimonialFromForm(r *http.Request) (testimonialSnapshot, error) {
+	rating, err := strconv.Atoi(r.FormValue("rating"))
+	if err != nil {
+		return testimonialSnapshot{}, errors.New("Rating must be a number from 1 to 5.")
+	}
+	testimonial := testimonialSnapshot{
+		Name:     strings.TrimSpace(r.FormValue("name")),
+		Email:    strings.TrimSpace(r.FormValue("email")),
+		Course:   strings.TrimSpace(r.FormValue("course")),
+		Quote:    strings.TrimSpace(r.FormValue("quote")),
+		Rating:   rating,
+		IsPublic: r.FormValue("is_public") == "true",
+	}
+	if testimonial.Name == "" || testimonial.Course == "" || testimonial.Quote == "" || testimonial.Rating < 1 || testimonial.Rating > 5 {
+		return testimonialSnapshot{}, errors.New("Name, course, review, and a rating from 1 to 5 are required.")
+	}
+	return testimonial, nil
+}
+
+func AdminTestimonialCreateHandler(w http.ResponseWriter, r *http.Request) {
+	if !requireAuth(w, r) {
+		return
+	}
+	const maxProfileImageSize = 2 << 20
+	r.Body = http.MaxBytesReader(w, r.Body, maxProfileImageSize+(64<<10))
+	if err := r.ParseMultipartForm(1 << 20); err != nil {
+		adminEditorError(w, r, http.StatusBadRequest, "Invalid testimonial form.")
+		return
+	}
+	if r.MultipartForm != nil {
+		defer r.MultipartForm.RemoveAll()
+	}
+	created, err := adminTestimonialFromForm(r)
+	if err != nil {
+		adminEditorError(w, r, http.StatusBadRequest, err.Error())
+		return
+	}
+	created.ProfileImage, created.ProfileImageType, err = readTestimonialProfileImage(r, maxProfileImageSize)
+	if err != nil {
+		adminEditorError(w, r, http.StatusBadRequest, err.Error())
+		return
+	}
+	if _, err = createAdminTestimonial(r.Context(), created); err != nil {
+		log.Printf("AdminTestimonialCreateHandler: %v", err)
+		adminEditorError(w, r, http.StatusInternalServerError, "Could not add testimonial. Please try again.")
+		return
+	}
+	http.Redirect(w, r, "/admin/testimonials?created=1", http.StatusSeeOther)
+}
+
+func AdminTestimonialProfileImageHandler(w http.ResponseWriter, r *http.Request) {
+	if !requireAuth(w, r) {
+		return
+	}
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil || id < 1 {
+		http.NotFound(w, r)
+		return
+	}
+
+	var data []byte
+	var contentType string
+	err = db.QueryRowContext(r.Context(), `
+		SELECT profile_image, profile_image_type
+		FROM testimonials
+		WHERE id = $1 AND profile_image IS NOT NULL`, id,
+	).Scan(&data, &contentType)
+	if errors.Is(err, sql.ErrNoRows) {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		log.Printf("AdminTestimonialProfileImageHandler: %v", err)
+		http.Error(w, "Could not load profile picture.", http.StatusInternalServerError)
+		return
+	}
+	if contentType != "image/jpeg" && contentType != "image/png" {
+		http.Error(w, "Invalid profile picture type.", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Cache-Control", "private, no-store")
+	_, _ = w.Write(data)
+}
+
+func AdminApplicationProfileImageHandler(w http.ResponseWriter, r *http.Request) {
+	if !requireAuth(w, r) {
+		return
+	}
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil || id < 1 {
+		http.NotFound(w, r)
+		return
+	}
+
+	var data []byte
+	var contentType string
+	err = db.QueryRowContext(r.Context(), `
+		SELECT profile_image, profile_image_type
+		FROM applications
+		WHERE id = $1 AND profile_image IS NOT NULL`, id,
+	).Scan(&data, &contentType)
+	if errors.Is(err, sql.ErrNoRows) {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		log.Printf("AdminApplicationProfileImageHandler: %v", err)
+		http.Error(w, "Could not load applicant picture.", http.StatusInternalServerError)
+		return
+	}
+	if contentType != "image/jpeg" && contentType != "image/png" {
+		http.Error(w, "Invalid applicant picture type.", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Cache-Control", "private, no-store")
+	_, _ = w.Write(data)
+}
+
 func AdminTestimonialSaveHandler(w http.ResponseWriter, r *http.Request) {
 	if !requireAuth(w, r) {
 		return
@@ -34,21 +158,12 @@ func AdminTestimonialSaveHandler(w http.ResponseWriter, r *http.Request) {
 		adminEditorError(w, r, http.StatusBadRequest, "Invalid testimonial ID.")
 		return
 	}
-	rating, err := strconv.Atoi(r.FormValue("rating"))
+	updated, err := adminTestimonialFromForm(r)
 	if err != nil {
-		adminEditorError(w, r, http.StatusBadRequest, "Rating must be a number from 1 to 5.")
+		adminEditorError(w, r, http.StatusBadRequest, err.Error())
 		return
 	}
-	updated := testimonialSnapshot{
-		ID: id, Name: strings.TrimSpace(r.FormValue("name")),
-		Email: strings.TrimSpace(r.FormValue("email")), Course: strings.TrimSpace(r.FormValue("course")),
-		Quote: strings.TrimSpace(r.FormValue("quote")), Rating: rating,
-		IsPublic: r.FormValue("is_public") == "true",
-	}
-	if updated.Name == "" || updated.Course == "" || updated.Quote == "" || updated.Rating < 1 || updated.Rating > 5 {
-		adminEditorError(w, r, http.StatusBadRequest, "Name, course, review, and a rating from 1 to 5 are required.")
-		return
-	}
+	updated.ID = id
 	if err := saveAdminTestimonial(r.Context(), updated); err != nil {
 		log.Printf("AdminTestimonialSaveHandler: %v", err)
 		adminEditorError(w, r, http.StatusInternalServerError, "Could not save testimonial. Please try again.")
@@ -73,7 +188,7 @@ func AdminTestimonialDeleteHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := deleteAdminTestimonial(r.Context(), id); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			adminEditorError(w, r, http.StatusNotFound, "Testimonial was not found.")
+			http.Redirect(w, r, "/admin/testimonials?missing=1", http.StatusSeeOther)
 			return
 		}
 		log.Printf("AdminTestimonialDeleteHandler: %v", err)

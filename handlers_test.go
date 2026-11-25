@@ -55,6 +55,122 @@ func TestReadTestimonialProfileImage(t *testing.T) {
 	}
 }
 
+func TestReadApplicationProfileImage(t *testing.T) {
+	content := tinyPNG(t)
+	request := multipartImageRequest(t, "applicant_photo", content)
+
+	data, contentType, err := readProfileImage(request, "applicant_photo", 1<<20)
+	if err != nil {
+		t.Fatalf("readProfileImage() error = %v", err)
+	}
+	if contentType != "image/png" {
+		t.Errorf("content type = %q, want %q", contentType, "image/png")
+	}
+	if !bytes.Equal(data, content) {
+		t.Error("profile image bytes were not preserved")
+	}
+}
+
+func TestAdminTestimonialFromForm(t *testing.T) {
+	tests := []struct {
+		name        string
+		form        string
+		wantErrText string
+		wantPublic  bool
+	}{
+		{
+			name:       "valid public testimonial",
+			form:       "name=Sam&email=sam%40example.com&course=Design&quote=Great+course&rating=5&is_public=true",
+			wantPublic: true,
+		},
+		{
+			name:        "rating must be numeric",
+			form:        "name=Sam&course=Design&quote=Great+course&rating=excellent",
+			wantErrText: "Rating must be a number",
+		},
+		{
+			name:        "required content",
+			form:        "name=Sam&course=Design&quote=&rating=5",
+			wantErrText: "Name, course, review",
+		},
+		{
+			name:        "rating must be in range",
+			form:        "name=Sam&course=Design&quote=Great+course&rating=6",
+			wantErrText: "rating from 1 to 5",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			request := httptest.NewRequest(http.MethodPost, "/admin/testimonials/create", strings.NewReader(tt.form))
+			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+			if err := request.ParseForm(); err != nil {
+				t.Fatal(err)
+			}
+			testimonial, err := adminTestimonialFromForm(request)
+			if tt.wantErrText != "" {
+				if err == nil || !strings.Contains(err.Error(), tt.wantErrText) {
+					t.Fatalf("adminTestimonialFromForm() error = %v, want text %q", err, tt.wantErrText)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("adminTestimonialFromForm() error = %v", err)
+			}
+			if testimonial.Name != "Sam" || testimonial.Email != "sam@example.com" || testimonial.Rating != 5 || testimonial.IsPublic != tt.wantPublic {
+				t.Errorf("adminTestimonialFromForm() = %+v, unexpected fields", testimonial)
+			}
+		})
+	}
+}
+
+func TestAdminTestimonialCreateRequiresAuthentication(t *testing.T) {
+	request := httptest.NewRequest(http.MethodPost, "/admin/testimonials/create", strings.NewReader(
+		"name=Sam&course=Design&quote=Great+course&rating=5",
+	))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	response := httptest.NewRecorder()
+
+	AdminTestimonialCreateHandler(response, request)
+
+	if response.Code != http.StatusSeeOther {
+		t.Fatalf("AdminTestimonialCreateHandler() status = %d, want %d", response.Code, http.StatusSeeOther)
+	}
+	if location := response.Header().Get("Location"); location != "/admin/login" {
+		t.Errorf("AdminTestimonialCreateHandler() redirect = %q, want %q", location, "/admin/login")
+	}
+}
+
+func TestAdminTestimonialProfileImageRequiresAuthentication(t *testing.T) {
+	request := httptest.NewRequest(http.MethodGet, "/admin/testimonials/1/image", nil)
+	request.SetPathValue("id", "1")
+	response := httptest.NewRecorder()
+
+	AdminTestimonialProfileImageHandler(response, request)
+
+	if response.Code != http.StatusSeeOther {
+		t.Fatalf("AdminTestimonialProfileImageHandler() status = %d, want %d", response.Code, http.StatusSeeOther)
+	}
+	if location := response.Header().Get("Location"); location != "/admin/login" {
+		t.Errorf("AdminTestimonialProfileImageHandler() redirect = %q, want %q", location, "/admin/login")
+	}
+}
+
+func TestAdminApplicationProfileImageRequiresAuthentication(t *testing.T) {
+	request := httptest.NewRequest(http.MethodGet, "/admin/applications/1/image", nil)
+	request.SetPathValue("id", "1")
+	response := httptest.NewRecorder()
+
+	AdminApplicationProfileImageHandler(response, request)
+
+	if response.Code != http.StatusSeeOther {
+		t.Fatalf("AdminApplicationProfileImageHandler() status = %d, want %d", response.Code, http.StatusSeeOther)
+	}
+	if location := response.Header().Get("Location"); location != "/admin/login" {
+		t.Errorf("AdminApplicationProfileImageHandler() redirect = %q, want %q", location, "/admin/login")
+	}
+}
+
 func TestBlogPostRendersBodyHTML(t *testing.T) {
 	loadPages()
 
@@ -74,11 +190,15 @@ func TestBlogPostRendersBodyHTML(t *testing.T) {
 }
 
 func multipartTestimonialRequest(t *testing.T, content []byte) *http.Request {
+	return multipartImageRequest(t, "profile_image", content)
+}
+
+func multipartImageRequest(t *testing.T, field string, content []byte) *http.Request {
 	t.Helper()
 	var body bytes.Buffer
 	writer := multipart.NewWriter(&body)
 	if len(content) > 0 {
-		part, err := writer.CreateFormFile("profile_image", "profile.png")
+		part, err := writer.CreateFormFile(field, "profile.png")
 		if err != nil {
 			t.Fatal(err)
 		}

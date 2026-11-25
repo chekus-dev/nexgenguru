@@ -27,14 +27,16 @@ type testimonialSnapshot struct {
 }
 
 type applicationSnapshot struct {
-	ID        int       `json:"id"`
-	Name      string    `json:"name"`
-	Email     string    `json:"email"`
-	Phone     string    `json:"phone"`
-	Age       int       `json:"age"`
-	Course    string    `json:"course"`
-	Location  string    `json:"location"`
-	CreatedAt time.Time `json:"created_at"`
+	ID               int       `json:"id"`
+	Name             string    `json:"name"`
+	Email            string    `json:"email"`
+	Phone            string    `json:"phone"`
+	Age              int       `json:"age"`
+	Course           string    `json:"course"`
+	Location         string    `json:"location"`
+	ProfileImage     []byte    `json:"profile_image,omitempty"`
+	ProfileImageType string    `json:"profile_image_type,omitempty"`
+	CreatedAt        time.Time `json:"created_at"`
 }
 
 type subscriberSnapshot struct {
@@ -57,6 +59,8 @@ func initializeAdminContentStore() error {
 	ctx := context.Background()
 	statements := []string{
 		`ALTER TABLE applications ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE applications ADD COLUMN IF NOT EXISTS profile_image BYTEA`,
+		`ALTER TABLE applications ADD COLUMN IF NOT EXISTS profile_image_type TEXT NOT NULL DEFAULT ''`,
 		`CREATE TABLE IF NOT EXISTS site_content (
 			id SMALLINT PRIMARY KEY CHECK (id = 1),
 			snapshot JSONB NOT NULL,
@@ -222,6 +226,27 @@ func saveAdminTestimonial(ctx context.Context, updated testimonialSnapshot) erro
 	return nil
 }
 
+func createAdminTestimonial(ctx context.Context, testimonial testimonialSnapshot) (int, error) {
+	if strings.TrimSpace(testimonial.Name) == "" || strings.TrimSpace(testimonial.Course) == "" ||
+		strings.TrimSpace(testimonial.Quote) == "" || testimonial.Rating < 1 || testimonial.Rating > 5 {
+		return 0, errors.New("name, course, quote, and a rating from 1 to 5 are required")
+	}
+
+	var id int
+	err := db.QueryRowContext(ctx, `
+		INSERT INTO testimonials (name, email, course, quote, rating, profile_image, profile_image_type, is_public)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+		RETURNING id`,
+		strings.TrimSpace(testimonial.Name), strings.TrimSpace(testimonial.Email),
+		strings.TrimSpace(testimonial.Course), strings.TrimSpace(testimonial.Quote),
+		testimonial.Rating, testimonial.ProfileImage, testimonial.ProfileImageType, testimonial.IsPublic,
+	).Scan(&id)
+	if err != nil {
+		return 0, fmt.Errorf("insert testimonial: %w", err)
+	}
+	return id, nil
+}
+
 func deleteAdminTestimonial(ctx context.Context, id int) error {
 	if id < 1 {
 		return errors.New("invalid testimonial ID")
@@ -279,10 +304,10 @@ func deleteAdminApplication(ctx context.Context, id int) error {
 
 	var current applicationSnapshot
 	err = tx.QueryRowContext(ctx, `
-		SELECT id, name, COALESCE(email, ''), phone, age, course, location, created_at
+		SELECT id, name, COALESCE(email, ''), phone, age, course, location, profile_image, profile_image_type, created_at
 		FROM applications WHERE id = $1 FOR UPDATE`, id,
 	).Scan(&current.ID, &current.Name, &current.Email, &current.Phone, &current.Age,
-		&current.Course, &current.Location, &current.CreatedAt)
+		&current.Course, &current.Location, &current.ProfileImage, &current.ProfileImageType, &current.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("load application for delete: %w", err)
 	}
@@ -496,16 +521,16 @@ func restoreRevision(ctx context.Context, revisionID int64) error {
 		}
 		var current applicationSnapshot
 		err := tx.QueryRowContext(ctx, `
-			SELECT id, name, COALESCE(email, ''), phone, age, course, location, created_at
+			SELECT id, name, COALESCE(email, ''), phone, age, course, location, profile_image, profile_image_type, created_at
 			FROM applications WHERE id = $1 FOR UPDATE`, updated.ID,
 		).Scan(&current.ID, &current.Name, &current.Email, &current.Phone, &current.Age,
-			&current.Course, &current.Location, &current.CreatedAt)
+			&current.Course, &current.Location, &current.ProfileImage, &current.ProfileImageType, &current.CreatedAt)
 		if errors.Is(err, sql.ErrNoRows) {
 			if _, err := tx.ExecContext(ctx, `
-				INSERT INTO applications (id, name, email, phone, age, course, location, created_at)
-				VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+				INSERT INTO applications (id, name, email, phone, age, course, location, profile_image, profile_image_type, created_at)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
 				updated.ID, updated.Name, updated.Email, updated.Phone, updated.Age,
-				updated.Course, updated.Location, updated.CreatedAt); err != nil {
+				updated.Course, updated.Location, updated.ProfileImage, updated.ProfileImageType, updated.CreatedAt); err != nil {
 				return fmt.Errorf("restore deleted application: %w", err)
 			}
 		} else if err != nil {
@@ -523,10 +548,11 @@ func restoreRevision(ctx context.Context, revisionID int64) error {
 			}
 			if _, err := tx.ExecContext(ctx, `
 				UPDATE applications
-				SET name = $1, email = $2, phone = $3, age = $4, course = $5, location = $6, created_at = $7
-				WHERE id = $8`,
+				SET name = $1, email = $2, phone = $3, age = $4, course = $5, location = $6,
+				    profile_image = $7, profile_image_type = $8, created_at = $9
+				WHERE id = $10`,
 				updated.Name, updated.Email, updated.Phone, updated.Age, updated.Course,
-				updated.Location, updated.CreatedAt, updated.ID); err != nil {
+				updated.Location, updated.ProfileImage, updated.ProfileImageType, updated.CreatedAt, updated.ID); err != nil {
 				return fmt.Errorf("restore application: %w", err)
 			}
 		}

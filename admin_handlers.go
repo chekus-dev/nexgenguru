@@ -341,6 +341,7 @@ func AdminApplicationsHandler(w http.ResponseWriter, r *http.Request) {
 		       COALESCE(age, 0) as age, 
 		       COALESCE(course, '') as course, 
 		       COALESCE(location, '') as location, 
+		       profile_image IS NOT NULL AND octet_length(profile_image) > 0 AS has_profile_image,
 		       created_at 
 		FROM applications 
 		ORDER BY created_at DESC`)
@@ -356,19 +357,20 @@ func AdminApplicationsHandler(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 	
 	type AppRow struct {
-		ID        int
-		Name      string
-		Email     string
-		Phone     string
-		Age       int
-		Course    string
-		Location  string
-		CreatedAt time.Time
+		ID              int
+		Name            string
+		Email           string
+		Phone           string
+		Age             int
+		Course          string
+		Location        string
+		HasProfileImage bool
+		CreatedAt       time.Time
 	}
 	var apps []AppRow
 	for rows.Next() {
 		var a AppRow
-		if err := rows.Scan(&a.ID, &a.Name, &a.Email, &a.Phone, &a.Age, &a.Course, &a.Location, &a.CreatedAt); err != nil {
+		if err := rows.Scan(&a.ID, &a.Name, &a.Email, &a.Phone, &a.Age, &a.Course, &a.Location, &a.HasProfileImage, &a.CreatedAt); err != nil {
 			log.Println("AdminApplicationsHandler Scan Error:", err)
 			renderAdmin(w, "applications", http.StatusInternalServerError, map[string]interface{}{
 				"LoggedIn": true, "DBError": "Could not load applications.",
@@ -499,6 +501,7 @@ func AdminTestimonialsHandler(w http.ResponseWriter, r *http.Request) {
 		       COALESCE(quote, '') as quote, 
 		       COALESCE(rating, 0) as rating, 
 		       COALESCE(is_public, true) as is_public, 
+		       profile_image IS NOT NULL AND octet_length(profile_image) > 0 AS has_profile_image,
 		       created_at 
 		FROM testimonials 
 		ORDER BY created_at DESC`)
@@ -506,6 +509,7 @@ func AdminTestimonialsHandler(w http.ResponseWriter, r *http.Request) {
 		log.Println("AdminTestimonialsHandler SQL Error:", err)
 		renderAdmin(w, "testimonials", http.StatusOK, map[string]interface{}{
 			"LoggedIn":     true,
+			"Site":         currentSite(),
 			"Testimonials": []struct{}{},
 			"DBError":      "Could not load testimonials: " + err.Error(),
 		})
@@ -514,23 +518,33 @@ func AdminTestimonialsHandler(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 	
 	type TestRow struct {
-		ID        int
-		Name      string
-		Email     string
-		Course    string
-		Quote     string
-		Rating    int
-		IsPublic  bool
-		CreatedAt time.Time
+		ID              int
+		Name            string
+		Email           string
+		Course          string
+		Quote           string
+		Rating          int
+		IsPublic        bool
+		HasProfileImage bool
+		CreatedAt       time.Time
 	}
 	var tests []TestRow
 	for rows.Next() {
 		var t TestRow
-		if err := rows.Scan(&t.ID, &t.Name, &t.Email, &t.Course, &t.Quote, &t.Rating, &t.IsPublic, &t.CreatedAt); err != nil {
+		if err := rows.Scan(&t.ID, &t.Name, &t.Email, &t.Course, &t.Quote, &t.Rating, &t.IsPublic, &t.HasProfileImage, &t.CreatedAt); err != nil {
 			log.Println("AdminTestimonialsHandler Scan Error:", err)
 			continue
 		}
 		tests = append(tests, t)
+	}
+	if err := rows.Err(); err != nil {
+		log.Println("AdminTestimonialsHandler Rows Error:", err)
+		renderAdmin(w, "testimonials", http.StatusInternalServerError, map[string]interface{}{
+			"LoggedIn": true,
+			"Site":     currentSite(),
+			"DBError":  "Could not load testimonials. Please try again.",
+		})
+		return
 	}
 	
 	message := ""
@@ -538,12 +552,18 @@ func AdminTestimonialsHandler(w http.ResponseWriter, r *http.Request) {
 	case "1":
 		message = "Testimonial changes saved."
 	case "":
-		if r.URL.Query().Get("deleted") == "1" {
+		switch {
+		case r.URL.Query().Get("created") == "1":
+			message = "Testimonial added."
+		case r.URL.Query().Get("missing") == "1":
+			message = "That testimonial was already removed. The list has been refreshed."
+		case r.URL.Query().Get("deleted") == "1":
 			message = "Testimonial deleted. You can restore it from Change History."
 		}
 	}
 	renderAdmin(w, "testimonials", http.StatusOK, map[string]interface{}{
 		"LoggedIn":     true,
+		"Site":         currentSite(),
 		"Testimonials": tests,
 		"Message":      message,
 	})

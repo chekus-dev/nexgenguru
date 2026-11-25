@@ -261,8 +261,8 @@ document.addEventListener('DOMContentLoaded', function () {
             if (isDelete && !confirm('Delete this testimonial? You can restore it later from Change History.')) {
                 return;
             }
-            const action = submitButton?.formAction || form.action;
-            const method = submitButton?.formMethod || form.method;
+            const action = submitButton?.getAttribute('formaction') || form.action;
+            const method = submitButton?.getAttribute('formmethod') || form.method;
             const originalButtonText = submitButton ? submitButton.textContent : '';
             if (submitButton) {
                 submitButton.disabled = true;

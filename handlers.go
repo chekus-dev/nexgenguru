@@ -21,13 +21,15 @@ import (
 // ---------- data ----------
 
 type Application struct {
-	Name     string    `json:"name"`
-	Email    string    `json:"email"`
-	Phone    string    `json:"phone"`
-	Age      int       `json:"age"`
-	Course   string    `json:"course"`
-	Location string    `json:"location"`
-	Received time.Time `json:"received"`
+	Name             string    `json:"name"`
+	Email            string    `json:"email"`
+	Phone            string    `json:"phone"`
+	Age              int       `json:"age"`
+	Course           string    `json:"course"`
+	Location         string    `json:"location"`
+	ProfileImage     []byte    `json:"profile_image,omitempty"`
+	ProfileImageType string    `json:"profile_image_type,omitempty"`
+	Received         time.Time `json:"received"`
 }
 
 // ✅ UPDATED: Post struct with blog fields
@@ -216,10 +218,19 @@ func normalizePhone(s string) (string, bool) {
 }
 
 func ApplySubmitHandler(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, 1<<16)
-	if err := r.ParseForm(); err != nil {
-		http.Error(w, "bad request", http.StatusBadRequest)
+	const maxProfileImageSize = 2 << 20
+	r.Body = http.MaxBytesReader(w, r.Body, maxProfileImageSize+(64<<10))
+	if strings.HasPrefix(strings.ToLower(r.Header.Get("Content-Type")), "multipart/form-data") {
+		if err := r.ParseMultipartForm(1 << 20); err != nil {
+			http.Error(w, "Invalid application form.", http.StatusBadRequest)
+			return
+		}
+	} else if err := r.ParseForm(); err != nil {
+		http.Error(w, "Invalid application form.", http.StatusBadRequest)
 		return
+	}
+	if r.MultipartForm != nil {
+		defer r.MultipartForm.RemoveAll()
 	}
 
 	form := map[string]string{}
@@ -245,12 +256,16 @@ func ApplySubmitHandler(w http.ResponseWriter, r *http.Request) {
 	if !slices.Contains(courseTitles(), form["course"]) {
 		errs["course"] = "Choose a course from the list."
 	}
+	profileImage, profileImageType, imageErr := readProfileImage(r, "profile_image", maxProfileImageSize)
+	if imageErr != nil {
+		errs["picture"] = imageErr.Error()
+	}
 	if form["location"] == "" || len(form["location"]) > 100 {
 		errs["location"] = "Enter your location."
 	}
 
 	if len(errs) > 0 {
-		render(w, "apply", http.StatusBadRequest, pageData{Title: "Apply", Form: form, Errors: errs})
+		render(w, "apply", http.StatusBadRequest, pageData{Title: "Apply", Site: currentSite(), Form: form, Errors: errs})
 		return
 	}
 
@@ -261,6 +276,8 @@ func ApplySubmitHandler(w http.ResponseWriter, r *http.Request) {
 		Age:      age,
 		Course:   form["course"],
 		Location: form["location"],
+		ProfileImage: profileImage,
+		ProfileImageType: profileImageType,
 		Received: time.Now(),
 	}
 
@@ -406,9 +423,13 @@ func SubmitTestimonialHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func readTestimonialProfileImage(r *http.Request, maxSize int64) ([]byte, string, error) {
-	file, _, err := r.FormFile("profile_image")
+	return readProfileImage(r, "profile_image", maxSize)
+}
+
+func readProfileImage(r *http.Request, field string, maxSize int64) ([]byte, string, error) {
+	file, _, err := r.FormFile(field)
 	if err != nil {
-		if err == http.ErrMissingFile {
+		if err == http.ErrMissingFile || errors.Is(err, http.ErrNotMultipart) {
 			return nil, "", nil
 		}
 		return nil, "", err
