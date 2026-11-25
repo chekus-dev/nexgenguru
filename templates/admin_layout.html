@@ -116,21 +116,39 @@
         <!-- Right side: User Actions -->
         <div class="flex items-center gap-4">
             <!-- Notifications -->
-            <button class="text-gray-500 hover:text-gray-700 relative">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
-                <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
-            </button>
+            <div class="relative">
+                <button id="admin-notification-button" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="admin-notification-menu" class="text-gray-500 hover:text-gray-700 p-2 rounded-lg transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                </button>
+                <div id="admin-notification-menu" class="hidden absolute right-0 top-full mt-2 w-72 rounded-xl border border-gray-200 bg-white shadow-lg z-50">
+                    <div class="px-4 py-3 border-b border-gray-100">
+                        <h2 class="text-sm font-semibold text-gray-800">Notifications</h2>
+                    </div>
+                    <p role="status" class="px-4 py-6 text-center text-sm text-gray-500">You're all caught up.</p>
+                </div>
+            </div>
 
             <div class="w-px h-6 bg-gray-200"></div>
 
             <!-- Profile -->
-            <div class="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded-lg transition-colors">
-                <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-xs">NG</div>
-                <div class="hidden sm:block text-sm">
-                    <div class="font-semibold text-gray-700 leading-none">Admin</div>
-                    <div class="text-[10px] text-gray-500 mt-1">admin@nexgenguru.com</div>
+            <div class="relative">
+                <button id="admin-profile-menu-button" type="button" aria-label="Open administrator menu" aria-haspopup="true" aria-expanded="false" aria-controls="admin-profile-menu" class="flex items-center gap-2 hover:bg-gray-50 p-1 rounded-lg transition-colors">
+                    <span class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-xs">NG</span>
+                    <span class="hidden sm:block text-sm text-left">
+                        <span class="block font-semibold text-gray-700 leading-none">Administrator</span>
+                        <span class="block text-[10px] text-gray-500 mt-1">admin@nexgenguru.com</span>
+                    </span>
+                    <svg class="w-4 h-4 text-gray-400 hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+                <div id="admin-profile-menu" class="hidden absolute right-0 top-full mt-2 w-56 rounded-xl border border-gray-200 bg-white py-2 shadow-lg z-50">
+                    <div class="px-4 py-2 border-b border-gray-100">
+                        <div class="text-sm font-semibold text-gray-800">Administrator</div>
+                        <div class="text-xs text-gray-500 mt-1">admin@nexgenguru.com</div>
+                    </div>
+                    <a href="/admin" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Dashboard</a>
+                    <a href="/" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">View website</a>
+                    <a href="/admin/logout" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">Sign out</a>
                 </div>
-                <svg class="w-4 h-4 text-gray-400 hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
             </div>
         </div>
     </header>
@@ -177,6 +195,64 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     if (backdrop) {
         backdrop.addEventListener('click', toggleSidebar);
+    }
+
+    // NOTIFICATIONS MENU
+    const notificationButton = document.getElementById('admin-notification-button');
+    const notificationMenu = document.getElementById('admin-notification-menu');
+    if (notificationButton && notificationMenu) {
+        function closeNotificationMenu() {
+            notificationMenu.classList.add('hidden');
+            notificationButton.setAttribute('aria-expanded', 'false');
+        }
+
+        notificationButton.addEventListener('click', function () {
+            const isExpanded = notificationButton.getAttribute('aria-expanded') === 'true';
+            notificationMenu.classList.toggle('hidden', isExpanded);
+            notificationButton.setAttribute('aria-expanded', String(!isExpanded));
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!notificationMenu.contains(event.target) && !notificationButton.contains(event.target)) {
+                closeNotificationMenu();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && notificationButton.getAttribute('aria-expanded') === 'true') {
+                closeNotificationMenu();
+                notificationButton.focus();
+            }
+        });
+    }
+
+    // PROFILE MENU
+    const profileMenuButton = document.getElementById('admin-profile-menu-button');
+    const profileMenu = document.getElementById('admin-profile-menu');
+    if (profileMenuButton && profileMenu) {
+        function closeProfileMenu() {
+            profileMenu.classList.add('hidden');
+            profileMenuButton.setAttribute('aria-expanded', 'false');
+        }
+
+        profileMenuButton.addEventListener('click', function () {
+            const isExpanded = profileMenuButton.getAttribute('aria-expanded') === 'true';
+            profileMenu.classList.toggle('hidden', isExpanded);
+            profileMenuButton.setAttribute('aria-expanded', String(!isExpanded));
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!profileMenu.contains(event.target) && !profileMenuButton.contains(event.target)) {
+                closeProfileMenu();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && profileMenuButton.getAttribute('aria-expanded') === 'true') {
+                closeProfileMenu();
+                profileMenuButton.focus();
+            }
+        });
     }
 
     // 2. SIDEBAR ACTIVE LINK HIGHLIGHTING

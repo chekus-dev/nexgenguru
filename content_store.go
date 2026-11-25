@@ -52,6 +52,8 @@ type messageSnapshot struct {
 	Phone     string    `json:"phone"`
 	Interest  string    `json:"interest"`
 	Message   string    `json:"message"`
+	Image     []byte    `json:"image,omitempty"`
+	ImageType string    `json:"image_type,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
@@ -69,6 +71,8 @@ func initializeAdminContentStore() error {
 		`ALTER TABLE testimonials ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE testimonials ADD COLUMN IF NOT EXISTS profile_image BYTEA`,
 		`ALTER TABLE testimonials ADD COLUMN IF NOT EXISTS profile_image_type TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE messages ADD COLUMN IF NOT EXISTS image BYTEA`,
+		`ALTER TABLE messages ADD COLUMN IF NOT EXISTS image_type TEXT NOT NULL DEFAULT ''`,
 		`CREATE TABLE IF NOT EXISTS admin_edit_revisions (
 			id BIGSERIAL PRIMARY KEY,
 			entity_type TEXT NOT NULL CHECK (entity_type IN ('site', 'testimonial', 'application', 'subscriber', 'message')),
@@ -388,10 +392,10 @@ func deleteAdminMessage(ctx context.Context, id int) error {
 	var current messageSnapshot
 	err = tx.QueryRowContext(ctx, `
 		SELECT id, COALESCE(name, ''), COALESCE(email, ''), COALESCE(phone, ''),
-		       COALESCE(interest, ''), COALESCE(message, ''), created_at
+		       COALESCE(interest, ''), COALESCE(message, ''), image, image_type, created_at
 		FROM messages WHERE id = $1 FOR UPDATE`, id,
 	).Scan(&current.ID, &current.Name, &current.Email, &current.Phone,
-		&current.Interest, &current.Message, &current.CreatedAt)
+		&current.Interest, &current.Message, &current.Image, &current.ImageType, &current.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("load message for delete: %w", err)
 	}
@@ -611,16 +615,16 @@ func restoreRevision(ctx context.Context, revisionID int64) error {
 		var current messageSnapshot
 		err := tx.QueryRowContext(ctx, `
 			SELECT id, COALESCE(name, ''), COALESCE(email, ''), COALESCE(phone, ''),
-			       COALESCE(interest, ''), COALESCE(message, ''), created_at
+			       COALESCE(interest, ''), COALESCE(message, ''), image, image_type, created_at
 			FROM messages WHERE id = $1 FOR UPDATE`, updated.ID,
 		).Scan(&current.ID, &current.Name, &current.Email, &current.Phone,
-			&current.Interest, &current.Message, &current.CreatedAt)
+			&current.Interest, &current.Message, &current.Image, &current.ImageType, &current.CreatedAt)
 		if errors.Is(err, sql.ErrNoRows) {
 			if _, err := tx.ExecContext(ctx, `
-				INSERT INTO messages (id, name, email, phone, interest, message, created_at)
-				VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+				INSERT INTO messages (id, name, email, phone, interest, message, image, image_type, created_at)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
 				updated.ID, updated.Name, updated.Email, updated.Phone, updated.Interest,
-				updated.Message, updated.CreatedAt); err != nil {
+				updated.Message, updated.Image, updated.ImageType, updated.CreatedAt); err != nil {
 				return fmt.Errorf("restore deleted message: %w", err)
 			}
 		} else if err != nil {
@@ -638,10 +642,11 @@ func restoreRevision(ctx context.Context, revisionID int64) error {
 			}
 			if _, err := tx.ExecContext(ctx, `
 				UPDATE messages
-				SET name = $1, email = $2, phone = $3, interest = $4, message = $5, created_at = $6
-				WHERE id = $7`,
+				SET name = $1, email = $2, phone = $3, interest = $4, message = $5,
+				    image = $6, image_type = $7, created_at = $8
+				WHERE id = $9`,
 				updated.Name, updated.Email, updated.Phone, updated.Interest,
-				updated.Message, updated.CreatedAt, updated.ID); err != nil {
+				updated.Message, updated.Image, updated.ImageType, updated.CreatedAt, updated.ID); err != nil {
 				return fmt.Errorf("restore message: %w", err)
 			}
 		}

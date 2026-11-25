@@ -107,7 +107,7 @@
             </div>
             {{ end }}
 
-            <form action="/contact" method="POST" class="space-y-5">
+            <form action="/contact" method="POST" enctype="multipart/form-data" class="space-y-5">
                 <div>
                     <label for="contact-name" class="mb-2 block text-sm font-semibold text-gray-700">Full name <span class="text-red-600">*</span></label>
                     <input id="contact-name" type="text" name="name" required autocomplete="name" value="{{ .Form.name }}" placeholder="Your name" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
@@ -129,6 +129,12 @@
                 <div>
                     <label for="contact-message" class="mb-2 block text-sm font-semibold text-gray-700">Message <span class="text-red-600">*</span></label>
                     <textarea id="contact-message" name="message" required rows="6" placeholder="How can we help?" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm leading-6 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">{{ .Form.message }}</textarea>
+                </div>
+                <div>
+                    <label for="contact-image" class="mb-2 block text-sm font-semibold text-gray-700">Image attachment <span class="font-normal text-gray-400">(optional)</span></label>
+                    <input id="contact-image" type="file" name="image" accept="image/jpeg,image/png" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+                    <p class="mt-2 text-xs leading-5 text-gray-500">Attach a JPG or PNG image, up to 2 MB.</p>
+                    {{ if index .Errors "image" }}<p class="mt-1 text-sm text-red-600">{{ index .Errors "image" }}</p>{{ end }}
                 </div>
                 <div class="border-t border-gray-100 pt-5">
                     <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto">

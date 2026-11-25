@@ -144,6 +144,42 @@ func AdminApplicationProfileImageHandler(w http.ResponseWriter, r *http.Request)
 	_, _ = w.Write(data)
 }
 
+func AdminMessageImageHandler(w http.ResponseWriter, r *http.Request) {
+	if !requireAuth(w, r) {
+		return
+	}
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil || id < 1 {
+		http.NotFound(w, r)
+		return
+	}
+
+	var data []byte
+	var contentType string
+	err = db.QueryRowContext(r.Context(), `
+		SELECT image, image_type FROM messages
+		WHERE id = $1 AND image IS NOT NULL`, id,
+	).Scan(&data, &contentType)
+	if errors.Is(err, sql.ErrNoRows) {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		log.Printf("AdminMessageImageHandler: %v", err)
+		http.Error(w, "Could not load message image.", http.StatusInternalServerError)
+		return
+	}
+	if contentType != "image/jpeg" && contentType != "image/png" {
+		http.Error(w, "Invalid message image type.", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Cache-Control", "private, no-store")
+	_, _ = w.Write(data)
+}
+
 func AdminTestimonialSaveHandler(w http.ResponseWriter, r *http.Request) {
 	if !requireAuth(w, r) {
 		return

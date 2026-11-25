@@ -292,10 +292,19 @@ func ApplySubmitHandler(w http.ResponseWriter, r *http.Request) {
 // ---------- contact ----------
 
 func ContactSubmitHandler(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, 1<<16)
-	if err := r.ParseForm(); err != nil {
-		http.Error(w, "bad request", http.StatusBadRequest)
+	const maxImageSize = 2 << 20
+	r.Body = http.MaxBytesReader(w, r.Body, maxImageSize+(64<<10))
+	if strings.HasPrefix(strings.ToLower(r.Header.Get("Content-Type")), "multipart/form-data") {
+		if err := r.ParseMultipartForm(1 << 20); err != nil {
+			http.Error(w, "Invalid contact form.", http.StatusBadRequest)
+			return
+		}
+	} else if err := r.ParseForm(); err != nil {
+		http.Error(w, "Invalid contact form.", http.StatusBadRequest)
 		return
+	}
+	if r.MultipartForm != nil {
+		defer r.MultipartForm.RemoveAll()
 	}
 
 	form := map[string]string{}
@@ -321,18 +330,24 @@ func ContactSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	if form["email"] != "" && len(form["email"]) > 150 {
 		errs["email"] = "Email address is too long."
 	}
+	imageData, imageType, imageErr := readProfileImage(r, "image", maxImageSize)
+	if imageErr != nil {
+		errs["image"] = imageErr.Error()
+	}
 
 	if len(errs) > 0 {
-		render(w, "contact", http.StatusBadRequest, pageData{Title: "Contact", Form: form, Errors: errs})
+		render(w, "contact", http.StatusBadRequest, pageData{Title: "Contact", Site: currentSite(), Form: form, Errors: errs})
 		return
 	}
 
 	msg := ContactMessage{
-		Name:     form["name"],
-		Email:    form["email"],
-		Phone:    form["phone"],
-		Interest: form["interest"],
-		Message:  form["message"],
+		Name:      form["name"],
+		Email:     form["email"],
+		Phone:     form["phone"],
+		Interest:  form["interest"],
+		Message:   form["message"],
+		Image:     imageData,
+		ImageType: imageType,
 	}
 
 	if err := saveMessage(r.Context(), msg); err != nil {

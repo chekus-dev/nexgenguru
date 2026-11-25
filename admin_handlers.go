@@ -404,6 +404,7 @@ func AdminMessagesHandler(w http.ResponseWriter, r *http.Request) {
 		       COALESCE(phone, '') as phone, 
 		       COALESCE(interest, '') as interest, 
 		       COALESCE(message, '') as message, 
+		       image IS NOT NULL AND octet_length(image) > 0 AS has_image,
 		       created_at 
 		FROM messages 
 		ORDER BY created_at DESC`)
@@ -425,16 +426,29 @@ func AdminMessagesHandler(w http.ResponseWriter, r *http.Request) {
 		Phone     string
 		Interest  string
 		Message   string
+		HasImage  bool
 		CreatedAt time.Time
 	}
 	var msgs []MsgRow
 	for rows.Next() {
 		var m MsgRow
-		if err := rows.Scan(&m.ID, &m.Name, &m.Email, &m.Phone, &m.Interest, &m.Message, &m.CreatedAt); err != nil {
+		if err := rows.Scan(&m.ID, &m.Name, &m.Email, &m.Phone, &m.Interest, &m.Message, &m.HasImage, &m.CreatedAt); err != nil {
 			log.Println("AdminMessagesHandler Scan Error:", err)
-			continue
+			renderAdmin(w, "messages", http.StatusInternalServerError, map[string]interface{}{
+				"LoggedIn": true,
+				"DBError":  "Could not load messages. Please try again.",
+			})
+			return
 		}
 		msgs = append(msgs, m)
+	}
+	if err := rows.Err(); err != nil {
+		log.Println("AdminMessagesHandler Rows Error:", err)
+		renderAdmin(w, "messages", http.StatusInternalServerError, map[string]interface{}{
+			"LoggedIn": true,
+			"DBError":  "Could not load messages. Please try again.",
+		})
+		return
 	}
 	
 	renderAdmin(w, "messages", http.StatusOK, map[string]interface{}{

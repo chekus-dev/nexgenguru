@@ -71,6 +71,35 @@ func TestReadApplicationProfileImage(t *testing.T) {
 	}
 }
 
+func TestReadContactImage(t *testing.T) {
+	content := tinyPNG(t)
+	request := multipartImageRequest(t, "image", content)
+
+	data, contentType, err := readProfileImage(request, "image", 1<<20)
+	if err != nil {
+		t.Fatalf("readProfileImage() error = %v", err)
+	}
+	if contentType != "image/png" {
+		t.Errorf("content type = %q, want %q", contentType, "image/png")
+	}
+	if !bytes.Equal(data, content) {
+		t.Error("contact image bytes were not preserved")
+	}
+}
+
+func TestReadProfileImageWithoutMultipartForm(t *testing.T) {
+	request := httptest.NewRequest(http.MethodPost, "/contact", strings.NewReader("message=hello"))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	data, contentType, err := readProfileImage(request, "image", 1<<20)
+	if err != nil {
+		t.Fatalf("readProfileImage() error = %v", err)
+	}
+	if data != nil || contentType != "" {
+		t.Errorf("missing image returned data or type: %d bytes, %q", len(data), contentType)
+	}
+}
+
 func TestAdminTestimonialFromForm(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -168,6 +197,21 @@ func TestAdminApplicationProfileImageRequiresAuthentication(t *testing.T) {
 	}
 	if location := response.Header().Get("Location"); location != "/admin/login" {
 		t.Errorf("AdminApplicationProfileImageHandler() redirect = %q, want %q", location, "/admin/login")
+	}
+}
+
+func TestAdminMessageImageRequiresAuthentication(t *testing.T) {
+	request := httptest.NewRequest(http.MethodGet, "/admin/messages/1/image", nil)
+	request.SetPathValue("id", "1")
+	response := httptest.NewRecorder()
+
+	AdminMessageImageHandler(response, request)
+
+	if response.Code != http.StatusSeeOther {
+		t.Fatalf("AdminMessageImageHandler() status = %d, want %d", response.Code, http.StatusSeeOther)
+	}
+	if location := response.Header().Get("Location"); location != "/admin/login" {
+		t.Errorf("AdminMessageImageHandler() redirect = %q, want %q", location, "/admin/login")
 	}
 }
 

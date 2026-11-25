@@ -59,6 +59,8 @@ func saveApplication(ctx context.Context, a Application) error {
 // --- CONTACT MESSAGES ---
 type ContactMessage struct {
 	Name, Email, Phone, Interest, Message string
+	Image                                  []byte
+	ImageType                              string
 }
 
 func saveMessage(ctx context.Context, m ContactMessage) error {
@@ -66,9 +68,9 @@ func saveMessage(ctx context.Context, m ContactMessage) error {
 	defer cancel()
 
 	_, err := db.ExecContext(ctx,
-		`INSERT INTO messages (name, email, phone, interest, message) 
-		 VALUES ($1, $2, $3, $4, $5)`,
-		m.Name, m.Email, m.Phone, m.Interest, m.Message)
+		`INSERT INTO messages (name, email, phone, interest, message, image, image_type)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+		m.Name, m.Email, m.Phone, m.Interest, m.Message, m.Image, m.ImageType)
 
 	if err != nil {
 		log.Printf("SQL Error (messages): %v\n", err)

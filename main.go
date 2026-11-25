@@ -74,6 +74,7 @@ func main() {
 	mux.HandleFunc("GET /admin/applications/{id}/image", AdminApplicationProfileImageHandler)
 	mux.HandleFunc("POST /admin/applications/delete", AdminApplicationDeleteHandler)
 	mux.HandleFunc("GET /admin/messages", AdminMessagesHandler)
+	mux.HandleFunc("GET /admin/messages/{id}/image", AdminMessageImageHandler)
 	mux.Handle("GET /admin/messages/delete", http.RedirectHandler("/admin/messages", http.StatusSeeOther))
 	mux.HandleFunc("POST /admin/messages/delete", AdminMessageDeleteHandler)
 	mux.HandleFunc("GET /admin/subscribers", AdminSubscribersHandler)
