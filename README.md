@@ -128,3 +128,7 @@ npm run build
 ```
 
 The generated assets are written to `static/`. Source maps are not generated. Rebuild them after changing files under `frontend/src/` or the HTML templates.
+
+### Admin access
+
+Set a strong `ADMIN_PASSWORD` of at least 16 characters in the deployment environment or secret manager. Admin login is disabled when it is unset or shorter than 16 characters; there is no built-in default password. Rotate any password that may have been used with an earlier deployment.

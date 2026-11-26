@@ -170,6 +170,72 @@ func TestAdminTestimonialCreateRequiresAuthentication(t *testing.T) {
 	}
 }
 
+func TestAdminLoginUnavailableWithoutConfiguredPassword(t *testing.T) {
+	t.Setenv("ADMIN_PASSWORD", "")
+	request := httptest.NewRequest(http.MethodPost, "/admin/login", strings.NewReader("password=anything"))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	response := httptest.NewRecorder()
+
+	AdminLoginSubmitHandler(response, request)
+
+	if response.Code != http.StatusServiceUnavailable {
+		t.Fatalf("AdminLoginSubmitHandler() status = %d, want %d", response.Code, http.StatusServiceUnavailable)
+	}
+	if cookie := response.Header().Get("Set-Cookie"); cookie != "" {
+		t.Errorf("AdminLoginSubmitHandler() set cookie %q without configured password", cookie)
+	}
+}
+
+func TestAdminLoginUnavailableWithShortPassword(t *testing.T) {
+	t.Setenv("ADMIN_PASSWORD", "short-password")
+	request := httptest.NewRequest(http.MethodPost, "/admin/login", strings.NewReader("password=short-password"))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	response := httptest.NewRecorder()
+
+	AdminLoginSubmitHandler(response, request)
+
+	if response.Code != http.StatusServiceUnavailable {
+		t.Fatalf("AdminLoginSubmitHandler() status = %d, want %d", response.Code, http.StatusServiceUnavailable)
+	}
+	if cookie := response.Header().Get("Set-Cookie"); cookie != "" {
+		t.Errorf("AdminLoginSubmitHandler() set cookie %q with a short password", cookie)
+	}
+}
+
+func TestAdminLoginWithConfiguredPasswordCreatesSession(t *testing.T) {
+	t.Setenv("ADMIN_PASSWORD", "configured-test-password")
+	loadAdminPages()
+
+	request := httptest.NewRequest(http.MethodPost, "/admin/login", strings.NewReader("password=configured-test-password"))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	response := httptest.NewRecorder()
+
+	AdminLoginSubmitHandler(response, request)
+
+	if response.Code != http.StatusSeeOther {
+		t.Fatalf("AdminLoginSubmitHandler() status = %d, want %d", response.Code, http.StatusSeeOther)
+	}
+	cookies := response.Result().Cookies()
+	if len(cookies) == 0 {
+		t.Fatal("AdminLoginSubmitHandler() did not set a session cookie")
+	}
+	cookie := cookies[0]
+	if cookie.Name != "admin_session" || !cookie.HttpOnly {
+		t.Fatalf("AdminLoginSubmitHandler() cookie = %+v, want HttpOnly admin session cookie", cookie)
+	}
+
+	authenticatedRequest := httptest.NewRequest(http.MethodGet, "/admin", nil)
+	authenticatedRequest.AddCookie(cookie)
+	if !isAuthenticated(authenticatedRequest) {
+		t.Fatal("isAuthenticated() = false after successful login")
+	}
+
+	AdminLogoutHandler(httptest.NewRecorder(), authenticatedRequest)
+	if isAuthenticated(authenticatedRequest) {
+		t.Fatal("isAuthenticated() = true after logout")
+	}
+}
+
 func TestAdminTestimonialProfileImageRequiresAuthentication(t *testing.T) {
 	request := httptest.NewRequest(http.MethodGet, "/admin/testimonials/1/image", nil)
 	request.SetPathValue("id", "1")

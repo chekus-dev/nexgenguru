@@ -3,22 +3,30 @@ package main
 import (
 	"bytes" // <-- ADDED
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/base64"
 	"fmt"
 	"html/template"
+	"io"
 	"log"
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"time"
 )
 
-var adminSessions = map[string]time.Time{}
+var adminSessions = struct {
+	sync.Mutex
+	expiries map[string]time.Time
+}{expiries: make(map[string]time.Time)}
 
-func generateToken() string {
+func generateToken() (string, error) {
 	b := make([]byte, 32)
-	rand.Read(b)
-	return base64.URLEncoding.EncodeToString(b)
+	if _, err := io.ReadFull(rand.Reader, b); err != nil {
+		return "", err
+	}
+	return base64.URLEncoding.EncodeToString(b), nil
 }
 
 func isAuthenticated(r *http.Request) bool {
@@ -26,9 +34,12 @@ func isAuthenticated(r *http.Request) bool {
 	if err != nil {
 		return false
 	}
-	expiry, ok := adminSessions[cookie.Value]
+	adminSessions.Lock()
+	defer adminSessions.Unlock()
+
+	expiry, ok := adminSessions.expiries[cookie.Value]
 	if !ok || time.Now().After(expiry) {
-		delete(adminSessions, cookie.Value)
+		delete(adminSessions.expiries, cookie.Value)
 		return false
 	}
 	return true
@@ -84,14 +95,20 @@ func AdminLoginHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func AdminLoginSubmitHandler(w http.ResponseWriter, r *http.Request) {
-	r.ParseForm()
-	password := r.PostFormValue("password")
 	expected := os.Getenv("ADMIN_PASSWORD")
-	if expected == "" {
-		expected = "nexgen2025"
+	if len(expected) < 16 {
+		log.Println("admin login unavailable: ADMIN_PASSWORD is missing or shorter than 16 characters")
+		http.Error(w, "Admin login is unavailable.", http.StatusServiceUnavailable)
+		return
 	}
-	
-	if password != expected {
+
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "Invalid login request.", http.StatusBadRequest)
+		return
+	}
+
+	password := r.PostFormValue("password")
+	if subtle.ConstantTimeCompare([]byte(password), []byte(expected)) != 1 {
 		renderAdmin(w, "login", http.StatusUnauthorized, map[string]interface{}{
 			"LoggedIn": false,
 			"Error":    "Invalid password. Please try again.",
@@ -99,14 +116,22 @@ func AdminLoginSubmitHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token := generateToken()
-	adminSessions[token] = time.Now().Add(24 * time.Hour)
+	token, err := generateToken()
+	if err != nil {
+		log.Printf("admin session token generation failed: %v", err)
+		http.Error(w, "Could not start admin session.", http.StatusInternalServerError)
+		return
+	}
+	expires := time.Now().Add(24 * time.Hour)
+	adminSessions.Lock()
+	adminSessions.expiries[token] = expires
+	adminSessions.Unlock()
 	
 	http.SetCookie(w, &http.Cookie{
 		Name:     "admin_session",
 		Value:    token,
 		Path:     "/",
-		Expires:  time.Now().Add(24 * time.Hour),
+		Expires:  expires,
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
 	})
@@ -116,7 +141,9 @@ func AdminLoginSubmitHandler(w http.ResponseWriter, r *http.Request) {
 func AdminLogoutHandler(w http.ResponseWriter, r *http.Request) {
 	cookie, err := r.Cookie("admin_session")
 	if err == nil {
-		delete(adminSessions, cookie.Value)
+		adminSessions.Lock()
+		delete(adminSessions.expiries, cookie.Value)
+		adminSessions.Unlock()
 	}
 	http.SetCookie(w, &http.Cookie{
 		Name:   "admin_session",

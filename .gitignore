@@ -4,3 +4,4 @@
 data/
 run.sh
 node_modules/
+/app
