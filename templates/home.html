@@ -60,26 +60,6 @@
     </div>
 </section>
 
-<!-- Learning categories -->
-<section class="bg-white py-20 lg:py-24">
-    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-2xl text-center">
-            <p class="mb-3 text-xs font-extrabold uppercase tracking-[.18em] text-[#8178df]">Course categories</p>
-            <h2 class="text-4xl font-extrabold tracking-tight text-[#25233a] sm:text-5xl">Build Skills That <span class="text-[#5a50d6]">Move You Forward</span></h2>
-        </div>
-        <div class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {{ range $index, $course := .Site.Courses }}
-            <a href="/courses" class="group relative min-h-[230px] overflow-hidden rounded-[1.6rem] border border-[#f0eff7] p-6 transition duration-300 hover:-translate-y-2 hover:shadow-[0_18px_45px_rgba(66,60,130,.12)] {{ if eq $index 0 }}bg-[#fff1a9]{{ else if eq $index 1 }}bg-[#eceaff]{{ else if eq $index 2 }}bg-[#e9f7f1]{{ else }}bg-[#fff0e7]{{ end }}">
-                <div class="absolute -right-8 -top-8 h-24 w-24 rounded-full border-[12px] border-white/60"></div>
-                <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-white/80 text-lg font-extrabold text-[#5a50d6]">{{ $course.Num }}</span>
-                <h3 class="mt-10 max-w-[220px] text-xl font-extrabold leading-tight text-[#2d2b43]">{{ $course.Title }}</h3>
-                <span class="mt-5 inline-flex items-center text-sm font-extrabold text-[#5a50d6]">View course <span class="ml-2 transition group-hover:translate-x-1">→</span></span>
-            </a>
-            {{ end }}
-        </div>
-    </div>
-</section>
-
 <!-- Gateway section -->
 <section class="overflow-hidden bg-[#fbfaff] py-20 lg:py-24">
     <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-6 lg:grid-cols-2 lg:px-8">
