@@ -8,6 +8,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -97,6 +98,54 @@ func TestReadProfileImageWithoutMultipartForm(t *testing.T) {
 	}
 	if data != nil || contentType != "" {
 		t.Errorf("missing image returned data or type: %d bytes, %q", len(data), contentType)
+	}
+}
+
+func TestApplySubmitRequiresEmailAndProfileImage(t *testing.T) {
+	loadPages()
+	form := url.Values{
+		"name":     {"Sam"},
+		"phone":    {"08030000000"},
+		"age":      {"18"},
+		"course":   {courseTitles()[0]},
+		"location": {"Makurdi"},
+	}
+	request := httptest.NewRequest(http.MethodPost, "/apply", strings.NewReader(form.Encode()))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	response := httptest.NewRecorder()
+
+	ApplySubmitHandler(response, request)
+
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("ApplySubmitHandler() status = %d, want %d", response.Code, http.StatusBadRequest)
+	}
+	for _, message := range []string{"Enter a valid email address.", "Choose a profile picture."} {
+		if !strings.Contains(response.Body.String(), message) {
+			t.Errorf("ApplySubmitHandler() response does not contain %q", message)
+		}
+	}
+}
+
+func TestContactSubmitRequiresEmailPhoneInterestAndImage(t *testing.T) {
+	loadPages()
+	request := httptest.NewRequest(http.MethodPost, "/contact", strings.NewReader("name=Sam&message=Hello"))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	response := httptest.NewRecorder()
+
+	ContactSubmitHandler(response, request)
+
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("ContactSubmitHandler() status = %d, want %d", response.Code, http.StatusBadRequest)
+	}
+	for _, message := range []string{
+		"Enter a valid email address.",
+		"Enter a valid Nigerian phone number.",
+		"Tell us what your message is about.",
+		"Choose an image attachment.",
+	} {
+		if !strings.Contains(response.Body.String(), message) {
+			t.Errorf("ContactSubmitHandler() response does not contain %q", message)
+		}
 	}
 }
 

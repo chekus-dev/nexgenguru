@@ -64,7 +64,7 @@
         <div id="application-form" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10">
             <div class="mb-7 border-b border-gray-100 pb-6">
                 <h2 class="text-2xl font-extrabold text-gray-900">Your application details</h2>
-                <p class="mt-2 text-sm leading-6 text-gray-600">Fields marked required help us understand your enquiry and get back to you.</p>
+                <p class="mt-2 text-sm leading-6 text-gray-600">All fields are required so we can review your enquiry and get back to you.</p>
             </div>
 
             {{ if .Sent }}
@@ -83,8 +83,8 @@
                 </div>
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
-                        <label for="email" class="mb-2 block text-sm font-semibold text-gray-700">Email address <span class="text-gray-400">(optional)</span></label>
-                        <input type="email" id="email" name="email" value="{{ index .Form "email" }}" autocomplete="email" placeholder="you@example.com"
+                        <label for="email" class="mb-2 block text-sm font-semibold text-gray-700">Email address <span class="text-red-600">*</span></label>
+                        <input type="email" id="email" name="email" value="{{ index .Form "email" }}" required autocomplete="email" placeholder="you@example.com"
                             class="w-full rounded-lg border {{ if index .Errors "email" }}border-red-500 bg-red-50{{ else }}border-gray-300 bg-white{{ end }} px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
                         {{ if index .Errors "email" }}<p class="mt-1 text-sm text-red-600">{{ index .Errors "email" }}</p>{{ end }}
                     </div>
@@ -121,9 +121,9 @@
                     {{ if index .Errors "course" }}<p class="mt-1 text-sm text-red-600">{{ index .Errors "course" }}</p>{{ end }}
                 </div>
                 <div>
-                    <label for="application-profile-image" class="mb-2 block text-sm font-semibold text-gray-700">Profile picture <span class="font-normal text-gray-400">(optional)</span></label>
-                    <input id="application-profile-image" type="file" name="profile_image" accept="image/jpeg,image/png" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
-                    <p class="mt-2 text-xs leading-5 text-gray-500">JPG or PNG, up to 2 MB. This is optional.</p>
+                    <label for="application-profile-image" class="mb-2 block text-sm font-semibold text-gray-700">Profile picture <span class="text-red-600">*</span></label>
+                    <input id="application-profile-image" type="file" name="profile_image" required accept="image/jpeg,image/png" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+                    <p class="mt-2 text-xs leading-5 text-gray-500">Required: JPG or PNG, up to 2 MB.</p>
                     {{ if index .Errors "picture" }}<p class="mt-1 text-sm text-red-600">{{ index .Errors "picture" }}</p>{{ end }}
                 </div>
                 <div class="border-t border-gray-100 pt-5">

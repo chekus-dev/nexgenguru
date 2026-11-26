@@ -242,7 +242,7 @@ func ApplySubmitHandler(w http.ResponseWriter, r *http.Request) {
 	if form["name"] == "" || len(form["name"]) > 100 {
 		errs["name"] = "Enter your full name."
 	}
-	if form["email"] != "" && (!strings.Contains(form["email"], "@") || len(form["email"]) > 150) {
+	if form["email"] == "" || !strings.Contains(form["email"], "@") || len(form["email"]) > 150 {
 		errs["email"] = "Enter a valid email address."
 	}
 	phone, ok := normalizePhone(form["phone"])
@@ -259,6 +259,8 @@ func ApplySubmitHandler(w http.ResponseWriter, r *http.Request) {
 	profileImage, profileImageType, imageErr := readProfileImage(r, "profile_image", maxProfileImageSize)
 	if imageErr != nil {
 		errs["picture"] = imageErr.Error()
+	} else if len(profileImage) == 0 {
+		errs["picture"] = "Choose a profile picture."
 	}
 	if form["location"] == "" || len(form["location"]) > 100 {
 		errs["location"] = "Enter your location."
@@ -316,23 +318,26 @@ func ContactSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	if form["name"] == "" || len(form["name"]) > 100 {
 		errs["name"] = "Enter your full name."
 	}
+	if form["email"] == "" || !strings.Contains(form["email"], "@") || len(form["email"]) > 150 {
+		errs["email"] = "Enter a valid email address."
+	}
 	if form["message"] == "" {
 		errs["message"] = "Please enter a message."
 	}
-	if form["phone"] != "" {
-		phone, ok := normalizePhone(form["phone"])
-		if !ok {
-			errs["phone"] = "Enter a valid Nigerian phone number or leave blank."
-		} else {
-			form["phone"] = phone
-		}
+	phone, ok := normalizePhone(form["phone"])
+	if !ok {
+		errs["phone"] = "Enter a valid Nigerian phone number."
+	} else {
+		form["phone"] = phone
 	}
-	if form["email"] != "" && len(form["email"]) > 150 {
-		errs["email"] = "Email address is too long."
+	if form["interest"] == "" {
+		errs["interest"] = "Tell us what your message is about."
 	}
 	imageData, imageType, imageErr := readProfileImage(r, "image", maxImageSize)
 	if imageErr != nil {
 		errs["image"] = imageErr.Error()
+	} else if len(imageData) == 0 {
+		errs["image"] = "Choose an image attachment."
 	}
 
 	if len(errs) > 0 {
