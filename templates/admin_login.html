@@ -1,23 +1,23 @@
 {{ define "admin_content" }}
 <div class="w-full max-w-md">
-    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70 transition-all duration-300 ease-out motion-reduce:transition-none hover:-translate-y-1 hover:shadow-2xl motion-reduce:hover:translate-y-0">
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70 transition-all duration-300 ease-out motion-reduce:transition-none hover:-translate-y-1 hover:shadow-2xl motion-reduce:hover:translate-y-0 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/30">
         <div aria-hidden="true" class="h-1.5 overflow-hidden bg-indigo-50">
             <div class="login-progress h-full w-2/5 rounded-full bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500"></div>
         </div>
         <div class="p-8 sm:p-10">
             <div class="flex items-center gap-3">
-                <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-100 bg-slate-50 p-2">
+                <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-100 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-800">
                     <img src="/static/logo.png" alt="" class="h-9 w-9 object-contain">
                 </div>
                 <div>
-                    <p class="font-bold tracking-tight text-slate-900">NexGen Guru</p>
+                    <p class="font-bold tracking-tight text-slate-900 dark:text-slate-100">NexGen Guru</p>
                     <p class="mt-0.5 text-xs font-semibold uppercase tracking-widest text-indigo-600">Administration</p>
                 </div>
             </div>
 
             <div class="mb-7 mt-9">
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Welcome back</h1>
-                <p class="mt-1 text-sm text-slate-500">Sign in to manage your website.</p>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Welcome back</h1>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Sign in to manage your website.</p>
             </div>
 
             {{ if .Error }}
@@ -29,12 +29,12 @@
 
             <form action="/admin/login" method="POST" class="space-y-5">
                 <div>
-                    <label for="admin-password" class="mb-2 block text-sm font-semibold text-slate-700">Administrator password</label>
+                    <label for="admin-password" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">Administrator password</label>
                     <div class="relative">
                         <input type="password" name="password" id="admin-password" autocomplete="current-password" required autofocus
-                            class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 pr-12 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                            class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 pr-12 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                             placeholder="Enter your password">
-                        <button type="button" id="toggle-password" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-slate-400 transition hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="Show password">
+                        <button type="button" id="toggle-password" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-slate-400 transition hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:hover:text-slate-200" aria-label="Show password">
                             <svg id="eye-open" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
@@ -52,13 +52,13 @@
                 </button>
             </form>
 
-            <div class="mt-6 flex items-center justify-center gap-2 border-t border-slate-100 pt-5 text-xs text-slate-500">
+            <div class="mt-6 flex items-center justify-center gap-2 border-t border-slate-100 pt-5 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
                 <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-7a2 2 0 00-2-2H6a2 2 0 00-2 2v7a2 2 0 002 2zm10-11V7a4 4 0 00-8 0v4h8z"></path></svg>
                 Secure administrator sign-in
             </div>
         </div>
     </div>
-    <p class="mt-6 text-center text-xs text-slate-400">NexGen Guru Consulting</p>
+    <p class="mt-6 text-center text-xs text-slate-400 dark:text-slate-500">NexGen Guru Consulting</p>
 </div>
 
 {{ end }}

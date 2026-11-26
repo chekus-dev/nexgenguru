@@ -1,14 +1,15 @@
 {{ define "admin_layout" }}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin | NexGen Guru</title>
+    <script src="/static/theme-init.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/app.min.css">
 </head>
-<body class="font-sans text-gray-800 bg-gray-50 min-h-screen antialiased">
+<body class="font-sans text-gray-800 bg-gray-50 min-h-screen antialiased transition-colors duration-300">
 
 {{ if .LoggedIn }}
 <!-- Logged In: SaaS Admin Layout -->
@@ -79,7 +80,7 @@
 <div class="lg:ml-64 flex flex-col min-h-screen">
 
     <!-- Top Header -->
-    <header class="h-16 bg-white border-b border-gray-200 sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header class="h-16 bg-white border-b border-gray-200 sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 lg:px-8 transition-colors duration-300">
         <!-- Left side: Mobile Toggle -->
         <div class="flex items-center gap-4">
             <button id="mobile-sidebar-toggle" class="lg:hidden text-gray-500 hover:text-gray-700">
@@ -95,6 +96,15 @@
 
         <!-- Right side: User Actions -->
         <div class="flex items-center gap-4">
+            <button id="theme-toggle" type="button" class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 transition-all hover:border-indigo-300 hover:bg-indigo-50 dark:border-gray-700 dark:hover:bg-gray-800" aria-label="Toggle theme">
+                <svg id="theme-icon-light" class="h-5 w-5 text-gray-700 dark:text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+                <svg id="theme-icon-dark" class="hidden h-5 w-5 text-gray-700 dark:text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                </svg>
+            </button>
+
             <!-- Notifications -->
             <div class="relative">
                 <button id="admin-notification-button" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="admin-notification-menu" class="text-gray-500 hover:text-gray-700 p-2 rounded-lg transition-colors">
@@ -140,8 +150,16 @@
 </div>
 {{ else }}
 <!-- Professional Login Background -->
-<div class="group relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-12">
-    <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:28px_28px] opacity-[0.08]"></div>
+<div class="group relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-4 py-12 dark:bg-slate-950">
+    <button id="theme-toggle" type="button" class="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white/80 transition-all hover:border-indigo-300 hover:bg-indigo-50 dark:border-gray-700 dark:bg-slate-900 dark:hover:bg-gray-800" aria-label="Toggle theme">
+        <svg id="theme-icon-light" class="h-5 w-5 text-gray-700 dark:text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+        </svg>
+        <svg id="theme-icon-dark" class="hidden h-5 w-5 text-gray-700 dark:text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+        </svg>
+    </button>
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(#0f172a_1px,transparent_1px)] [background-size:28px_28px] opacity-[0.08] dark:bg-[radial-gradient(#ffffff_1px,transparent_1px)]"></div>
     <div aria-hidden="true" class="pointer-events-none absolute -left-32 -top-40 h-[34rem] w-[34rem] rounded-full bg-indigo-600/30 blur-[110px] transition-transform duration-700 ease-out motion-reduce:transition-none group-hover:translate-x-4 group-hover:scale-110 motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:scale-100"></div>
     <div aria-hidden="true" class="pointer-events-none absolute -right-40 top-1/4 h-[34rem] w-[34rem] rounded-full bg-cyan-500/25 blur-[120px] transition-transform duration-700 ease-out motion-reduce:transition-none group-hover:-translate-x-4 group-hover:scale-110 motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:scale-100"></div>
     <div aria-hidden="true" class="pointer-events-none absolute -bottom-48 left-1/3 h-[30rem] w-[30rem] rounded-full bg-violet-600/20 blur-[110px] transition-transform duration-700 ease-out motion-reduce:transition-none group-hover:translate-y-4 group-hover:scale-105 motion-reduce:group-hover:translate-y-0 motion-reduce:group-hover:scale-100"></div>

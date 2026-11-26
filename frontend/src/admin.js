@@ -13,6 +13,26 @@ document.addEventListener("DOMContentLoaded", () => {
     backdrop.addEventListener("click", toggleSidebar);
   }
 
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeIconLight = document.getElementById("theme-icon-light");
+  const themeIconDark = document.getElementById("theme-icon-dark");
+
+  if (themeToggle && themeIconLight && themeIconDark) {
+    const updateThemeIcons = () => {
+      const isDark = document.documentElement.classList.contains("dark");
+      themeIconLight.classList.toggle("hidden", isDark);
+      themeIconDark.classList.toggle("hidden", !isDark);
+    };
+
+    updateThemeIcons();
+    themeToggle.addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+      const isDark = document.documentElement.classList.contains("dark");
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+      updateThemeIcons();
+    });
+  }
+
   function setupMenu(buttonId, menuId) {
     const button = document.getElementById(buttonId);
     const menu = document.getElementById(menuId);
