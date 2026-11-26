@@ -1,6 +1,6 @@
 {{ define "content" }}
 <!-- Hero -->
-<section class="relative overflow-hidden bg-[#f8f7ff] py-16 lg:min-h-[650px] lg:flex lg:items-center lg:py-20">
+<section class="relative overflow-hidden bg-[#f8f7ff] py-12 sm:py-16 lg:min-h-[650px] lg:flex lg:items-center lg:py-20">
     <div class="absolute inset-0 opacity-70 pointer-events-none" aria-hidden="true">
         <svg class="absolute left-[-220px] top-[-120px] w-[850px] text-[#dddaf3]" viewBox="0 0 800 600" fill="none">
             <g stroke="currentColor" stroke-width="1">
@@ -9,13 +9,13 @@
         </svg>
     </div>
 
-    <div class="relative z-10 mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-6 lg:grid-cols-[1.02fr_.98fr] lg:px-8">
+    <div class="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-5 sm:gap-14 sm:px-6 lg:grid-cols-[1.02fr_.98fr] lg:px-8">
         <div class="text-center lg:text-left">
             <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-[#ddd9ff] bg-white px-4 py-2 text-xs font-extrabold uppercase tracking-[.14em] text-[#5a50d6] shadow-sm">
                 <span class="h-2 w-2 rounded-full bg-[#f4b83e]"></span>
                 {{ .Site.Slogan }}
             </div>
-            <h1 class="mx-auto max-w-2xl text-[3rem] font-extrabold leading-[1.08] tracking-tight text-[#25233a] sm:text-6xl lg:mx-0 lg:text-[4.8rem]">
+            <h1 class="mx-auto max-w-2xl text-[2.5rem] font-extrabold leading-[1.08] tracking-tight text-[#25233a] sm:text-5xl lg:mx-0 lg:text-[4.8rem]">
                 <span class="text-[#5a50d6]">{{ .Site.Tagline }}</span>
             </h1>
             <p class="mx-auto mt-7 max-w-xl text-base leading-7 text-[#74758a] sm:text-lg lg:mx-0">
@@ -36,7 +36,7 @@
             <div class="absolute -right-6 -top-7 h-24 w-24 rounded-full border-[10px] border-[#f2ce6d] opacity-90"></div>
             <div class="absolute -bottom-5 -left-7 h-32 w-32 rounded-full bg-[#e9e6ff]"></div>
             <div class="relative overflow-hidden rounded-[2.2rem] border-[10px] border-white bg-white shadow-[0_30px_70px_rgba(48,43,91,.16)]">
-                <img src="/static/nigerian-students.png" alt="NexGen students learning practical digital skills" class="h-[420px] w-full object-cover sm:h-[500px]">
+                <img src="/static/nigerian-students.png" alt="NexGen students learning practical digital skills" class="image-touch-target h-[420px] w-full object-cover transition-transform duration-200 ease-out hover:scale-[1.05] active:scale-[1.05] sm:h-[500px]">
             </div>
             <div class="absolute -right-3 bottom-8 rounded-2xl border border-white/70 bg-white/95 p-4 shadow-xl backdrop-blur sm:-right-8">
                 <div class="flex items-center gap-3">
@@ -64,8 +64,8 @@
 <section class="overflow-hidden bg-[#fbfaff] py-20 lg:py-24">
     <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-6 lg:grid-cols-2 lg:px-8">
         <div class="relative">
-            <div class="rounded-[2rem] bg-[#e9e6ff] p-5 sm:p-8">
-                <img src="/static/classroom-1.png" alt="Students collaborating in a NexGen classroom" class="h-[390px] w-full rounded-[1.4rem] object-cover sm:h-[470px]">
+            <div class="overflow-hidden rounded-[2rem] bg-[#e9e6ff] p-5 sm:p-8">
+                <img src="/static/classroom-1.png" alt="Students collaborating in a NexGen classroom" class="image-touch-target h-[390px] w-full rounded-[1.4rem] object-cover transition-transform duration-200 ease-out hover:scale-[1.05] active:scale-[1.05] sm:h-[470px]">
             </div>
             <div class="absolute -bottom-6 right-5 rounded-2xl bg-[#fff1a9] px-5 py-4 shadow-xl sm:right-[-20px]">
                 <p class="text-3xl font-extrabold text-[#5a50d6]">{{ len .Site.Courses }}+</p>

@@ -1,4 +1,23 @@
 (() => {
+  document.querySelectorAll(".image-touch-target").forEach((image) => {
+    let touchTimer;
+    image.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (event.pointerType !== "touch") {
+          return;
+        }
+
+        window.clearTimeout(touchTimer);
+        image.classList.add("image-touch-active");
+        touchTimer = window.setTimeout(() => {
+          image.classList.remove("image-touch-active");
+        }, 400);
+      },
+      { passive: true },
+    );
+  });
+
   const menuBtn = document.getElementById("mobile-menu-btn");
   const mobileMenu = document.getElementById("mobile-menu");
   const iconOpen = document.getElementById("menu-icon-open");
