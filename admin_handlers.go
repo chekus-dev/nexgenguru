@@ -56,7 +56,7 @@ func requireAuth(w http.ResponseWriter, r *http.Request) bool {
 var adminPages = map[string]*template.Template{}
 
 func loadAdminPages() {
-	for _, n := range []string{"login", "dashboard", "applications", "messages", "subscribers", "testimonials", "history"} {
+	for _, n := range []string{"login", "dashboard", "applications", "messages", "subscribers", "testimonials", "history", "assistant"} {
 		adminPages[n] = template.Must(template.ParseFiles("templates/admin_layout.html", "templates/admin_"+n+".html"))
 	}
 }

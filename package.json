@@ -4,7 +4,7 @@
   "scripts": {
     "build": "npm run build:css && npm run build:js",
     "build:css": "tailwindcss -c frontend/tailwind.config.js -i frontend/src/app.css -o static/app.min.css --minify",
-    "build:js": "terser frontend/src/theme-init.js --compress --mangle --output static/theme-init.min.js && terser frontend/src/site.js --compress --mangle --output static/site.min.js && terser frontend/src/admin.js --compress --mangle --output static/admin.min.js"
+    "build:js": "terser frontend/src/theme-init.js --compress --mangle --output static/theme-init.min.js && terser frontend/src/chat-format.js --compress --mangle --output static/chat-format.min.js && terser frontend/src/site.js --compress --mangle --output static/site.min.js && terser frontend/src/admin.js --compress --mangle --output static/admin.min.js"
   },
   "devDependencies": {
     "@tailwindcss/typography": "0.5.16",

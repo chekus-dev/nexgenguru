@@ -74,6 +74,8 @@ func main() {
 	mux.HandleFunc("GET /admin/applications", AdminApplicationsHandler)
 	mux.HandleFunc("GET /admin/applications/{id}/image", AdminApplicationProfileImageHandler)
 	mux.HandleFunc("POST /admin/applications/delete", AdminApplicationDeleteHandler)
+	mux.HandleFunc("GET /admin/assistant", AdminAssistantHandler)
+	mux.HandleFunc("POST /admin/assistant/chat", AdminAssistantChatHandler)
 	mux.HandleFunc("GET /admin/messages", AdminMessagesHandler)
 	mux.HandleFunc("POST /admin/messages/{id}/draft", AdminMessageReplyDraftHandler)
 	mux.HandleFunc("POST /admin/messages/{id}/reply", AdminMessageReplySendHandler)

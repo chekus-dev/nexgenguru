@@ -4,8 +4,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const toggleButton = document.getElementById("mobile-sidebar-toggle");
 
   function toggleSidebar() {
-    sidebar.classList.toggle("-translate-x-full");
+    const isOpen = !sidebar.classList.toggle("-translate-x-full");
     backdrop.classList.toggle("hidden");
+    toggleButton.setAttribute("aria-expanded", String(isOpen));
   }
 
   if (sidebar && backdrop && toggleButton) {
@@ -65,13 +66,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  setupMenu("admin-notification-button", "admin-notification-menu");
   setupMenu("admin-profile-menu-button", "admin-profile-menu");
 
   const currentPath = window.location.pathname;
   document.querySelectorAll(".sidebar-link").forEach((link) => {
     if (link.getAttribute("href") === currentPath) {
       link.classList.add("active");
+      link.setAttribute("aria-current", "page");
     }
   });
 
@@ -381,6 +382,219 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".current-date").forEach((element) => {
     element.textContent = now.toLocaleDateString("en-US", options);
   });
+
+  const adminAssistant = document.querySelector("[data-admin-assistant]");
+  const adminAssistantForm = document.getElementById("admin-assistant-form");
+  const adminAssistantInput = document.getElementById("admin-assistant-input");
+  const adminAssistantMessages = document.getElementById("admin-assistant-messages");
+  const adminAssistantStatus = document.getElementById("admin-assistant-status");
+  const adminAssistantNew = document.getElementById("admin-assistant-new");
+  const adminAssistantRetry = document.getElementById("admin-assistant-retry");
+  const adminAssistantWelcome = document.getElementById("admin-assistant-welcome");
+  const adminAssistantSend = adminAssistantForm?.querySelector('button[type="submit"]');
+  if (
+    adminAssistant &&
+    adminAssistantForm &&
+    adminAssistantSend &&
+    adminAssistantInput &&
+    adminAssistantMessages &&
+    adminAssistantStatus &&
+    adminAssistantNew &&
+    adminAssistantRetry &&
+    adminAssistantWelcome
+  ) {
+    const history = [];
+    const sendButton = adminAssistantSend;
+    let isSending = false;
+
+    function renderAssistantMessage(text, sender) {
+      const row = document.createElement("div");
+      row.dataset.adminAssistantMessage = "true";
+      row.className =
+        sender === "user"
+          ? "ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-indigo-50 p-4 text-sm leading-6 text-slate-800 whitespace-pre-wrap break-words"
+          : "max-w-[90%] rounded-2xl border border-gray-200 bg-white p-4 text-sm leading-6 text-gray-800 whitespace-pre-wrap break-words";
+      row.setAttribute("aria-label", sender === "user" ? "You" : "Assistant");
+
+      const label = document.createElement("p");
+      label.className = "mb-1 text-xs font-bold uppercase tracking-wide text-gray-500";
+      label.textContent = sender === "user" ? "You" : "Assistant";
+      const content = document.createElement(sender === "user" ? "p" : "div");
+      if (sender === "user") {
+        content.textContent = text;
+      } else {
+        window.NexGenChatFormatting.renderText(content, text);
+      }
+      row.append(label, content);
+      if (sender === "assistant") {
+        const actions = document.createElement("div");
+        actions.className = "mt-3 flex justify-end";
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className =
+          "rounded-md px-2 py-1 text-xs font-semibold text-gray-500 transition hover:bg-gray-100 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500";
+        copyButton.textContent = "Copy reply";
+        copyButton.setAttribute("aria-label", "Copy assistant reply");
+        copyButton.addEventListener("click", async () => {
+          if (!navigator.clipboard?.writeText) {
+            setAssistantStatus("Clipboard access is unavailable in this browser.", true);
+            return;
+          }
+          try {
+            await navigator.clipboard.writeText(text);
+            copyButton.textContent = "Copied";
+            setAssistantStatus("Reply copied.");
+            window.setTimeout(() => {
+              if (copyButton.isConnected) {
+                copyButton.textContent = "Copy reply";
+              }
+            }, 1500);
+          } catch (error) {
+            console.error("Could not copy assistant reply:", error);
+            setAssistantStatus("Could not copy the reply. Please try selecting the text.", true);
+          }
+        });
+        actions.appendChild(copyButton);
+        row.appendChild(actions);
+      }
+      adminAssistantMessages.appendChild(row);
+      adminAssistantMessages.scrollTop = adminAssistantMessages.scrollHeight;
+    }
+
+    function setAssistantStatus(message, isError = false, canRetry = false) {
+      adminAssistantStatus.textContent = message;
+      adminAssistantStatus.className = isError
+        ? "min-h-5 text-sm text-red-600"
+        : "min-h-5 text-sm text-gray-600";
+      adminAssistantRetry.classList.toggle("hidden", !canRetry);
+      adminAssistantRetry.disabled = isSending;
+    }
+
+    adminAssistant.querySelectorAll("[data-admin-assistant-prompt]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (isSending) {
+          return;
+        }
+        adminAssistantInput.value = button.dataset.adminAssistantPrompt || "";
+        adminAssistantInput.focus();
+      });
+    });
+
+    function clearAssistantChat() {
+      if (isSending) {
+        return;
+      }
+      history.length = 0;
+      adminAssistantMessages
+        .querySelectorAll("[data-admin-assistant-message]")
+        .forEach((message) => message.remove());
+      adminAssistantWelcome.classList.remove("hidden");
+      adminAssistantInput.value = "";
+      setAssistantStatus("");
+      adminAssistantInput.focus();
+    }
+
+    function getAssistantRequestMessages() {
+      const messages = history.slice(-12).map(({ sender, text }) => ({ sender, text }));
+      const latestMessage = messages.pop();
+      if (!latestMessage || latestMessage.sender !== "user") {
+        return [];
+      }
+      while (messages[messages.length - 1]?.sender === "user") {
+        messages.pop();
+      }
+      messages.push(latestMessage);
+      while (messages[0]?.sender === "assistant") {
+        messages.shift();
+      }
+      return messages;
+    }
+
+    async function requestAssistantReply() {
+      if (isSending) {
+        return;
+      }
+      const messages = getAssistantRequestMessages();
+      if (messages.length === 0) {
+        setAssistantStatus("Enter a message before asking for a reply.", true);
+        return;
+      }
+      isSending = true;
+      adminAssistantInput.disabled = true;
+      sendButton.disabled = true;
+      adminAssistantNew.disabled = true;
+      adminAssistant.querySelectorAll("[data-admin-assistant-prompt]").forEach((button) => {
+        button.disabled = true;
+      });
+      adminAssistantRetry.disabled = true;
+      const originalSendLabel = sendButton.textContent;
+      sendButton.textContent = "Sending...";
+      setAssistantStatus("Assistant is preparing a reply...");
+
+      try {
+        const response = await fetch("/admin/assistant/chat", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages })
+        });
+        if (response.redirected) {
+          window.location.assign(response.url);
+          return;
+        }
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(payload.error || `Request failed (${response.status}).`);
+        }
+        if (typeof payload.reply !== "string" || !payload.reply.trim()) {
+          throw new Error("The assistant returned an empty reply. Please try again.");
+        }
+        history.push({ sender: "assistant", text: payload.reply.trim() });
+        if (history.length > 12) {
+          history.shift();
+        }
+        renderAssistantMessage(payload.reply.trim(), "assistant");
+        setAssistantStatus("");
+      } catch (error) {
+        console.error("Admin assistant request failed:", error);
+        setAssistantStatus(
+          error.message || "Could not reach the assistant. Please try again.",
+          true,
+          true
+        );
+      } finally {
+        isSending = false;
+        adminAssistantInput.disabled = false;
+        sendButton.disabled = false;
+        adminAssistantNew.disabled = false;
+        adminAssistant.querySelectorAll("[data-admin-assistant-prompt]").forEach((button) => {
+          button.disabled = false;
+        });
+        adminAssistantRetry.disabled = false;
+        sendButton.textContent = originalSendLabel;
+        adminAssistantInput.focus();
+      }
+    }
+
+    adminAssistantNew.addEventListener("click", clearAssistantChat);
+    adminAssistantRetry.addEventListener("click", requestAssistantReply);
+    adminAssistantForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = adminAssistantInput.value.trim();
+      if (!text || isSending) {
+        return;
+      }
+      history.push({ sender: "user", text });
+      if (history.length > 12) {
+        history.shift();
+      }
+      adminAssistantWelcome.classList.add("hidden");
+      renderAssistantMessage(text, "user");
+      adminAssistantInput.value = "";
+      setAssistantStatus("");
+      requestAssistantReply();
+    });
+  }
 
   const passwordInput = document.getElementById("admin-password");
   const togglePassword = document.getElementById("toggle-password");

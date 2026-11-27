@@ -1,0 +1,61 @@
+{{ define "admin_content" }}
+<div class="mx-auto max-w-5xl">
+    <div class="mb-6">
+        <p class="text-sm font-bold uppercase tracking-wide text-indigo-600">Admin tools</p>
+        <h1 class="mt-1 text-3xl font-extrabold text-gray-900">AI Assistant</h1>
+        <p class="mt-2 text-gray-600">Ask about public website information or prepare a draft for review.</p>
+    </div>
+
+    <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+        <p class="font-bold">Drafting only</p>
+        <p>The assistant cannot access admin records, save or publish content, or send messages. Chat messages are sent to Gemini to generate replies. Do not include private records or identifying learner details.</p>
+        <p class="mt-2">Testimonials must be based on genuine learner feedback you provide. The assistant will not invent reviews, names, ratings, or learner outcomes.</p>
+    </div>
+
+    <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" data-admin-assistant>
+        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4 sm:px-7">
+            <div>
+                <h2 class="font-bold text-gray-900">Conversation</h2>
+                <p class="mt-0.5 text-xs text-gray-500">Replies use public website information and your current chat.</p>
+            </div>
+            <button id="admin-assistant-new" type="button" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
+                New chat
+            </button>
+        </header>
+        <div id="admin-assistant-messages" class="max-h-[min(60vh,42rem)] min-h-72 space-y-4 overflow-y-auto p-5 sm:p-7" role="log" aria-live="polite" aria-relevant="additions text">
+            <div id="admin-assistant-welcome" class="rounded-xl bg-indigo-50 p-4 text-sm leading-6 text-indigo-950">
+                I can answer questions using public site information and help draft content. For a testimonial, provide the learner’s genuine feedback without their name or other identifying details.
+            </div>
+        </div>
+        <div class="border-t border-gray-100 p-4 sm:px-7">
+            <div class="mb-3 flex flex-wrap gap-2">
+                <button type="button" data-admin-assistant-prompt="Summarize NexGen Guru's current course offerings in a concise, easy-to-scan list." class="rounded-full border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-indigo-300 hover:text-indigo-700">
+                    Summarize courses
+                </button>
+                <button type="button" data-admin-assistant-prompt="Summarize the published school programme and delivery options. Do not invent dates, prices, or eligibility requirements." class="rounded-full border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-indigo-300 hover:text-indigo-700">
+                    School programmes
+                </button>
+                <button type="button" data-admin-assistant-prompt="Write a short, respectful message inviting a learner to share an honest review. Do not imply they should give a positive rating." class="rounded-full border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-indigo-300 hover:text-indigo-700">
+                    Draft a review request
+                </button>
+                <button type="button" data-admin-assistant-prompt="Help me polish this genuine learner feedback into a testimonial while preserving its meaning. I will provide the feedback without identifying details:" class="rounded-full border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-indigo-300 hover:text-indigo-700">
+                    Polish genuine feedback
+                </button>
+            </div>
+            <form id="admin-assistant-form" class="flex items-end gap-3">
+                <label for="admin-assistant-input" class="sr-only">Message the admin assistant</label>
+                <textarea id="admin-assistant-input" rows="2" maxlength="1000" required placeholder="Ask a question or request a draft..." class="max-h-40 min-h-12 flex-1 resize-y rounded-xl border border-gray-300 px-4 py-3 text-sm leading-6 text-gray-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"></textarea>
+                <button type="submit" class="shrink-0 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60">
+                    Send
+                </button>
+            </form>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <p id="admin-assistant-status" class="min-h-5 text-sm" role="status" aria-live="polite"></p>
+                <button id="admin-assistant-retry" type="button" class="hidden rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:border-indigo-300 hover:text-indigo-700">
+                    Retry reply
+                </button>
+            </div>
+        </div>
+    </section>
+</div>
+{{ end }}

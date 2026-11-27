@@ -149,6 +149,8 @@ In deployment, configure the same variable through the server environment or sec
 
 The admin Messages page can generate editable reply drafts, and the Subscribers page can generate editable newsletter drafts. Drafts are never sent automatically; an administrator must review the content, confirm the send, and click the send button.
 
+The admin panel also includes an AI Assistant at `/admin/assistant`. It can answer questions using public website information and prepare drafts, but it cannot read private admin records, save or publish content, or send messages. Do not paste private records or identifying learner details into the chat. Testimonial drafts must be based on genuine learner feedback supplied by the administrator; the assistant will not invent reviews.
+
 Configure SendGrid in the ignored local `.env` file or deployment secret manager:
 
 ```env
