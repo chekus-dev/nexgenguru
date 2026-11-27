@@ -50,6 +50,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+	mux.HandleFunc("POST /api/chat", GeminiChatHandler)
 	mux.HandleFunc("GET /{$}", HomeHandler)
 	mux.Handle("GET /home", http.RedirectHandler("/", http.StatusMovedPermanently))
 	mux.HandleFunc("GET /about", AboutHandler)
@@ -95,7 +96,7 @@ func main() {
 		Handler:           mux,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      15 * time.Second,
+		WriteTimeout:      40 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
 	log.Printf("Starting the server on localhost:%s\n", port)

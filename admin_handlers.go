@@ -575,6 +575,14 @@ func AdminSubscribersHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		subs = append(subs, s)
 	}
+	if err := rows.Err(); err != nil {
+		log.Println("AdminSubscribersHandler Rows Error:", err)
+		renderAdmin(w, "subscribers", http.StatusInternalServerError, map[string]interface{}{
+			"LoggedIn": true,
+			"DBError":  "Could not load subscribers. Please try again.",
+		})
+		return
+	}
 
 	message := ""
 	if r.URL.Query().Get("deleted") == "1" {

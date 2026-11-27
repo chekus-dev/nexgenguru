@@ -145,116 +145,69 @@
         </div>
     </section>
 
-    <!-- FAQ Chatbot -->
-    <div class="fixed bottom-6 right-6 z-[55] flex flex-col items-end lg:right-44">
-        <section id="faq-chat-panel" class="mb-4 hidden h-[min(36rem,calc(100dvh_-_7rem))] w-[min(24rem,calc(100vw_-_2rem))] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 dark:border-slate-700 dark:bg-slate-950" role="dialog" aria-labelledby="faq-chat-title" aria-hidden="true">
-            <header class="flex shrink-0 items-center justify-between bg-[#211f32] px-5 py-4 text-white">
-                <div class="flex items-center gap-3">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
+    <!-- AI Chat -->
+    <button id="faq-chat-backdrop" type="button" class="fixed inset-0 z-[54] hidden bg-slate-950/35 backdrop-blur-[2px] sm:hidden" aria-label="Close chat"></button>
+    <div class="fixed bottom-6 right-4 z-[55] flex flex-col items-end sm:right-6 lg:right-44">
+        <section id="faq-chat-panel" class="mb-4 hidden h-[min(44rem,calc(100dvh_-_6rem))] w-[min(30rem,calc(100vw_-_2rem))] flex-col overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-2xl shadow-slate-950/20 dark:border-slate-700 dark:bg-slate-950 max-sm:fixed max-sm:inset-x-2 max-sm:bottom-2 max-sm:mb-0 max-sm:h-[min(44rem,calc(100dvh_-_1rem))] max-sm:w-auto max-sm:rounded-2xl" role="dialog" aria-labelledby="faq-chat-title" aria-hidden="true">
+            <header class="flex shrink-0 items-center justify-between border-b border-slate-100 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:px-5">
+                <div class="flex min-w-0 items-center gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 ring-1 ring-indigo-100 dark:bg-indigo-950 dark:ring-indigo-900">
                         <img src="/static/logo.png" alt="" class="h-7 w-7 object-contain">
                     </span>
-                    <div>
-                        <h2 id="faq-chat-title" class="text-sm font-bold">NexGen Assistant</h2>
-                        <p class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-300">
-                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                            Preset FAQ answers
-                        </p>
+                    <div class="min-w-0">
+                        <h2 id="faq-chat-title" class="truncate text-sm font-semibold text-slate-900 dark:text-white">NexGen Guru Assistant</h2>
+                        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Powered by Google Gemini</p>
                     </div>
                 </div>
-                <button id="faq-chat-close" type="button" class="rounded-lg p-2 text-slate-300 transition hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-white" aria-label="Close chat">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 6 12 12M18 6 6 18"></path></svg>
-                </button>
+                <div class="ml-3 flex shrink-0 items-center gap-1">
+                    <button id="faq-chat-new" type="button" class="flex h-9 items-center gap-2 rounded-xl px-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800" aria-label="Start a new chat" title="Start a new chat">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
+                        <span class="hidden sm:inline">New chat</span>
+                    </button>
+                    <button id="faq-chat-close" type="button" class="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white" aria-label="Close chat">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 6 12 12M18 6 6 18"></path></svg>
+                    </button>
+                </div>
             </header>
-            <div id="faq-chat-messages" class="min-h-0 flex-1 space-y-4 overflow-y-auto bg-slate-50 p-4 text-sm dark:bg-slate-950" role="log" aria-live="polite" aria-relevant="additions text">
-                <div class="flex items-end gap-2">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
-                        <img src="/static/logo.png" alt="" class="h-5 w-5 object-contain">
+            <div id="faq-chat-messages" class="min-h-0 flex-1 overflow-y-auto bg-white px-4 py-5 text-sm dark:bg-slate-950 sm:px-6" role="log" aria-live="polite" aria-relevant="additions text">
+                <div id="faq-chat-welcome" class="mx-auto flex max-w-md flex-col items-center px-2 pb-6 pt-8 text-center sm:pt-12">
+                    <span class="mb-5 flex h-14 w-14 items-center justify-center rounded-3xl bg-indigo-50 ring-1 ring-indigo-100 dark:bg-indigo-950 dark:ring-indigo-900">
+                        <img src="/static/logo.png" alt="" class="h-10 w-10 object-contain">
                     </span>
-                    <div class="max-w-[88%] rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-3.5 py-3 text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                        <p class="leading-5">Welcome to NexGen Guru. How can I help you today?</p>
-                        <p class="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">Ask about course topics and projects, school programs, applications, fees, learner reviews, or NexGen Guru. Your conversation stays in this browser tab.</p>
-                    </div>
+                    <h3 class="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Hello, how can I help?</h3>
+                    <p class="mt-2 max-w-sm text-sm leading-6 text-slate-500 dark:text-slate-400">Ask about NexGen Guru, courses, applications, or anything else you’re curious about.</p>
+                    <p class="mt-2 text-xs leading-5 text-slate-400 dark:text-slate-500">AI can make mistakes. Check important information with our team.</p>
+                </div>
+                <div id="faq-chat-suggestions" class="mx-auto grid max-w-md gap-2 sm:grid-cols-2" aria-label="Suggested questions">
+                    <button type="button" data-faq-question="What courses do you offer?" class="rounded-2xl border border-slate-200 bg-white p-3.5 text-left text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-800 dark:hover:bg-indigo-950">
+                        <span class="block text-slate-900 dark:text-white">Explore courses</span>
+                        <span class="mt-1 block text-xs font-normal text-slate-500 dark:text-slate-400">Find a course that fits your goals</span>
+                    </button>
+                    <button type="button" data-faq-question="How do I apply?" class="rounded-2xl border border-slate-200 bg-white p-3.5 text-left text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-800 dark:hover:bg-indigo-950">
+                        <span class="block text-slate-900 dark:text-white">How to apply</span>
+                        <span class="mt-1 block text-xs font-normal text-slate-500 dark:text-slate-400">Learn what the application needs</span>
+                    </button>
+                    <button type="button" data-faq-question="Do you work with schools?" class="rounded-2xl border border-slate-200 bg-white p-3.5 text-left text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-800 dark:hover:bg-indigo-950 sm:col-span-2">
+                        <span class="block text-slate-900 dark:text-white">School programmes</span>
+                        <span class="mt-1 block text-xs font-normal text-slate-500 dark:text-slate-400">Ask about learning options for schools</span>
+                    </button>
                 </div>
             </div>
-            <div class="shrink-0 border-t border-slate-100 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
-                <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Popular questions</p>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" data-faq-question="What courses do you offer?" class="rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:border-indigo-200 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-200 dark:hover:bg-indigo-900">Courses</button>
-                    <button type="button" data-faq-question="How do I apply?" class="rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:border-indigo-200 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-200 dark:hover:bg-indigo-900">Applying</button>
-                    <button type="button" data-faq-question="Do you work with schools?" class="rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:border-indigo-200 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-200 dark:hover:bg-indigo-900">For schools</button>
+            <p id="faq-chat-status" class="mx-4 mb-2 hidden rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-5 text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200 sm:mx-5" role="status" aria-live="polite"></p>
+            <form id="faq-chat-form" class="shrink-0 bg-white px-3 pb-3 pt-1 dark:bg-slate-900 sm:px-5 sm:pb-4">
+                <label for="faq-chat-input" class="sr-only">Message the NexGen Guru assistant</label>
+                <div class="flex items-center gap-2 rounded-[1.5rem] border border-slate-200 bg-slate-50 p-2 transition focus-within:border-indigo-300 focus-within:ring-4 focus-within:ring-indigo-100 dark:border-slate-700 dark:bg-slate-800/80 dark:focus-within:border-indigo-700 dark:focus-within:ring-indigo-950">
+                    <textarea id="faq-chat-input" rows="1" maxlength="1000" enterkeyhint="send" autocomplete="off" placeholder="Ask anything..." class="max-h-32 min-h-10 min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-3 py-2.5 text-sm leading-5 text-slate-900 outline-none placeholder:text-slate-400 focus:ring-0 dark:text-white"></textarea>
+                    <button type="submit" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-50 dark:focus:ring-offset-slate-800" aria-label="Send message">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+                    </button>
                 </div>
-            </div>
-            <p id="faq-chat-storage-warning" class="hidden px-4 pb-2 text-xs text-amber-700 dark:text-amber-300" role="status" aria-live="polite"></p>
-            <form id="faq-chat-form" class="flex shrink-0 gap-2 border-t border-slate-100 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                <label for="faq-chat-input" class="sr-only">Ask a question</label>
-                <input id="faq-chat-input" type="text" maxlength="300" autocomplete="off" placeholder="Write your question..." class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:ring-indigo-900">
-                <button type="submit" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" aria-label="Send question">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"></path></svg>
-                </button>
+                <p class="mt-2 px-1 text-center text-[11px] leading-4 text-slate-400 dark:text-slate-500">Enter to send · Shift+Enter for a new line. AI can make mistakes; verify important details. Messages go to Google Gemini, so avoid sharing sensitive information.</p>
             </form>
-            <div id="faq-chat-knowledge" hidden aria-hidden="true">
-                <span data-faq-fact="company">{{ .Site.Company }}</span>
-                <span data-faq-fact="tagline">{{ .Site.Tagline }}</span>
-                <span data-faq-fact="slogan">{{ .Site.Slogan }}</span>
-                <span data-faq-fact="overview">{{ .Site.Who }}</span>
-                <span data-faq-fact="vision">{{ .Site.Vision }}</span>
-                <span data-faq-fact="mission">{{ .Site.Mission }}</span>
-                <span data-faq-fact="address">{{ .Site.Address }}</span>
-                <span data-faq-fact="phone">{{ .Site.Phone }}</span>
-                <span data-faq-fact="email">{{ .Site.Email }}</span>
-                <span data-faq-fact="whatsapp">{{ .Site.WhatsApp }}</span>
-                <span data-faq-fact="whatsapp-url">{{ .Site.WhatsAppLink }}</span>
-                <span data-faq-fact="map-url">{{ .Site.MapEmbedURL }}</span>
-                <span data-faq-fact="price-label">{{ .Site.PriceLabel }}</span>
-                {{ range .Site.WhyUs }}<span data-faq-approach>{{ . }}</span>{{ end }}
-                {{ range .Site.Delivery }}
-                <article data-faq-delivery>
-                    <span data-faq-delivery-title>{{ .Title }}</span>
-                    <span data-faq-delivery-blurb>{{ .Blurb }}</span>
-                </article>
-                {{ end }}
-                {{ range .Site.ActiveSocials }}
-                <article data-faq-social>
-                    <span data-faq-social-name>{{ .Name }}</span>
-                    <span data-faq-social-url>{{ .URL }}</span>
-                </article>
-                {{ end }}
-                {{ range .Site.Courses }}
-                <article data-faq-course>
-                    <span data-faq-course-number>{{ .Num }}</span>
-                    <span data-faq-course-title>{{ .Title }}</span>
-                    <span data-faq-course-description>{{ .Desc }}</span>
-                    <span data-faq-course-project>{{ .Project }}</span>
-                    <span data-faq-course-enquire-url>{{ .EnquireURL }}</span>
-                    {{ range .Topics }}<span data-faq-course-topic>{{ . }}</span>{{ end }}
-                </article>
-                {{ end }}
-                {{ range .Site.Testimonials }}
-                <article data-faq-testimonial>
-                    <span data-faq-testimonial-name>{{ .Name }}</span>
-                    <span data-faq-testimonial-course>{{ .Course }}</span>
-                    <span data-faq-testimonial-rating>{{ .Rating }}</span>
-                    <span data-faq-testimonial-quote>{{ .Quote }}</span>
-                </article>
-                {{ end }}
-                {{ range .Posts }}
-                <article data-faq-post>
-                    <span data-faq-post-title>{{ .Title }}</span>
-                    <span data-faq-post-slug>{{ .Slug }}</span>
-                    <span data-faq-post-excerpt>{{ .Excerpt }}</span>
-                    <span data-faq-post-category>{{ .Category }}</span>
-                    <span data-faq-post-read-time>{{ .ReadTime }}</span>
-                    <span data-faq-post-date>{{ .Date.Format "January 02, 2006" }}</span>
-                    <span data-faq-post-image>{{ .ImageURL }}</span>
-                    <span data-faq-post-video>{{ .YouTubeURL }}</span>
-                    <span data-faq-post-body>{{ .Body }}</span>
-                </article>
-                {{ end }}
-            </div>
         </section>
-        <button id="faq-chat-toggle" type="button" class="flex h-14 items-center gap-2 rounded-full bg-[#211f32] px-5 text-sm font-bold text-white shadow-xl shadow-slate-900/20 transition hover:-translate-y-0.5 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" aria-label="Open FAQ chat" aria-expanded="false" aria-controls="faq-chat-panel">
+        <button id="faq-chat-toggle" type="button" class="flex h-14 items-center gap-2 rounded-full bg-[#211f32] px-5 text-sm font-bold text-white shadow-xl shadow-slate-900/20 transition hover:-translate-y-0.5 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" aria-label="Open NexGen Guru assistant" aria-expanded="false" aria-controls="faq-chat-panel">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a10.1 10.1 0 01-4-.8L3 20l1.2-3.2A7.4 7.4 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-            Ask a question
+            Chat with us
         </button>
     </div>
 

@@ -119,9 +119,6 @@ func render(w http.ResponseWriter, name string, status int, d pageData) {
 
 	// Always set Courses
 	d.Courses = current.Courses
-	if d.Posts == nil {
-		d.Posts = posts
-	}
 
 	var buf bytes.Buffer
 	if err := t.ExecuteTemplate(&buf, "layout", d); err != nil {
@@ -135,47 +132,45 @@ func render(w http.ResponseWriter, name string, status int, d pageData) {
 	buf.WriteTo(w)
 }
 
-func renderPublic(w http.ResponseWriter, r *http.Request, name string, status int, d pageData) {
-	if d.Site.Company == "" {
-		d.Site = currentSite()
-	}
-	if db != nil {
-		testimonials, err := getTestimonials(r.Context())
-		if err != nil {
-			log.Println("fetch public testimonials:", err)
-			d.Site.Testimonials = []Testimonial{}
-		} else {
-			d.Site.Testimonials = testimonials
-		}
-	}
-	render(w, name, status, d)
-}
-
 // ---------- simple pages ----------
 
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
-	renderPublic(w, r, "home", http.StatusOK, pageData{Title: "Home"})
+	render(w, "home", http.StatusOK, pageData{Title: "Home"})
 }
 func AboutHandler(w http.ResponseWriter, r *http.Request) {
-	renderPublic(w, r, "about", http.StatusOK, pageData{Title: "About"})
+	render(w, "about", http.StatusOK, pageData{Title: "About"})
 }
 func CoursesHandler(w http.ResponseWriter, r *http.Request) {
-	renderPublic(w, r, "courses", http.StatusOK, pageData{Title: "Courses"})
+	render(w, "courses", http.StatusOK, pageData{Title: "Courses"})
 }
 func SchoolHandler(w http.ResponseWriter, r *http.Request) {
-	renderPublic(w, r, "schools", http.StatusOK, pageData{Title: "For Schools"})
+	render(w, "schools", http.StatusOK, pageData{Title: "For Schools"})
 }
 
 // TestimonialHandler fetches testimonials from the database
 func TestimonialHandler(w http.ResponseWriter, r *http.Request) {
-	renderPublic(w, r, "testimonials", http.StatusOK, pageData{
+	var testimonials []Testimonial
+	if db != nil {
+		var err error
+		testimonials, err = getTestimonials(r.Context())
+		if err != nil {
+			log.Println("fetch testimonials:", err)
+			testimonials = []Testimonial{}
+		}
+	}
+
+	siteCopy := currentSite()
+	siteCopy.Testimonials = testimonials
+
+	render(w, "testimonials", http.StatusOK, pageData{
 		Title: "Testimonials",
+		Site:  siteCopy,
 		Sent:  r.URL.Query().Get("submitted") == "1",
 	})
 }
 
 func ContactHandler(w http.ResponseWriter, r *http.Request) {
-	renderPublic(w, r, "contact", http.StatusOK, pageData{
+	render(w, "contact", http.StatusOK, pageData{
 		Title: "Contact",
 		Sent:  r.URL.Query().Get("sent") == "1",
 		Form:  map[string]string{"interest": r.URL.Query().Get("interest")},
@@ -185,14 +180,14 @@ func ContactHandler(w http.ResponseWriter, r *http.Request) {
 // ---------- blog ----------
 
 func BlogHandler(w http.ResponseWriter, r *http.Request) {
-	renderPublic(w, r, "blog", http.StatusOK, pageData{Title: "Blog", Posts: posts})
+	render(w, "blog", http.StatusOK, pageData{Title: "Blog", Posts: posts})
 }
 
 func BlogPostHandler(w http.ResponseWriter, r *http.Request) {
 	slug := r.PathValue("slug")
 	for i := range posts {
 		if posts[i].Slug == slug {
-			renderPublic(w, r, "post", http.StatusOK, pageData{Title: posts[i].Title, Post: &posts[i]})
+			render(w, "post", http.StatusOK, pageData{Title: posts[i].Title, Post: &posts[i]})
 			return
 		}
 	}
@@ -206,7 +201,7 @@ func ApplyHandler(w http.ResponseWriter, r *http.Request) {
 	if !slices.Contains(courseTitles(), course) {
 		course = ""
 	}
-	renderPublic(w, r, "apply", http.StatusOK, pageData{
+	render(w, "apply", http.StatusOK, pageData{
 		Title: "Apply",
 		Sent:  r.URL.Query().Get("sent") == "1",
 		Form:  map[string]string{"course": course},
@@ -276,7 +271,7 @@ func ApplySubmitHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if len(errs) > 0 {
-		renderPublic(w, r, "apply", http.StatusBadRequest, pageData{Title: "Apply", Site: currentSite(), Form: form, Errors: errs})
+		render(w, "apply", http.StatusBadRequest, pageData{Title: "Apply", Site: currentSite(), Form: form, Errors: errs})
 		return
 	}
 
@@ -350,7 +345,7 @@ func ContactSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if len(errs) > 0 {
-		renderPublic(w, r, "contact", http.StatusBadRequest, pageData{Title: "Contact", Site: currentSite(), Form: form, Errors: errs})
+		render(w, "contact", http.StatusBadRequest, pageData{Title: "Contact", Site: currentSite(), Form: form, Errors: errs})
 		return
 	}
 

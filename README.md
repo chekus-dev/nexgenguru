@@ -132,3 +132,13 @@ The generated assets are written to `static/`. Source maps are not generated. Re
 ### Admin access
 
 Set a strong `ADMIN_PASSWORD` of at least 16 characters in the deployment environment or secret manager. Admin login is disabled when it is unset or shorter than 16 characters; there is no built-in default password. Rotate any password that may have been used with an earlier deployment.
+
+### AI chat
+
+For local development, set `GEMINI_API_KEY` in the ignored `.env` file; the app loads it on startup. Replace the blank value with your key, then restart the app:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+In deployment, configure the same variable through the server environment or secret manager. Keep the key server-side; never add it to frontend code or commit it. `GEMINI_MODEL` optionally selects a Gemini model; the default is `gemini-flash-latest`. Chat messages are sent to Google Gemini to generate replies, so visitors should avoid sharing sensitive personal information.
