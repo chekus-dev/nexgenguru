@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestReadTestimonialProfileImage(t *testing.T) {
@@ -345,6 +346,84 @@ func TestBlogPostRendersBodyHTML(t *testing.T) {
 	body := response.Body.String()
 	if !strings.Contains(body, "<h3") || strings.Contains(body, "&lt;h3") {
 		t.Fatal("blog post body HTML was escaped instead of rendered")
+	}
+}
+
+func TestFaqKnowledgeIncludesPublicContentWithoutPrivateTestimonialData(t *testing.T) {
+	loadPages()
+
+	privateEmail := "private-testimonial@example.com"
+	siteCopy := currentSite()
+	siteCopy.Testimonials = []Testimonial{{
+		Name:             "Public Learner",
+		Email:            privateEmail,
+		Course:           siteCopy.Courses[0].Title,
+		Rating:           5,
+		Quote:            "A public learner quote for the assistant.",
+		ProfileImage:     []byte("private image bytes"),
+		ProfileImageType: "image/png",
+	}}
+	post := Post{
+		Title:      "Public Article Title",
+		Slug:       "public-article",
+		Excerpt:    "Public article summary.",
+		Category:   "AI & Tech",
+		ReadTime:   4,
+		ImageURL:   "https://example.com/public-image.jpg",
+		YouTubeURL: "https://example.com/public-video",
+		Date:       time.Date(2026, time.January, 2, 0, 0, 0, 0, time.UTC),
+		Body:       "<p>Public full article body.</p>",
+	}
+
+	response := httptest.NewRecorder()
+	render(response, "home", http.StatusOK, pageData{
+		Title: "Home",
+		Site:  siteCopy,
+		Posts: []Post{post},
+	})
+	if response.Code != http.StatusOK {
+		t.Fatalf("render() status = %d, want %d", response.Code, http.StatusOK)
+	}
+
+	body := response.Body.String()
+	for _, content := range []string{
+		`data-faq-testimonial-name>Public Learner</span>`,
+		`data-faq-testimonial-course>` + siteCopy.Courses[0].Title,
+		`data-faq-testimonial-rating>5</span>`,
+		`data-faq-testimonial-quote>A public learner quote for the assistant.</span>`,
+		`data-faq-fact="whatsapp-url">https://wa.me/2348065967978</span>`,
+		`data-faq-delivery-title>School Clubs</span>`,
+		`data-faq-delivery-blurb>On-campus after-school programs.</span>`,
+		`data-faq-social-name>Instagram</span>`,
+		`data-faq-social-url>https://instagram.com/nexgenguru</span>`,
+		`data-faq-course-title>AI-Integrated Content Creation</span>`,
+		`data-faq-course-description>Plan, create, and refine digital content with AI as a practical creative assistant.</span>`,
+		`data-faq-course-project>Create a coordinated content pack for a brand, campaign, or personal portfolio.</span>`,
+		`data-faq-course-enquire-url>/contact?interest=`,
+		`data-faq-course-topic>Content planning and audience-focused ideas</span>`,
+		`data-faq-post-title>Public Article Title</span>`,
+		`data-faq-post-slug>public-article</span>`,
+		`data-faq-post-excerpt>Public article summary.</span>`,
+		`data-faq-post-category>AI &amp; Tech</span>`,
+		`data-faq-post-read-time>4</span>`,
+		`data-faq-post-date>January 02, 2026</span>`,
+		`data-faq-post-image>https://example.com/public-image.jpg</span>`,
+		`data-faq-post-video>https://example.com/public-video</span>`,
+		`data-faq-post-body>&lt;p&gt;Public full article body.&lt;/p&gt;</span>`,
+		`data-faq-course-number>1</span>`,
+	} {
+		if !strings.Contains(body, content) {
+			t.Errorf("rendered FAQ knowledge is missing %q", content)
+		}
+	}
+	if strings.Contains(body, privateEmail) || strings.Contains(body, "private image bytes") {
+		t.Fatal("private testimonial data was included in FAQ knowledge")
+	}
+
+	allPagesResponse := httptest.NewRecorder()
+	render(allPagesResponse, "home", http.StatusOK, pageData{Title: "Home", Site: currentSite()})
+	if !strings.Contains(allPagesResponse.Body.String(), `data-faq-post-slug>`+posts[0].Slug+`</span>`) {
+		t.Fatal("shared FAQ knowledge did not include blog posts on non-blog pages")
 	}
 }
 

@@ -83,6 +83,7 @@
       "/apply",
       "/for-schools",
       "/contact",
+      "/contact#contact-form",
       "/testimonials",
       "/testimonials#submit"
     ]);
@@ -118,6 +119,8 @@
     const faqCourses = Array.from(
       faqKnowledge?.querySelectorAll("[data-faq-course]") || []
     ).map((item) => ({
+      number:
+        item.querySelector("[data-faq-course-number]")?.textContent.trim() || "",
       title:
         item.querySelector("[data-faq-course-title]")?.textContent.trim() || "",
       description:
@@ -128,11 +131,65 @@
         item
           .querySelector("[data-faq-course-project]")
           ?.textContent.trim() || "",
+      enquiryURL:
+        item.querySelector("[data-faq-course-enquire-url]")?.textContent.trim() ||
+        "",
       topics: Array.from(
         item.querySelectorAll("[data-faq-course-topic]")
       ).map((topic) => topic.textContent.trim())
     }));
+    const faqTestimonials = Array.from(
+      faqKnowledge?.querySelectorAll("[data-faq-testimonial]") || []
+    ).map((item) => ({
+      name:
+        item.querySelector("[data-faq-testimonial-name]")?.textContent.trim() ||
+        "",
+      course:
+        item.querySelector("[data-faq-testimonial-course]")?.textContent.trim() ||
+        "",
+      rating:
+        item.querySelector("[data-faq-testimonial-rating]")?.textContent.trim() ||
+        "",
+      quote:
+        item.querySelector("[data-faq-testimonial-quote]")?.textContent.trim() ||
+        ""
+    }));
+    const faqPosts = Array.from(
+      faqKnowledge?.querySelectorAll("[data-faq-post]") || []
+    ).map((item) => {
+      const readText = (selector) =>
+        item.querySelector(selector)?.textContent.trim() || "";
+      const bodyMarkup = readText("[data-faq-post-body]");
+      const bodyText = new DOMParser()
+        .parseFromString(bodyMarkup, "text/html")
+        .body.textContent.replace(/\s+/g, " ")
+        .trim();
+      return {
+        title: readText("[data-faq-post-title]"),
+        slug: readText("[data-faq-post-slug]"),
+        excerpt: readText("[data-faq-post-excerpt]"),
+        category: readText("[data-faq-post-category]"),
+        readTime: readText("[data-faq-post-read-time]"),
+        date: readText("[data-faq-post-date]"),
+        image: readText("[data-faq-post-image]"),
+        video: readText("[data-faq-post-video]"),
+        body: bodyText
+      };
+    });
+    const faqFacts = Array.from(
+      faqKnowledge?.querySelectorAll("[data-faq-fact]") || []
+    ).map((item) => ({
+      name: item.dataset.faqFact,
+      value: item.textContent.trim()
+    }));
     let faqChatHistory = [];
+
+    function isAllowedFaqLink(href) {
+      return (
+        faqAllowedLinks.has(href) ||
+        faqPosts.some((post) => href === `/blog/${post.slug}`)
+      );
+    }
 
     if (!faqKnowledge) {
       console.error("FAQ chat knowledge source is missing from the page.");
@@ -157,7 +214,7 @@
         (entry.sender === "user" || entry.sender === "assistant") &&
         (entry.link === undefined ||
           (entry.link &&
-            faqAllowedLinks.has(entry.link.href) &&
+            isAllowedFaqLink(entry.link.href) &&
             typeof entry.link.label === "string" &&
             entry.link.label.length <= 100))
       );
@@ -203,6 +260,7 @@
 
     function setFaqChatOpen(open, focus = true) {
       faqChatPanel.classList.toggle("hidden", !open);
+      faqChatPanel.classList.toggle("flex", open);
       faqChatPanel.setAttribute("aria-hidden", String(!open));
       faqChatToggle.setAttribute("aria-expanded", String(open));
       faqChatToggle.setAttribute(
@@ -236,7 +294,7 @@
       message.className =
         sender === "user"
           ? "max-w-[85%] rounded-2xl rounded-br-sm bg-indigo-600 px-3.5 py-2.5 leading-5 text-white shadow-sm"
-          : "max-w-[88%] rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-3.5 py-3 leading-5 text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200";
+          : "max-w-[88%] whitespace-pre-line rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-3.5 py-3 leading-5 text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200";
 
       if (sender !== "user") {
         const avatar = document.createElement("span");
@@ -292,12 +350,61 @@
       saveFaqChatHistory();
     }
 
+    function formatFaqPost(post, terms = []) {
+      const sentences = post.body.match(/[^.!?]+[.!?]+/g) || [post.body];
+      const matchedSentences = sentences
+        .filter((sentence) =>
+          terms.some((term) => sentence.toLowerCase().includes(term))
+        )
+        .slice(0, 2);
+      const summary =
+        matchedSentences.join(" ").trim() ||
+        post.excerpt ||
+        sentences.slice(0, 2).join(" ").trim();
+      const metadata = [
+        post.category,
+        post.date,
+        post.readTime ? `${post.readTime} min read` : ""
+      ]
+        .filter(Boolean)
+        .join(", ");
+      const media = [
+        post.image ? `Image: ${post.image}` : "",
+        post.video ? `Video: ${post.video}` : ""
+      ]
+        .filter(Boolean)
+        .join("\n");
+      return `${post.title}${metadata ? ` (${metadata})` : ""}: ${summary}${media ? `\n${media}` : ""}`;
+    }
+
+    function formatFaqTestimonial(testimonial) {
+      const quote =
+        testimonial.quote.length > 400
+          ? `${testimonial.quote.slice(0, 397).trimEnd()}...`
+          : testimonial.quote;
+      return `${testimonial.name} (${testimonial.course}, ${testimonial.rating}/5): “${quote}”`;
+    }
+
     function getFaqAnswer(question) {
       const normalized = question
         .toLowerCase()
         .replace(/[^a-z0-9\s]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
+      const stopWords = new Set([
+        "a", "about", "and", "can", "class", "classes", "course", "courses",
+        "details", "do", "does", "for", "give", "how", "i", "in", "include",
+        "learn", "learning", "me", "more", "of", "offer", "offers", "please",
+        "program", "programs", "programme", "programmes", "tell", "the", "to",
+        "track", "tracks", "what", "which", "with", "you", "your"
+      ]);
+      const terms = normalized
+        .split(" ")
+        .filter(
+          (term) =>
+            (term.length > 2 || term === "ai" || /^\d{1,2}$/.test(term)) &&
+            !stopWords.has(term)
+        );
 
       if (!faqKnowledge) {
         return {
@@ -341,21 +448,46 @@
           link: { href: "/about", label: "Learn about our mission" }
         };
       }
+
       if (/\b(testimonial|testimonials|review|reviews|feedback)\b/.test(normalized)) {
-        if (/\b(share|submit|leave|write|give)\b/.test(normalized)) {
+        if (/\b(form|field|fields|share|submit|leave|write|give)\b/.test(normalized)) {
           return {
-            text: "Learners can share feedback about a completed course using the testimonial form.",
+            text: "To share a testimonial after completing a course, provide your full name, course, rating, and written quote. Email and a profile picture are optional.",
             link: { href: "/testimonials#submit", label: "Share your experience" }
           };
         }
+        if (faqTestimonials.length > 0) {
+          const visibleTestimonials = faqTestimonials.slice(0, 5);
+          return {
+            text: visibleTestimonials.map(formatFaqTestimonial).join("\n\n") +
+              (faqTestimonials.length > visibleTestimonials.length
+                ? `\n\nShowing ${visibleTestimonials.length} of ${faqTestimonials.length} published stories.`
+                : ""),
+            link: { href: "/testimonials", label: "View published testimonials" }
+          };
+        }
         return {
-          text: "Read published learner stories on the testimonials page. If no stories are currently published, you can still submit your own experience.",
+          text: "There are no published learner stories yet. You can submit your own experience after completing a course.",
           link: { href: "/testimonials", label: "View testimonials" }
         };
       }
       if (/\b(blog|blogs|article|articles)\b/.test(normalized)) {
+        if (faqPosts.length > 0) {
+          const matchingPosts = faqPosts.filter((post) =>
+            terms.some((term) =>
+              `${post.title} ${post.category} ${post.excerpt} ${post.body}`
+                .toLowerCase()
+                .includes(term)
+            )
+          );
+          const postsToShow = matchingPosts.length ? matchingPosts : faqPosts;
+          return {
+            text: postsToShow.map((post) => formatFaqPost(post, terms)).join("\n\n"),
+            link: { href: "/blog", label: "Browse the journal" }
+          };
+        }
         return {
-          text: "The NexGen journal shares practical insights on AI, digital creativity, and skills for creative work.",
+          text: "There are no published articles available right now.",
           link: { href: "/blog", label: "Browse the journal" }
         };
       }
@@ -365,11 +497,11 @@
           link: { href: "/", label: "Go to the home page" }
         };
       }
-      if (/\b(social media|instagram|facebook|tiktok|linkedin|youtube)\b/.test(normalized)) {
+      if (/\b(social|instagram|facebook|tiktok|linkedin|youtube)\b/.test(normalized)) {
         return {
-          text: `Follow NexGen Guru on ${faqSocials
-            .map((social) => social.name)
-            .join(", ")}. The contact page has the links to each account.`,
+          text: `Follow NexGen Guru:\n${faqSocials
+            .map((social) => `${social.name}: ${social.url}`)
+            .join("\n")}`,
           link: { href: "/contact", label: "View social links" }
         };
       }
@@ -419,13 +551,19 @@
       }
       if (/\b(address|location|located|office|visit|makurdi|where are you|where is nexgen)\b/.test(normalized)) {
         return {
-          text: `${faqFact("company")} is based at ${faqFact("address")}.`,
+          text: `${faqFact("company")} is based at ${faqFact("address")}. Map: ${faqFact("map-url")}`,
           link: { href: "/contact", label: "View contact information" }
+        };
+      }
+      if (/\b(contact form|message form|send (us )?a message|message about)\b/.test(normalized)) {
+        return {
+          text: "The contact form requires your full name, email, phone number, what your message is about, a message, and an image attachment. The attachment must be a JPG or PNG up to 2 MB. Your information is used to respond to your enquiry.",
+          link: { href: "/contact#contact-form", label: "Open the contact form" }
         };
       }
       if (/\b(contact|email|call|phone|whatsapp|message|talk|reach)\b/.test(normalized)) {
         return {
-          text: `You can contact the team at ${faqFact("phone")} or ${faqFact("email")}, or use the contact form and WhatsApp link on the contact page.`,
+          text: `You can contact the team at ${faqFact("phone")} or ${faqFact("email")}. WhatsApp: ${faqFact("whatsapp-url")}`,
           link: { href: "/contact", label: "Contact the team" }
         };
       }
@@ -435,23 +573,16 @@
         };
       }
 
-      const stopWords = new Set([
-        "a", "about", "and", "can", "class", "classes", "course", "courses",
-        "details", "do", "does", "for", "give", "how", "i", "in", "include",
-        "learn", "learning", "me", "more", "of", "offer", "offers", "please",
-        "program", "programs", "programme", "programmes", "tell", "the", "to",
-        "track", "tracks", "what", "which", "with", "you", "your"
-      ]);
-      const terms = normalized
-        .split(" ")
-        .filter((term) => (term.length > 2 || term === "ai") && !stopWords.has(term));
       const courseMatches = faqCourses
         .map((course) => {
           const titleWords = new Set(
-            course.title.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/)
+            `${course.number} ${course.title}`
+              .toLowerCase()
+              .replace(/[^a-z0-9\s]/g, " ")
+              .split(/\s+/)
           );
           const contentWords = new Set(
-            `${course.description} ${course.project} ${course.topics.join(" ")}`
+            `${course.description} ${course.project} ${course.enquiryURL} ${course.topics.join(" ")}`
               .toLowerCase()
               .replace(/[^a-z0-9\s]/g, " ")
               .split(/\s+/)
@@ -483,16 +614,19 @@
         }
         const course = bestMatches[0].course;
         return {
-          text: `${course.title}: ${course.description} Topics include ${course.topics.join("; ")}. Sample project: ${course.project}`,
-          link: { href: "/courses", label: "View the course catalogue" }
+          text: `Course ${course.number}: ${course.title}. ${course.description} Topics include ${course.topics.join("; ")}. Sample project: ${course.project} Course enquiry: ${course.enquiryURL}`,
+          link: { href: "/contact", label: "Ask about this course" }
         };
       }
 
       if (/\b(course|courses|class|classes|training|program|programme)\b/.test(normalized)) {
         return {
-          text: `There are ${faqCourses.length} practical courses: ${faqCourses
-            .map((course) => course.title)
-            .join("; ")}.`,
+          text: `There are ${faqCourses.length} practical courses:\n\n${faqCourses
+            .map(
+              (course) =>
+                `Course ${course.number}: ${course.title}. ${course.description} Topics: ${course.topics.join("; ")}. Sample project: ${course.project} Enquiry: ${course.enquiryURL}`
+            )
+            .join("\n\n")}`,
           link: { href: "/courses", label: "Browse courses" }
         };
       }
@@ -514,8 +648,126 @@
           link: { href: "/about", label: "See how we teach" }
         };
       }
+
+      const searchableRecords = [
+        ...faqTestimonials.map((testimonial) => ({
+          type: "testimonial",
+          title: testimonial.name,
+          text: `${testimonial.name} ${testimonial.course} ${testimonial.rating} ${testimonial.quote}`,
+          data: testimonial
+        })),
+        ...faqPosts.map((post) => ({
+          type: "post",
+          title: post.title,
+          text: `${post.title} ${post.slug} ${post.excerpt} ${post.category} ${post.readTime} ${post.date} ${post.image} ${post.video} ${post.body}`,
+          data: post
+        })),
+        ...faqFacts.map((fact) => ({
+          type: "fact",
+          title: fact.name,
+          text: `${fact.name} ${fact.value}`,
+          data: fact
+        })),
+        ...faqDelivery.map((option) => ({
+          type: "delivery",
+          title: option.title,
+          text: `${option.title} ${option.blurb}`,
+          data: option
+        })),
+        ...faqSocials.map((social) => ({
+          type: "social",
+          title: social.name,
+          text: `${social.name} ${social.url}`,
+          data: social
+        })),
+        ...faqApproach.map((approach) => ({
+          type: "approach",
+          title: approach,
+          text: approach,
+          data: approach
+        }))
+      ];
+      const knowledgeMatches = searchableRecords
+        .map((record) => {
+          const titleWords = new Set(
+            record.title.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/)
+          );
+          const contentWords = new Set(
+            record.text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/)
+          );
+          const score = terms.reduce((total, term) => {
+            if (titleWords.has(term)) {
+              return total + 4;
+            }
+            return total + (contentWords.has(term) ? 1 : 0);
+          }, 0);
+          return { ...record, score };
+        })
+        .filter((record) => record.score > 0)
+        .sort((a, b) => b.score - a.score);
+
+      if (knowledgeMatches.length > 0) {
+        const bestScore = knowledgeMatches[0].score;
+        const bestMatches = knowledgeMatches.filter(
+          (match) => match.score === bestScore
+        );
+        const first = bestMatches[0];
+        if (first.type === "testimonial") {
+          const testimonials = bestMatches
+            .slice(0, 3)
+            .map((match) => match.data);
+          return {
+            text: testimonials.map(formatFaqTestimonial).join("\n\n") +
+              (bestMatches.length > testimonials.length
+                ? `\n\nSee the testimonials page for ${bestMatches.length - testimonials.length} more matching stories.`
+                : ""),
+            link: { href: "/testimonials", label: "View published testimonials" }
+          };
+        }
+        if (first.type === "post") {
+          const matchedPosts = bestMatches.map((match) => match.data);
+          return {
+            text: matchedPosts
+              .map((post) => formatFaqPost(post, terms))
+              .join("\n\n"),
+            link: {
+              href: `/blog/${matchedPosts[0].slug}`,
+              label: "Read the article"
+            }
+          };
+        }
+        if (first.type === "fact") {
+          return {
+            text: bestMatches
+              .map((match) => `${match.data.name}: ${match.data.value}`)
+              .join("\n"),
+            link: { href: "/about", label: "Learn more about NexGen Guru" }
+          };
+        }
+        if (first.type === "delivery") {
+          return {
+            text: bestMatches
+              .map((match) => `${match.data.title}: ${match.data.blurb}`)
+              .join("\n"),
+            link: { href: "/for-schools", label: "Explore school programs" }
+          };
+        }
+        if (first.type === "social") {
+          return {
+            text: bestMatches
+              .map((match) => `${match.data.name}: ${match.data.url}`)
+              .join("\n"),
+            link: { href: "/contact", label: "View contact information" }
+          };
+        }
+        return {
+          text: `Our approach: ${bestMatches.map((match) => match.data).join(", ")}.`,
+          link: { href: "/about", label: "See how we teach" }
+        };
+      }
+
       return {
-        text: `I couldn't find that detail in the published site information. I can help with ${faqCourses.length} courses, school delivery options, applications, fees, learning approach, testimonials, and contact details.`,
+        text: `I couldn't find that detail in the published site information. I can help with ${faqCourses.length} courses, school delivery options, applications, fees, learning approach, published articles and testimonials, and contact details.`,
         link: { href: "/contact", label: "Ask our team" }
       };
     }

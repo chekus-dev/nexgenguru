@@ -97,7 +97,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 pt-12 pb-8 mt-12 transition-colors duration-300">
+    <footer class="bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 pt-12 pb-28 sm:pb-8 mt-12 transition-colors duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="max-w-2xl mx-auto text-center mb-10 pb-10 border-b border-gray-100 dark:border-gray-800">
                 <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Stay in the Loop</h3>
@@ -147,7 +147,7 @@
 
     <!-- FAQ Chatbot -->
     <div class="fixed bottom-6 right-6 z-[55] flex flex-col items-end lg:right-44">
-        <section id="faq-chat-panel" class="mb-4 hidden flex h-[min(36rem,calc(100dvh_-_7rem))] w-[min(24rem,calc(100vw_-_2rem))] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 dark:border-slate-700 dark:bg-slate-950" role="dialog" aria-labelledby="faq-chat-title" aria-hidden="true">
+        <section id="faq-chat-panel" class="mb-4 hidden h-[min(36rem,calc(100dvh_-_7rem))] w-[min(24rem,calc(100vw_-_2rem))] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 dark:border-slate-700 dark:bg-slate-950" role="dialog" aria-labelledby="faq-chat-title" aria-hidden="true">
             <header class="flex shrink-0 items-center justify-between bg-[#211f32] px-5 py-4 text-white">
                 <div class="flex items-center gap-3">
                     <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
@@ -202,6 +202,9 @@
                 <span data-faq-fact="address">{{ .Site.Address }}</span>
                 <span data-faq-fact="phone">{{ .Site.Phone }}</span>
                 <span data-faq-fact="email">{{ .Site.Email }}</span>
+                <span data-faq-fact="whatsapp">{{ .Site.WhatsApp }}</span>
+                <span data-faq-fact="whatsapp-url">{{ .Site.WhatsAppLink }}</span>
+                <span data-faq-fact="map-url">{{ .Site.MapEmbedURL }}</span>
                 <span data-faq-fact="price-label">{{ .Site.PriceLabel }}</span>
                 {{ range .Site.WhyUs }}<span data-faq-approach>{{ . }}</span>{{ end }}
                 {{ range .Site.Delivery }}
@@ -218,10 +221,33 @@
                 {{ end }}
                 {{ range .Site.Courses }}
                 <article data-faq-course>
+                    <span data-faq-course-number>{{ .Num }}</span>
                     <span data-faq-course-title>{{ .Title }}</span>
                     <span data-faq-course-description>{{ .Desc }}</span>
                     <span data-faq-course-project>{{ .Project }}</span>
+                    <span data-faq-course-enquire-url>{{ .EnquireURL }}</span>
                     {{ range .Topics }}<span data-faq-course-topic>{{ . }}</span>{{ end }}
+                </article>
+                {{ end }}
+                {{ range .Site.Testimonials }}
+                <article data-faq-testimonial>
+                    <span data-faq-testimonial-name>{{ .Name }}</span>
+                    <span data-faq-testimonial-course>{{ .Course }}</span>
+                    <span data-faq-testimonial-rating>{{ .Rating }}</span>
+                    <span data-faq-testimonial-quote>{{ .Quote }}</span>
+                </article>
+                {{ end }}
+                {{ range .Posts }}
+                <article data-faq-post>
+                    <span data-faq-post-title>{{ .Title }}</span>
+                    <span data-faq-post-slug>{{ .Slug }}</span>
+                    <span data-faq-post-excerpt>{{ .Excerpt }}</span>
+                    <span data-faq-post-category>{{ .Category }}</span>
+                    <span data-faq-post-read-time>{{ .ReadTime }}</span>
+                    <span data-faq-post-date>{{ .Date.Format "January 02, 2006" }}</span>
+                    <span data-faq-post-image>{{ .ImageURL }}</span>
+                    <span data-faq-post-video>{{ .YouTubeURL }}</span>
+                    <span data-faq-post-body>{{ .Body }}</span>
                 </article>
                 {{ end }}
             </div>
