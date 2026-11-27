@@ -50,8 +50,8 @@
             {{ range .Posts }}
             <article class="group flex h-full flex-col overflow-hidden rounded-[1.7rem] border border-[#e9e7df] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#c9c4ff] hover:shadow-[0_20px_50px_rgba(39,35,78,.10)]">
                 {{ if .ImageURL }}
-                <a href="/blog/{{ .Slug }}" class="block overflow-hidden" aria-label="Read {{ .Title }}">
-                    <img src="{{ .ImageURL }}" alt="" loading="lazy" class="h-56 w-full object-cover transition duration-500 group-hover:scale-105">
+                <a href="/blog/{{ .Slug }}" class="relative block overflow-hidden" aria-label="Read {{ .Title }}">
+                    <img src="{{ .ImageURL }}" alt="" loading="lazy" class="h-56 w-full object-cover transition duration-700 group-hover:scale-105">
                 </a>
                 {{ else }}
                 <div class="flex h-56 items-center justify-center bg-[#e8e4ff]" aria-hidden="true">

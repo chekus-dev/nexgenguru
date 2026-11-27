@@ -39,6 +39,7 @@ type Post struct {
 	Body       string
 	Excerpt    string
 	ImageURL   string
+	ImageAlt   string
 	Category   string
 	ReadTime   int
 	YouTubeURL string
@@ -71,6 +72,30 @@ var posts = []Post{
 		<p class="mb-6">A key theme in the interview is that AI works best as part of a human-led process. Critical thinking, sound judgement, and an understanding of context remain vital—especially when deciding how a tool should be used and whether its results are appropriate.</p>
 		<p class="mb-6">The episode also considers youth empowerment, digital inclusion, entrepreneurship, and the role of design and branding in helping businesses express their ideas. For learners and professionals, the message is practical: develop relevant skills, understand real needs, and use technology with purpose.</p>
 		<p class="mb-6">Watch the full <em>Creative Pulse</em> interview for Al-Mustafa’s perspective and the programme’s Creative Pulse Challenge.</p>`,
+	},
+	{
+		Title:    "A Practical Guide to Building Your First Graphic Design Portfolio",
+		Slug:     "building-your-first-graphic-design-portfolio",
+		Excerpt:  "Learn how to turn focused design exercises into portfolio pieces that show your process, explain your choices, and represent your work honestly.",
+		ImageURL: "/static/graphic-design-portfolio.jpg",
+		ImageAlt: "A graphic design portfolio presentation featuring branding, packaging, campaign layouts, and mockups.",
+		Category: "Graphic Design",
+		ReadTime: 5,
+		Date:     time.Now(),
+		Body: `<p>Starting a graphic design portfolio can feel difficult when you have not yet worked with many clients. You do not need a long list of commissions to begin. A few carefully developed projects can show how you think, solve a communication problem, and refine a visual idea.</p>
+		<h2>Start with a clear brief</h2>
+		<p>Choose a small, specific design challenge, such as creating a poster for a community event or a set of social media graphics for a fictional small business. Write down who the design is for, what it needs to communicate, and where it will be used. A clear brief gives you a reason for each design decision.</p>
+		<h2>Show the thinking behind the result</h2>
+		<p>A portfolio piece is stronger when it explains more than the final image. Include a short summary of the brief, the intended audience, and the direction you explored. You can show a few early sketches or layout options, then explain why you chose the final approach. Keep the explanation concise and focused on the problem the design was meant to solve.</p>
+		<h2>Make each project easy to review</h2>
+		<p>Present the finished work clearly and at a useful size. If it is a campaign, show how the design adapts across a few formats, such as a poster and a square social graphic. Check that the text is readable, the main message stands out, and the colours and typography feel consistent. Remove decorative details that compete with the message.</p>
+		<h2>Be accurate about the work</h2>
+		<p>Label self-initiated exercises as concept projects rather than commissioned work. For client projects, get permission before sharing confidential material and describe your own contribution accurately. If you worked with others, credit their roles. Clear context helps people understand both the design and the experience behind it.</p>
+		<h2>A simple project to try</h2>
+		<p>Design a one-page event poster for an imagined workshop. Decide on the audience and the single most important message, then create two layout options. Choose one, refine its spacing and type hierarchy, and make a matching social media version. Ask someone to look at it briefly and tell you what they noticed first. Use their response to decide what to improve.</p>
+		<p>Repeat this process with a different kind of brief. A small collection of distinct, well-explained projects can communicate your range more effectively than many unfinished designs.</p>
+		<h2>Use the Figma-ready starter template</h2>
+		<p>Use <a href="/static/graphic-design-portfolio-template.svg" download>the portfolio template reference</a> as a visual guide for your own case study. Import it into Figma by dragging the SVG onto your canvas. It contains the supplied portfolio image as one embedded picture, so create your own editable layers over or alongside it; it is not a native Figma file.</p>`,
 	},
 }
 
