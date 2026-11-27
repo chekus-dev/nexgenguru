@@ -70,7 +70,7 @@ func renderAdmin(w http.ResponseWriter, name string, status int, d map[string]in
 	if _, ok := d["LoggedIn"]; !ok {
 		d["LoggedIn"] = false
 	}
-	
+
 	// FIX: Declare the buffer before using it
 	var buf bytes.Buffer
 	if err := t.ExecuteTemplate(&buf, "admin_layout", d); err != nil {
@@ -78,7 +78,7 @@ func renderAdmin(w http.ResponseWriter, name string, status int, d map[string]in
 		http.Error(w, "Internal Server Error: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
-	
+
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
 	buf.WriteTo(w)
@@ -126,7 +126,7 @@ func AdminLoginSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	adminSessions.Lock()
 	adminSessions.expiries[token] = expires
 	adminSessions.Unlock()
-	
+
 	http.SetCookie(w, &http.Cookie{
 		Name:     "admin_session",
 		Value:    token,
@@ -163,8 +163,14 @@ func AdminDashboardHandler(w http.ResponseWriter, r *http.Request) {
 		X             int
 		ApplicationsY int
 		MessagesY     int
+		SubscribersY  int
+		TestimonialsY int
+		HistoryY      int
 		Applications  int
 		Messages      int
+		Subscribers   int
+		Testimonials  int
+		History       int
 		Label         string
 		ShowLabel     bool
 	}
@@ -229,22 +235,51 @@ func AdminDashboardHandler(w http.ResponseWriter, r *http.Request) {
 			WHERE created_at >= CURRENT_DATE - ($1::int - 1)
 			  AND created_at < CURRENT_DATE + 1
 			GROUP BY created_at::date
+		),
+		subscriber_counts AS (
+			SELECT created_at::date AS day, COUNT(*) AS count
+			FROM subscribers
+			WHERE created_at >= CURRENT_DATE - ($1::int - 1)
+			  AND created_at < CURRENT_DATE + 1
+			GROUP BY created_at::date
+		),
+		testimonial_counts AS (
+			SELECT created_at::date AS day, COUNT(*) AS count
+			FROM testimonials
+			WHERE created_at >= CURRENT_DATE - ($1::int - 1)
+			  AND created_at < CURRENT_DATE + 1
+			GROUP BY created_at::date
+		),
+		history_counts AS (
+			SELECT created_at::date AS day, COUNT(*) AS count
+			FROM admin_edit_revisions
+			WHERE created_at >= CURRENT_DATE - ($1::int - 1)
+			  AND created_at < CURRENT_DATE + 1
+			GROUP BY created_at::date
 		)
-		SELECT days.day, COALESCE(app_counts.count, 0), COALESCE(message_counts.count, 0)
+		SELECT days.day,
+		       COALESCE(app_counts.count, 0),
+		       COALESCE(message_counts.count, 0),
+		       COALESCE(subscriber_counts.count, 0),
+		       COALESCE(testimonial_counts.count, 0),
+		       COALESCE(history_counts.count, 0)
 		FROM days
 		LEFT JOIN app_counts USING (day)
 		LEFT JOIN message_counts USING (day)
+		LEFT JOIN subscriber_counts USING (day)
+		LEFT JOIN testimonial_counts USING (day)
+		LEFT JOIN history_counts USING (day)
 		ORDER BY days.day`, days)
 	if err != nil {
 		renderError(err)
 		return
 	}
 	var trend []trendPoint
-	rangeAppCount, rangeMsgCount, maxDailyCount := 0, 0, 0
+	rangeAppCount, rangeMsgCount, rangeSubCount, rangeTestCount, rangeHistoryCount, maxDailyCount := 0, 0, 0, 0, 0, 0
 	for chartRows.Next() {
 		var day time.Time
 		var point trendPoint
-		if err := chartRows.Scan(&day, &point.Applications, &point.Messages); err != nil {
+		if err := chartRows.Scan(&day, &point.Applications, &point.Messages, &point.Subscribers, &point.Testimonials, &point.History); err != nil {
 			chartRows.Close()
 			renderError(err)
 			return
@@ -252,7 +287,10 @@ func AdminDashboardHandler(w http.ResponseWriter, r *http.Request) {
 		point.Label = day.Format("Jan 02")
 		rangeAppCount += point.Applications
 		rangeMsgCount += point.Messages
-		if dailyCount := point.Applications + point.Messages; dailyCount > maxDailyCount {
+		rangeSubCount += point.Subscribers
+		rangeTestCount += point.Testimonials
+		rangeHistoryCount += point.History
+		if dailyCount := point.Applications + point.Messages + point.Subscribers + point.Testimonials + point.History; dailyCount > maxDailyCount {
 			maxDailyCount = dailyCount
 		}
 		trend = append(trend, point)
@@ -270,16 +308,22 @@ func AdminDashboardHandler(w http.ResponseWriter, r *http.Request) {
 	if maxDailyCount == 0 {
 		maxDailyCount = 1
 	}
-	var appPath, messagePath []string
+	var appPath, messagePath, subscriberPath, testimonialPath, historyPath []string
 	labelInterval := (days - 1) / 6
 	for i := range trend {
 		point := &trend[i]
 		point.X = 40 + i*640/(days-1)
 		point.ApplicationsY = 190 - point.Applications*160/maxDailyCount
 		point.MessagesY = 190 - point.Messages*160/maxDailyCount
+		point.SubscribersY = 190 - point.Subscribers*160/maxDailyCount
+		point.TestimonialsY = 190 - point.Testimonials*160/maxDailyCount
+		point.HistoryY = 190 - point.History*160/maxDailyCount
 		point.ShowLabel = i == 0 || i == len(trend)-1 || (labelInterval > 0 && i%labelInterval == 0)
 		appPath = append(appPath, fmt.Sprintf("%d,%d", point.X, point.ApplicationsY))
 		messagePath = append(messagePath, fmt.Sprintf("%d,%d", point.X, point.MessagesY))
+		subscriberPath = append(subscriberPath, fmt.Sprintf("%d,%d", point.X, point.SubscribersY))
+		testimonialPath = append(testimonialPath, fmt.Sprintf("%d,%d", point.X, point.TestimonialsY))
+		historyPath = append(historyPath, fmt.Sprintf("%d,%d", point.X, point.HistoryY))
 	}
 
 	appRows, err := db.QueryContext(ctx, `
@@ -349,17 +393,25 @@ func AdminDashboardHandler(w http.ResponseWriter, r *http.Request) {
 		"Range":              days,
 		"RangeAppCount":      rangeAppCount,
 		"RangeMsgCount":      rangeMsgCount,
+		"RangeSubCount":      rangeSubCount,
+		"RangeTestCount":     rangeTestCount,
+		"RangeHistoryCount":  rangeHistoryCount,
 		"Trend":              trend,
 		"ApplicationPath":    strings.Join(appPath, " "),
 		"MessagePath":        strings.Join(messagePath, " "),
+		"SubscriberPath":     strings.Join(subscriberPath, " "),
+		"TestimonialPath":    strings.Join(testimonialPath, " "),
+		"HistoryPath":        strings.Join(historyPath, " "),
 		"RecentApplications": recentApplications,
 		"RecentMessages":     recentMessages,
 	})
 }
 
 func AdminApplicationsHandler(w http.ResponseWriter, r *http.Request) {
-	if !requireAuth(w, r) { return }
-	
+	if !requireAuth(w, r) {
+		return
+	}
+
 	rows, err := db.Query(`
 		SELECT id, 
 		       COALESCE(name, '') as name, 
@@ -382,7 +434,7 @@ func AdminApplicationsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer rows.Close()
-	
+
 	type AppRow struct {
 		ID              int
 		Name            string
@@ -413,7 +465,7 @@ func AdminApplicationsHandler(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	
+
 	renderAdmin(w, "applications", http.StatusOK, map[string]interface{}{
 		"LoggedIn":     true,
 		"Applications": apps,
@@ -422,8 +474,10 @@ func AdminApplicationsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func AdminMessagesHandler(w http.ResponseWriter, r *http.Request) {
-	if !requireAuth(w, r) { return }
-	
+	if !requireAuth(w, r) {
+		return
+	}
+
 	rows, err := db.Query(`
 		SELECT id, 
 		       COALESCE(name, '') as name, 
@@ -445,7 +499,7 @@ func AdminMessagesHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer rows.Close()
-	
+
 	type MsgRow struct {
 		ID        int
 		Name      string
@@ -477,7 +531,7 @@ func AdminMessagesHandler(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	
+
 	renderAdmin(w, "messages", http.StatusOK, map[string]interface{}{
 		"LoggedIn": true,
 		"Messages": msgs,
@@ -486,8 +540,10 @@ func AdminMessagesHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func AdminSubscribersHandler(w http.ResponseWriter, r *http.Request) {
-	if !requireAuth(w, r) { return }
-	
+	if !requireAuth(w, r) {
+		return
+	}
+
 	rows, err := db.Query(`
 		SELECT id, 
 		       COALESCE(email, '') as email, 
@@ -504,7 +560,7 @@ func AdminSubscribersHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer rows.Close()
-	
+
 	type SubRow struct {
 		ID        int
 		Email     string
@@ -519,7 +575,7 @@ func AdminSubscribersHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		subs = append(subs, s)
 	}
-	
+
 	message := ""
 	if r.URL.Query().Get("deleted") == "1" {
 		message = "Subscriber deleted and saved in Change History."
@@ -532,8 +588,10 @@ func AdminSubscribersHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func AdminTestimonialsHandler(w http.ResponseWriter, r *http.Request) {
-	if !requireAuth(w, r) { return }
-	
+	if !requireAuth(w, r) {
+		return
+	}
+
 	rows, err := db.Query(`
 		SELECT id, 
 		       COALESCE(name, '') as name, 
@@ -557,7 +615,7 @@ func AdminTestimonialsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer rows.Close()
-	
+
 	type TestRow struct {
 		ID              int
 		Name            string
@@ -587,7 +645,7 @@ func AdminTestimonialsHandler(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	
+
 	message := ""
 	switch r.URL.Query().Get("saved") {
 	case "1":
@@ -611,8 +669,10 @@ func AdminTestimonialsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func AdminToggleTestimonialHandler(w http.ResponseWriter, r *http.Request) {
-	if !requireAuth(w, r) { return }
-	
+	if !requireAuth(w, r) {
+		return
+	}
+
 	r.ParseForm()
 	id := r.PostFormValue("id")
 	_, err := db.Exec(`UPDATE testimonials SET is_public = NOT is_public WHERE id = $1`, id)

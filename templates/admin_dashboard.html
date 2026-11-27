@@ -81,7 +81,7 @@
     <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
         <div>
             <h2 id="activity-heading" class="text-lg font-bold text-gray-900">Activity Overview</h2>
-            <p class="text-sm text-gray-500 mt-1">Daily applications and messages over the selected period.</p>
+            <p class="text-sm text-gray-500 mt-1">Daily activity across all admin sections over the selected period.</p>
         </div>
         <nav class="flex items-center gap-2 bg-gray-50 p-1 rounded-lg border border-gray-200" aria-label="Activity date range">
             <a href="/admin?range=7" aria-pressed="{{ if eq .Range 7 }}true{{ else }}false{{ end }}" class="px-3 py-1.5 rounded-md text-xs font-bold {{ if eq .Range 7 }}bg-white text-indigo-600 shadow-sm border border-gray-200{{ else }}text-gray-600 hover:text-gray-900{{ end }} transition-all">7 days</a>
@@ -92,27 +92,48 @@
 
     <div class="flex flex-wrap gap-x-8 gap-y-2 mb-4 text-sm">
         <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: #4F46E5;"></span>
             <span class="text-gray-500 font-medium">Applications</span>
             <strong class="text-gray-900">{{ .RangeAppCount }}</strong>
         </div>
         <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: #14B8A6;"></span>
             <span class="text-gray-500 font-medium">Messages</span>
             <strong class="text-gray-900">{{ .RangeMsgCount }}</strong>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: #F59E0B;"></span>
+            <span class="text-gray-500 font-medium">Subscribers</span>
+            <strong class="text-gray-900">{{ .RangeSubCount }}</strong>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: #EC4899;"></span>
+            <span class="text-gray-500 font-medium">Testimonials</span>
+            <strong class="text-gray-900">{{ .RangeTestCount }}</strong>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: #8B5CF6;"></span>
+            <span class="text-gray-500 font-medium">Change History</span>
+            <strong class="text-gray-900">{{ .RangeHistoryCount }}</strong>
         </div>
     </div>
 
     <div class="overflow-x-auto">
-        <svg viewBox="0 0 720 230" role="img" aria-label="Daily applications and messages for the last {{ .Range }} days" class="w-full min-w-[560px] h-56">
+        <svg viewBox="0 0 720 230" role="img" aria-label="Daily applications, messages, subscribers, testimonials, and change history for the last {{ .Range }} days" class="w-full min-w-[560px] h-56">
             <line x1="40" y1="190" x2="680" y2="190" stroke="#E5E7EB" stroke-width="1"></line>
             <line x1="40" y1="110" x2="680" y2="110" stroke="#F3F4F6" stroke-width="1"></line>
             <line x1="40" y1="30" x2="680" y2="30" stroke="#F3F4F6" stroke-width="1"></line>
             <polyline points="{{ .ApplicationPath }}" fill="none" stroke="#4F46E5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
             <polyline points="{{ .MessagePath }}" fill="none" stroke="#14B8A6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <polyline points="{{ .SubscriberPath }}" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <polyline points="{{ .TestimonialPath }}" fill="none" stroke="#EC4899" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <polyline points="{{ .HistoryPath }}" fill="none" stroke="#8B5CF6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
             {{ range .Trend }}
             <circle cx="{{ .X }}" cy="{{ .ApplicationsY }}" r="3" fill="#4F46E5"><title>{{ .Label }}: {{ .Applications }} applications</title></circle>
             <circle cx="{{ .X }}" cy="{{ .MessagesY }}" r="3" fill="#14B8A6"><title>{{ .Label }}: {{ .Messages }} messages</title></circle>
+            <circle cx="{{ .X }}" cy="{{ .SubscribersY }}" r="3" fill="#F59E0B"><title>{{ .Label }}: {{ .Subscribers }} subscribers</title></circle>
+            <circle cx="{{ .X }}" cy="{{ .TestimonialsY }}" r="3" fill="#EC4899"><title>{{ .Label }}: {{ .Testimonials }} testimonials</title></circle>
+            <circle cx="{{ .X }}" cy="{{ .HistoryY }}" r="3" fill="#8B5CF6"><title>{{ .Label }}: {{ .History }} change history entries</title></circle>
             {{ if .ShowLabel }}<text x="{{ .X }}" y="216" text-anchor="middle" fill="#9CA3AF" font-size="10" font-weight="600">{{ .Label }}</text>{{ end }}
             {{ end }}
         </svg>
@@ -227,6 +248,24 @@
             <div>
                 <div class="font-bold text-gray-900 text-sm group-hover:text-pink-600 transition-colors">Review Testimonials</div>
                 <div class="text-xs text-gray-500 mt-0.5">Manage student reviews</div>
+            </div>
+        </a>
+        <a data-admin-search-item href="/admin/testimonials#add-testimonial" class="group bg-white rounded-2xl p-5 border border-gray-200 hover:border-pink-300 hover:shadow-md transition-all flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl bg-pink-50 flex items-center justify-center text-pink-600 group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            </div>
+            <div>
+                <div class="font-bold text-gray-900 text-sm group-hover:text-pink-600 transition-colors">Add Testimonial</div>
+                <div class="text-xs text-gray-500 mt-0.5">Create a new student review</div>
+            </div>
+        </a>
+        <a data-admin-search-item href="/admin/history" class="group bg-white rounded-2xl p-5 border border-gray-200 hover:border-purple-300 hover:shadow-md transition-all flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div>
+                <div class="font-bold text-gray-900 text-sm group-hover:text-purple-600 transition-colors">Change History</div>
+                <div class="text-xs text-gray-500 mt-0.5">Restore or review saved changes</div>
             </div>
         </a>
         <a data-admin-search-item href="/" class="group bg-white rounded-2xl p-5 border border-gray-200 hover:border-purple-300 hover:shadow-md transition-all flex items-center gap-4">
