@@ -135,10 +135,29 @@ Set a strong `ADMIN_PASSWORD` of at least 16 characters in the deployment enviro
 
 ### AI chat
 
-For local development, set `GEMINI_API_KEY` in the ignored `.env` file; the app loads it on startup. Replace the blank value with your key, then restart the app:
+For local development, set `GEMINI_API_KEY` in the ignored `.env` file; the app loads it on startup. Add your Google AI Studio API key, then restart the app:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-In deployment, configure the same variable through the server environment or secret manager. Keep the key server-side; never add it to frontend code or commit it. `GEMINI_MODEL` optionally selects a Gemini model; the default is `gemini-flash-latest`. Chat messages are sent to Google Gemini to generate replies, so visitors should avoid sharing sensitive personal information.
+In deployment, configure the same variable through the server environment or secret manager. Keep the key server-side; never add it to frontend code or commit it. The app uses `gemini-3.5-flash-lite`, which Google's current pricing page lists with a free tier. Free-tier requests have rate limits, and Google may use free-tier content to improve its products. Avoid sending sensitive personal information.
+
+### Admin email assistant
+
+The admin Messages page can generate editable reply drafts, and the Subscribers page can generate editable newsletter drafts. Drafts are never sent automatically; an administrator must review the content, confirm the send, and click the send button.
+
+Configure SendGrid in the ignored local `.env` file or deployment secret manager:
+
+```env
+SENDGRID_API_KEY=your_sendgrid_api_key
+SENDGRID_FROM_EMAIL=verified-sender@example.com
+SENDGRID_FROM_NAME=NexGen Guru Consulting
+SENDGRID_UNSUBSCRIBE_GROUP_ID=12345
+```
+
+The API key needs Mail Send permission, and the sender address must be verified in SendGrid. Create an unsubscribe group in SendGrid and set its ID; newsletter sending is disabled until this is configured. Newsletter messages use SendGrid subscription tracking and the group to provide an unsubscribe link and respect group suppressions. Subscriber addresses are sent only to SendGrid, never to Gemini.
+
+When drafting a reply, the visitor's message text is sent to Google Gemini. The visitor's separate name, email, and phone fields are omitted, and recognizable email addresses and phone numbers in the message are redacted; attachments are not sent. Other sensitive details in the message may remain, and free-tier content may be used to improve Google's products, so review the inquiry before requesting an AI draft. The generated reply can be edited before sending.
+
+SendGrid's `202 Accepted` response means the email was accepted for processing, not confirmed delivered. If a batch partially fails, check SendGrid activity before retrying to avoid duplicate newsletters.

@@ -69,7 +69,7 @@ func TestHandleGeminiChatSendsHistoryAndReturnsReply(t *testing.T) {
 	db = nil
 	t.Cleanup(func() { db = originalDB })
 	t.Setenv("GEMINI_API_KEY", "test-api-key")
-	t.Setenv("GEMINI_MODEL", "test-model")
+	t.Setenv("GEMINI_MODEL", "paid-model-override")
 
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
@@ -85,11 +85,14 @@ func TestHandleGeminiChatSendsHistoryAndReturnsReply(t *testing.T) {
 			http.Error(w, "bad request", http.StatusBadRequest)
 			return
 		}
-		if payload.Model != "test-model" {
-			t.Errorf("model = %q, want test-model", payload.Model)
+		if payload.Model != defaultGeminiModel {
+			t.Errorf("model = %q, want free-tier model %q", payload.Model, defaultGeminiModel)
 		}
 		if payload.Store {
 			t.Error("Gemini request enabled interaction storage")
+		}
+		if payload.GenerationConfig.MaxOutputTokens != 512 {
+			t.Errorf("max_output_tokens = %d, want 512", payload.GenerationConfig.MaxOutputTokens)
 		}
 		if len(payload.Input) != 3 {
 			t.Errorf("input steps = %d, want 3", len(payload.Input))
@@ -169,7 +172,7 @@ func TestHandleGeminiChatReportsMissingConfiguration(t *testing.T) {
 	if response.Code != http.StatusServiceUnavailable {
 		t.Fatalf("status = %d, want %d", response.Code, http.StatusServiceUnavailable)
 	}
-	if !strings.Contains(response.Body.String(), "not configured") {
+	if !strings.Contains(response.Body.String(), "GEMINI_API_KEY") || !strings.Contains(response.Body.String(), "restart the app") {
 		t.Errorf("error response = %q, want configuration guidance", response.Body.String())
 	}
 }
@@ -196,5 +199,32 @@ func TestHandleGeminiChatHandlesProviderFailure(t *testing.T) {
 	}
 	if !strings.Contains(response.Body.String(), "temporarily busy") {
 		t.Errorf("error response = %q, want a user-facing capacity error", response.Body.String())
+	}
+}
+
+func TestHandleGeminiChatExplainsQuotaLimit(t *testing.T) {
+	originalDB := db
+	db = nil
+	t.Cleanup(func() { db = originalDB })
+	t.Setenv("GEMINI_API_KEY", "test-api-key")
+
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusTooManyRequests)
+		_, _ = w.Write([]byte(`{"error":{"status":"RESOURCE_EXHAUSTED"}}`))
+	}))
+	defer provider.Close()
+
+	request := httptest.NewRequest(http.MethodPost, "/api/chat", strings.NewReader(
+		`{"messages":[{"sender":"user","text":"Hello"}]}`,
+	))
+	response := httptest.NewRecorder()
+	handleGeminiChat(response, request, provider.Client(), provider.URL)
+
+	if response.Code != http.StatusTooManyRequests {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusTooManyRequests)
+	}
+	if !strings.Contains(response.Body.String(), "free-tier quota or rate limit") {
+		t.Errorf("error response = %q, want free-tier quota guidance", response.Body.String())
 	}
 }

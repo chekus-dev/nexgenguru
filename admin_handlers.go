@@ -492,23 +492,25 @@ func AdminMessagesHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		log.Println("AdminMessagesHandler SQL Error:", err)
 		renderAdmin(w, "messages", http.StatusOK, map[string]interface{}{
-			"LoggedIn": true,
-			"Messages": []struct{}{},
-			"DBError":  "Could not load messages: " + err.Error(),
+			"LoggedIn":   true,
+			"Messages":   []struct{}{},
+			"DBError":    "Could not load messages: " + err.Error(),
+			"EmailReady": sendGridConfigured(false),
 		})
 		return
 	}
 	defer rows.Close()
 
 	type MsgRow struct {
-		ID        int
-		Name      string
-		Email     string
-		Phone     string
-		Interest  string
-		Message   string
-		HasImage  bool
-		CreatedAt time.Time
+		ID           int
+		Name         string
+		Email        string
+		Phone        string
+		Interest     string
+		Message      string
+		ReplySubject string
+		HasImage     bool
+		CreatedAt    time.Time
 	}
 	var msgs []MsgRow
 	for rows.Next() {
@@ -516,26 +518,30 @@ func AdminMessagesHandler(w http.ResponseWriter, r *http.Request) {
 		if err := rows.Scan(&m.ID, &m.Name, &m.Email, &m.Phone, &m.Interest, &m.Message, &m.HasImage, &m.CreatedAt); err != nil {
 			log.Println("AdminMessagesHandler Scan Error:", err)
 			renderAdmin(w, "messages", http.StatusInternalServerError, map[string]interface{}{
-				"LoggedIn": true,
-				"DBError":  "Could not load messages. Please try again.",
+				"LoggedIn":   true,
+				"DBError":    "Could not load messages. Please try again.",
+				"EmailReady": sendGridConfigured(false),
 			})
 			return
 		}
+		m.ReplySubject = replySubject(m.Interest)
 		msgs = append(msgs, m)
 	}
 	if err := rows.Err(); err != nil {
 		log.Println("AdminMessagesHandler Rows Error:", err)
 		renderAdmin(w, "messages", http.StatusInternalServerError, map[string]interface{}{
-			"LoggedIn": true,
-			"DBError":  "Could not load messages. Please try again.",
+			"LoggedIn":   true,
+			"DBError":    "Could not load messages. Please try again.",
+			"EmailReady": sendGridConfigured(false),
 		})
 		return
 	}
 
 	renderAdmin(w, "messages", http.StatusOK, map[string]interface{}{
-		"LoggedIn": true,
-		"Messages": msgs,
-		"Message":  map[bool]string{true: "Message deleted and saved in Change History.", false: ""}[r.URL.Query().Get("deleted") == "1"],
+		"LoggedIn":   true,
+		"Messages":   msgs,
+		"Message":    map[bool]string{true: "Message deleted and saved in Change History.", false: ""}[r.URL.Query().Get("deleted") == "1"],
+		"EmailReady": sendGridConfigured(false),
 	})
 }
 
@@ -553,9 +559,12 @@ func AdminSubscribersHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		log.Println("AdminSubscribersHandler SQL Error:", err)
 		renderAdmin(w, "subscribers", http.StatusOK, map[string]interface{}{
-			"LoggedIn":    true,
-			"Subscribers": []struct{}{},
-			"DBError":     "Could not load subscribers: " + err.Error(),
+			"LoggedIn":        true,
+			"Subscribers":     []struct{}{},
+			"SubscriberCount": 0,
+			"NewsletterReady": sendGridConfigured(true),
+			"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
+			"DBError":         "Could not load subscribers: " + err.Error(),
 		})
 		return
 	}
@@ -578,8 +587,12 @@ func AdminSubscribersHandler(w http.ResponseWriter, r *http.Request) {
 	if err := rows.Err(); err != nil {
 		log.Println("AdminSubscribersHandler Rows Error:", err)
 		renderAdmin(w, "subscribers", http.StatusInternalServerError, map[string]interface{}{
-			"LoggedIn": true,
-			"DBError":  "Could not load subscribers. Please try again.",
+			"LoggedIn":        true,
+			"Subscribers":     []struct{}{},
+			"SubscriberCount": 0,
+			"NewsletterReady": sendGridConfigured(true),
+			"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
+			"DBError":         "Could not load subscribers. Please try again.",
 		})
 		return
 	}
@@ -589,9 +602,12 @@ func AdminSubscribersHandler(w http.ResponseWriter, r *http.Request) {
 		message = "Subscriber deleted and saved in Change History."
 	}
 	renderAdmin(w, "subscribers", http.StatusOK, map[string]interface{}{
-		"LoggedIn":    true,
-		"Subscribers": subs,
-		"Message":     message,
+		"LoggedIn":        true,
+		"Subscribers":     subs,
+		"SubscriberCount": len(subs),
+		"Message":         message,
+		"NewsletterReady": sendGridConfigured(true),
+		"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
 	})
 }
 

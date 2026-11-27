@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"html"
 	"io"
 	"log"
@@ -17,13 +18,17 @@ import (
 
 const (
 	geminiInteractionsEndpoint = "https://generativelanguage.googleapis.com/v1beta/interactions"
-	defaultGeminiModel         = "gemini-flash-latest"
+	defaultGeminiModel         = "gemini-3.5-flash-lite"
 	maxChatRequestSize         = 48 << 10
 	maxChatHistoryMessages     = 12
 	maxChatHistoryBytes        = 16 << 10
 )
 
 var blogHTMLTag = regexp.MustCompile(`<[^>]*>`)
+var (
+	errGeminiKeyMissing   = errors.New("Gemini API key is not configured")
+	errGeminiNoTextOutput = errors.New("Gemini returned no text output")
+)
 
 type chatMessage struct {
 	Sender string `json:"sender"`
@@ -116,7 +121,12 @@ type publicChatKnowledge struct {
 	Forms         []publicChatForm        `json:"public_forms"`
 }
 
-var geminiHTTPClient = &http.Client{Timeout: 30 * time.Second}
+var geminiHTTPClient = &http.Client{
+	Timeout: 30 * time.Second,
+	CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
+		return http.ErrUseLastResponse
+	},
+}
 
 func GeminiChatHandler(w http.ResponseWriter, r *http.Request) {
 	handleGeminiChat(w, r, geminiHTTPClient, geminiInteractionsEndpoint)
@@ -127,7 +137,7 @@ func handleGeminiChat(w http.ResponseWriter, r *http.Request, client *http.Clien
 
 	apiKey := strings.TrimSpace(os.Getenv("GEMINI_API_KEY"))
 	if apiKey == "" {
-		writeChatError(w, http.StatusServiceUnavailable, "AI chat is not configured yet. Please try again later.")
+		writeChatError(w, http.StatusServiceUnavailable, "Gemini is not configured. Set GEMINI_API_KEY on the server and restart the app.")
 		return
 	}
 
@@ -149,29 +159,25 @@ func handleGeminiChat(w http.ResponseWriter, r *http.Request, client *http.Clien
 	}
 
 	knowledge := buildPublicChatKnowledge(r.Context())
-	systemInstruction, err := buildGeminiSystemInstruction(knowledge)
+	instruction, err := buildGeminiSystemInstruction(knowledge)
 	if err != nil {
 		log.Printf("Could not encode chatbot site knowledge: %v", err)
 		writeChatError(w, http.StatusInternalServerError, "The assistant could not prepare a reply. Please try again.")
 		return
 	}
 
-	model := strings.TrimSpace(os.Getenv("GEMINI_MODEL"))
-	if model == "" {
-		model = defaultGeminiModel
-	}
-	geminiPayload := geminiRequest{
-		Model:             model,
-		SystemInstruction: systemInstruction,
+	payload := geminiRequest{
+		Model:             defaultGeminiModel,
+		SystemInstruction: instruction,
 		Store:             false,
 	}
-	geminiPayload.GenerationConfig.MaxOutputTokens = 512
+	payload.GenerationConfig.MaxOutputTokens = 512
 	for _, message := range request.Messages {
 		role := "user_input"
 		if message.Sender == "assistant" {
 			role = "model_output"
 		}
-		geminiPayload.Input = append(geminiPayload.Input, geminiInputStep{
+		payload.Input = append(payload.Input, geminiInputStep{
 			Type: role,
 			Content: []geminiInputContent{{
 				Type: "text",
@@ -180,61 +186,30 @@ func handleGeminiChat(w http.ResponseWriter, r *http.Request, client *http.Clien
 		})
 	}
 
-	payload, err := json.Marshal(geminiPayload)
-	if err != nil {
-		log.Printf("Could not encode Gemini chat request: %v", err)
-		writeChatError(w, http.StatusInternalServerError, "The assistant could not prepare a reply. Please try again.")
-		return
-	}
-	requestToGemini, err := http.NewRequestWithContext(
-		r.Context(),
-		http.MethodPost,
-		endpoint,
-		bytes.NewReader(payload),
-	)
-	if err != nil {
-		log.Printf("Could not create Gemini chat request: %v", err)
-		writeChatError(w, http.StatusInternalServerError, "The assistant could not prepare a reply. Please try again.")
-		return
-	}
-	requestToGemini.Header.Set("Content-Type", "application/json")
-	requestToGemini.Header.Set("x-goog-api-key", apiKey)
-
-	response, err := client.Do(requestToGemini)
+	reply, err := requestGeminiText(r.Context(), client, endpoint, apiKey, payload)
 	if err != nil {
 		if r.Context().Err() != nil {
 			return
 		}
-		log.Printf("Gemini API request failed: %v", err)
+		if errors.Is(err, errGeminiNoTextOutput) {
+			log.Printf("Gemini response did not contain text output")
+			writeChatError(w, http.StatusBadGateway, "The assistant couldn't form a reply. Please try again.")
+			return
+		}
+		var statusError geminiHTTPStatusError
+		if errors.As(err, &statusError) {
+			log.Printf("Gemini API returned HTTP %d", statusError.StatusCode)
+			status := http.StatusBadGateway
+			if statusError.StatusCode == http.StatusTooManyRequests || statusError.StatusCode == http.StatusServiceUnavailable {
+				status = statusError.StatusCode
+			}
+			writeChatError(w, status, geminiProviderErrorMessage(statusError))
+			return
+		}
+		log.Printf("Gemini chat request failed: %v", err)
 		writeChatError(w, http.StatusBadGateway, "I couldn't reach the assistant just now. Please try again.")
 		return
 	}
-	defer response.Body.Close()
-	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
-		_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 64<<10))
-		log.Printf("Gemini API returned HTTP %d", response.StatusCode)
-		if response.StatusCode == http.StatusTooManyRequests ||
-			response.StatusCode == http.StatusServiceUnavailable {
-			writeChatError(w, response.StatusCode, "Gemini is temporarily busy. Please try again shortly.")
-			return
-		}
-		writeChatError(w, http.StatusBadGateway, "The assistant is temporarily unavailable. Please try again.")
-		return
-	}
-
-	var result geminiResponse
-	if err := json.NewDecoder(io.LimitReader(response.Body, 1<<20)).Decode(&result); err != nil {
-		log.Printf("Could not decode Gemini response: %v", err)
-		writeChatError(w, http.StatusBadGateway, "The assistant returned an unreadable reply. Please try again.")
-		return
-	}
-	reply := geminiReplyText(result)
-	if reply == "" {
-		log.Printf("Gemini response did not contain text output")
-		writeChatError(w, http.StatusBadGateway, "The assistant couldn't form a reply. Please try again.")
-		return
-	}
-
 	writeChatJSON(w, http.StatusOK, chatResponse{Reply: reply})
 }
 
@@ -355,6 +330,48 @@ func buildGeminiSystemInstruction(knowledge publicChatKnowledge) (string, error)
 	return instruction + "\n\nPublic website information (JSON):\n" + string(data), nil
 }
 
+func requestGeminiText(ctx context.Context, client *http.Client, endpoint, apiKey string, payload geminiRequest) (string, error) {
+	encoded, err := json.Marshal(payload)
+	if err != nil {
+		return "", fmt.Errorf("encode Gemini request: %w", err)
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(encoded))
+	if err != nil {
+		return "", fmt.Errorf("create Gemini request: %w", err)
+	}
+	request.Header.Set("Content-Type", "application/json")
+	request.Header.Set("x-goog-api-key", apiKey)
+	request.Header.Set("Api-Revision", "2026-05-20")
+
+	response, err := client.Do(request)
+	if err != nil {
+		return "", fmt.Errorf("Gemini request failed: %w", err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
+		var providerError struct {
+			Error struct {
+				Status string `json:"status"`
+			} `json:"error"`
+		}
+		_ = json.NewDecoder(io.LimitReader(response.Body, 64<<10)).Decode(&providerError)
+		return "", geminiHTTPStatusError{
+			StatusCode: response.StatusCode,
+			Status:     providerError.Error.Status,
+		}
+	}
+
+	var result geminiResponse
+	if err := json.NewDecoder(io.LimitReader(response.Body, 1<<20)).Decode(&result); err != nil {
+		return "", fmt.Errorf("decode Gemini response: %w", err)
+	}
+	reply := geminiReplyText(result)
+	if reply == "" {
+		return "", errGeminiNoTextOutput
+	}
+	return reply, nil
+}
+
 func geminiReplyText(response geminiResponse) string {
 	var reply strings.Builder
 	for _, step := range response.Steps {
@@ -368,6 +385,28 @@ func geminiReplyText(response geminiResponse) string {
 		}
 	}
 	return strings.TrimSpace(reply.String())
+}
+
+type geminiHTTPStatusError struct {
+	StatusCode int
+	Status     string
+}
+
+func (e geminiHTTPStatusError) Error() string {
+	return fmt.Sprintf("Gemini returned HTTP %d", e.StatusCode)
+}
+
+func geminiProviderErrorMessage(providerError geminiHTTPStatusError) string {
+	switch providerError.StatusCode {
+	case http.StatusTooManyRequests:
+		return "Gemini's free-tier quota or rate limit was reached. Check your Google AI Studio usage, then retry after the limit resets."
+	case http.StatusServiceUnavailable:
+		return "Gemini is temporarily busy. Please try again shortly."
+	case http.StatusUnauthorized, http.StatusForbidden:
+		return "Gemini rejected the API credentials. Check GEMINI_API_KEY and project access."
+	default:
+		return "The assistant is temporarily unavailable. Please try again."
+	}
 }
 
 func writeChatError(w http.ResponseWriter, status int, message string) {
