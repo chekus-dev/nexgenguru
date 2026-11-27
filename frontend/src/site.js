@@ -337,7 +337,7 @@
         indicator.className = "flex items-center gap-3 py-1 text-sm text-slate-500 dark:text-slate-400";
         indicator.setAttribute("role", "status");
         const label = document.createElement("span");
-        label.textContent = "Gemini is responding";
+        label.textContent = "Assistant is thinking";
         const dots = document.createElement("span");
         dots.className = "animate-pulse tracking-[0.2em]";
         dots.textContent = "...";

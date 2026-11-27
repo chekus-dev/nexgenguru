@@ -141,7 +141,9 @@ For local development, set `GEMINI_API_KEY` in the ignored `.env` file; the app 
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-In deployment, configure the same variable through the server environment or secret manager. Keep the key server-side; never add it to frontend code or commit it. The app uses `gemini-3.5-flash-lite`, which Google's current pricing page lists with a free tier. Free-tier requests have rate limits, and Google may use free-tier content to improve its products. Avoid sending sensitive personal information.
+The chatbot is not fine-tuned and does not update model weights. For each request, the server supplies public site information as context, including current course details, public forms, learning and application guidance, school programme information, the active NexGen Innovation Hub location, published articles, and published testimonials. Private testimonials and admin records such as applications, contact messages, and subscriber lists are not included. Visitor chat messages are sent to Gemini to generate replies; they are not saved as training data by this app.
+
+In deployment, configure the same variable through the server environment or secret manager. Keep the key server-side; never add it to frontend code or commit it. The app uses `gemini-3.5-flash-lite`. Free-tier requests have rate limits, and Google may use free-tier content to improve its products. Avoid sending sensitive personal information.
 
 ### Admin email assistant
 
