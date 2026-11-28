@@ -129,6 +129,14 @@ npm run build
 
 The generated assets are written to `static/`. Source maps are not generated. Rebuild them after changing files under `frontend/src/` or the HTML templates.
 
+### High traffic
+
+Each server instance processes up to 256 requests at once by default. Excess requests receive HTTP 503 with `Retry-After: 1` rather than accumulating without limit; tune this with `MAX_CONCURRENT_REQUESTS` only after load-testing the instance and database. `/healthz` remains available during overload.
+
+This is overload protection, not a way for one instance or database to serve a million simultaneous visitors. That scale requires a CDN for static assets, a load balancer/autoscaling across multiple app instances, and a database plan/pooler sized for the expected write rate. The actual capacity must be measured in the target hosting environment.
+
+The database pool defaults to 10 open connections and 5 idle connections per app instance. Set `DB_MAX_OPEN_CONNS`, `DB_MAX_IDLE_CONNS`, and `DB_CONN_MAX_LIFETIME` to tune it; for example, `DB_MAX_OPEN_CONNS=20`, `DB_MAX_IDLE_CONNS=10`, and `DB_CONN_MAX_LIFETIME=30m`. Keep the total across all app instances within your PostgreSQL provider's limit, and use its connection pooler when recommended. Raising the app pool beyond the database's capacity can make outages more likely, not less.
+
 ### Admin access
 
 Set a strong `ADMIN_PASSWORD` of at least 16 characters in the deployment environment or secret manager. Admin login is disabled when it is unset or shorter than 16 characters; there is no built-in default password. Rotate any password that may have been used with an earlier deployment.
@@ -147,21 +155,10 @@ In deployment, configure the same variable through the server environment or sec
 
 ### Admin email assistant
 
-The admin Messages page can generate editable reply drafts, and the Subscribers page can generate editable newsletter drafts. Drafts are never sent automatically; an administrator must review the content, confirm the send, and click the send button.
+The Applications page can generate a welcome-message draft for an applicant, the Messages page can generate editable reply drafts, and the Subscribers page can generate editable newsletter drafts. Application welcome drafts send only the course interest to Gemini; the applicant's name is inserted locally. Drafts are not sent by this application. Review and copy them into your email or messaging service, and confirm course availability with the team before promising a place.
 
 The admin panel also includes an AI Assistant at `/admin/assistant`. It can answer questions using public website information and prepare drafts, but it cannot read private admin records, save or publish content, or send messages. Do not paste private records or identifying learner details into the chat. Testimonial drafts must be based on genuine learner feedback supplied by the administrator; the assistant will not invent reviews.
 
-Configure SendGrid in the ignored local `.env` file or deployment secret manager:
+Use a mailing-list service that handles subscriber opt-outs.
 
-```env
-SENDGRID_API_KEY=your_sendgrid_api_key
-SENDGRID_FROM_EMAIL=verified-sender@example.com
-SENDGRID_FROM_NAME=NexGen Guru Consulting
-SENDGRID_UNSUBSCRIBE_GROUP_ID=12345
-```
-
-The API key needs Mail Send permission, and the sender address must be verified in SendGrid. Create an unsubscribe group in SendGrid and set its ID; newsletter sending is disabled until this is configured. Newsletter messages use SendGrid subscription tracking and the group to provide an unsubscribe link and respect group suppressions. Subscriber addresses are sent only to SendGrid, never to Gemini.
-
-When drafting a reply, the visitor's message text is sent to Google Gemini. The visitor's separate name, email, and phone fields are omitted, and recognizable email addresses and phone numbers in the message are redacted; attachments are not sent. Other sensitive details in the message may remain, and free-tier content may be used to improve Google's products, so review the inquiry before requesting an AI draft. The generated reply can be edited before sending.
-
-SendGrid's `202 Accepted` response means the email was accepted for processing, not confirmed delivered. If a batch partially fails, check SendGrid activity before retrying to avoid duplicate newsletters.
+When drafting a reply, the visitor's message text is sent to Google Gemini. The visitor's separate name, email, and phone fields are omitted, and recognizable email addresses and phone numbers in the message are redacted; attachments are not sent. Other sensitive details in the message may remain, and free-tier content may be used to improve Google's products, so review the inquiry before requesting an AI draft. The generated reply can be edited before copying it into your email service.

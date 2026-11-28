@@ -4,8 +4,11 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"log"
 	"os"
+	"strconv"
+	"strings"
 	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -13,27 +16,77 @@ import (
 
 var db *sql.DB
 
+type databasePoolConfig struct {
+	maxOpenConns    int
+	maxIdleConns    int
+	connMaxLifetime time.Duration
+}
+
+func databasePoolConfigFromEnv() (databasePoolConfig, error) {
+	config := databasePoolConfig{
+		maxOpenConns:    10,
+		maxIdleConns:    5,
+		connMaxLifetime: 30 * time.Minute,
+	}
+
+	if value := strings.TrimSpace(os.Getenv("DB_MAX_OPEN_CONNS")); value != "" {
+		maxOpenConns, err := strconv.Atoi(value)
+		if err != nil || maxOpenConns < 1 {
+			return databasePoolConfig{}, errors.New("DB_MAX_OPEN_CONNS must be a positive integer")
+		}
+		config.maxOpenConns = maxOpenConns
+	}
+	if value := strings.TrimSpace(os.Getenv("DB_MAX_IDLE_CONNS")); value != "" {
+		maxIdleConns, err := strconv.Atoi(value)
+		if err != nil || maxIdleConns < 0 {
+			return databasePoolConfig{}, errors.New("DB_MAX_IDLE_CONNS must be a non-negative integer")
+		}
+		config.maxIdleConns = maxIdleConns
+	}
+	if value := strings.TrimSpace(os.Getenv("DB_CONN_MAX_LIFETIME")); value != "" {
+		connMaxLifetime, err := time.ParseDuration(value)
+		if err != nil || connMaxLifetime <= 0 {
+			return databasePoolConfig{}, errors.New("DB_CONN_MAX_LIFETIME must be a positive duration such as 30m")
+		}
+		config.connMaxLifetime = connMaxLifetime
+	}
+	if config.maxIdleConns > config.maxOpenConns {
+		return databasePoolConfig{}, errors.New("DB_MAX_IDLE_CONNS cannot exceed DB_MAX_OPEN_CONNS")
+	}
+
+	return config, nil
+}
+
 func connectDB() error {
 	url := os.Getenv("DATABASE_URL")
 	if url == "" {
 		return errors.New("DATABASE_URL is not set in .env file")
 	}
 
-	var err error
+	poolConfig, err := databasePoolConfigFromEnv()
+	if err != nil {
+		return err
+	}
+
 	db, err = sql.Open("pgx", url)
 	if err != nil {
 		return err
 	}
 
-	db.SetMaxOpenConns(10)
-	db.SetMaxIdleConns(5)
-	db.SetConnMaxLifetime(30 * time.Minute)
+	db.SetMaxOpenConns(poolConfig.maxOpenConns)
+	db.SetMaxIdleConns(poolConfig.maxIdleConns)
+	db.SetConnMaxLifetime(poolConfig.connMaxLifetime)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
 	log.Println("Connecting to database...")
 	if err := db.PingContext(ctx); err != nil {
+		if closeErr := db.Close(); closeErr != nil {
+			db = nil
+			return errors.Join(err, fmt.Errorf("close database pool after failed connection: %w", closeErr))
+		}
+		db = nil
 		return err
 	}
 	log.Println("✅ Successfully connected to the database!")

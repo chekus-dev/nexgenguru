@@ -22,7 +22,7 @@
     <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
             <h2 class="text-xl font-extrabold text-gray-900">AI newsletter assistant</h2>
-            <p class="mt-1 text-sm text-gray-500">Generate a draft, review or edit it, then explicitly confirm before sending.</p>
+            <p class="mt-1 text-sm text-gray-500">Generate, review, edit, and copy a newsletter draft. This site does not send email.</p>
         </div>
         <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">{{ .SubscriberCount }} registered addresses</span>
     </div>
@@ -40,30 +40,21 @@
         {{ end }}
     </form>
 
-    <p data-admin-mail-feedback role="status" aria-live="polite" class="mt-3 text-sm text-gray-500"></p>
-
-    <form data-admin-email-send data-newsletter-send action="/admin/newsletter/send" method="POST" class="mt-4 space-y-3 border-t border-gray-100 pt-5">
-        <input type="hidden" name="expected_recipients" value="{{ .SubscriberCount }}">
+    <div class="mt-4 space-y-3 border-t border-gray-100 pt-5">
         <div>
             <label for="newsletter-subject" class="mb-1 block text-xs font-bold uppercase tracking-wide text-gray-500">Subject</label>
-            <input id="newsletter-subject" data-draft-subject name="subject" maxlength="180" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" placeholder="Newsletter subject">
+            <input id="newsletter-subject" data-draft-subject maxlength="180" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" placeholder="Newsletter subject">
         </div>
         <div>
             <label for="newsletter-body" class="mb-1 block text-xs font-bold uppercase tracking-wide text-gray-500">Email content</label>
-            <textarea id="newsletter-body" data-draft-body name="body" rows="8" maxlength="20000" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" placeholder="Generate a draft or write your own plain-text email."></textarea>
+            <textarea id="newsletter-body" data-draft-body rows="8" maxlength="20000" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" placeholder="Generate a draft or write your own plain-text email."></textarea>
         </div>
-        <p class="text-xs leading-relaxed text-gray-500">Subscriber addresses are sent only to SendGrid, not Gemini. SendGrid subscription tracking adds the unsubscribe link and applies the configured unsubscribe group.</p>
-        <label class="flex items-start gap-2 text-xs text-gray-600">
-            <input type="checkbox" name="confirm_send" value="yes" required class="mt-0.5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-            <span>I reviewed the subject and content and confirm sending to all {{ .SubscriberCount }} registered subscriber addresses.</span>
-        </label>
-        <button type="submit" {{ if or (not .NewsletterReady) (eq .SubscriberCount 0) }}disabled{{ end }} class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
-            Send newsletter
+        <button type="button" data-copy-admin-email-draft class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-700">
+            Copy newsletter draft
         </button>
-        {{ if not .NewsletterReady }}
-        <p class="text-xs text-amber-700">Configure SendGrid and a valid unsubscribe group on the server to enable newsletter sending.</p>
-        {{ end }}
-    </form>
+        <p data-admin-mail-feedback role="status" aria-live="polite" class="text-sm text-gray-500"></p>
+        <p class="text-xs leading-relaxed text-gray-500">Copy this draft to your mailing-list service to send it. Use a service that respects subscriber opt-outs; this site does not send email.</p>
+    </div>
 </section>
 
 <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">

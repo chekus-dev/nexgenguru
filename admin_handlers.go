@@ -427,9 +427,10 @@ func AdminApplicationsHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		log.Println("AdminApplicationsHandler SQL Error:", err)
 		renderAdmin(w, "applications", http.StatusOK, map[string]interface{}{
-			"LoggedIn":     true,
-			"Applications": []struct{}{},
-			"DBError":      "Could not load applications: " + err.Error(),
+			"LoggedIn":         true,
+			"Applications":     []struct{}{},
+			"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
+			"DBError":          "Could not load applications: " + err.Error(),
 		})
 		return
 	}
@@ -452,7 +453,9 @@ func AdminApplicationsHandler(w http.ResponseWriter, r *http.Request) {
 		if err := rows.Scan(&a.ID, &a.Name, &a.Email, &a.Phone, &a.Age, &a.Course, &a.Location, &a.HasProfileImage, &a.CreatedAt); err != nil {
 			log.Println("AdminApplicationsHandler Scan Error:", err)
 			renderAdmin(w, "applications", http.StatusInternalServerError, map[string]interface{}{
-				"LoggedIn": true, "DBError": "Could not load applications.",
+				"LoggedIn":         true,
+				"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
+				"DBError":          "Could not load applications.",
 			})
 			return
 		}
@@ -461,15 +464,18 @@ func AdminApplicationsHandler(w http.ResponseWriter, r *http.Request) {
 	if err := rows.Err(); err != nil {
 		log.Println("AdminApplicationsHandler Rows Error:", err)
 		renderAdmin(w, "applications", http.StatusInternalServerError, map[string]interface{}{
-			"LoggedIn": true, "DBError": "Could not load applications.",
+			"LoggedIn":         true,
+			"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
+			"DBError":          "Could not load applications.",
 		})
 		return
 	}
 
 	renderAdmin(w, "applications", http.StatusOK, map[string]interface{}{
-		"LoggedIn":     true,
-		"Applications": apps,
-		"Message":      map[bool]string{true: "Application deleted and saved in Change History.", false: ""}[r.URL.Query().Get("deleted") == "1"],
+		"LoggedIn":         true,
+		"Applications":     apps,
+		"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
+		"Message":          map[bool]string{true: "Application deleted and saved in Change History.", false: ""}[r.URL.Query().Get("deleted") == "1"],
 	})
 }
 
@@ -492,10 +498,10 @@ func AdminMessagesHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		log.Println("AdminMessagesHandler SQL Error:", err)
 		renderAdmin(w, "messages", http.StatusOK, map[string]interface{}{
-			"LoggedIn":   true,
-			"Messages":   []struct{}{},
-			"DBError":    "Could not load messages: " + err.Error(),
-			"EmailReady": sendGridConfigured(false),
+			"LoggedIn":        true,
+			"Messages":        []struct{}{},
+			"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
+			"DBError":         "Could not load messages: " + err.Error(),
 		})
 		return
 	}
@@ -518,9 +524,9 @@ func AdminMessagesHandler(w http.ResponseWriter, r *http.Request) {
 		if err := rows.Scan(&m.ID, &m.Name, &m.Email, &m.Phone, &m.Interest, &m.Message, &m.HasImage, &m.CreatedAt); err != nil {
 			log.Println("AdminMessagesHandler Scan Error:", err)
 			renderAdmin(w, "messages", http.StatusInternalServerError, map[string]interface{}{
-				"LoggedIn":   true,
-				"DBError":    "Could not load messages. Please try again.",
-				"EmailReady": sendGridConfigured(false),
+				"LoggedIn":        true,
+				"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
+				"DBError":         "Could not load messages. Please try again.",
 			})
 			return
 		}
@@ -530,18 +536,18 @@ func AdminMessagesHandler(w http.ResponseWriter, r *http.Request) {
 	if err := rows.Err(); err != nil {
 		log.Println("AdminMessagesHandler Rows Error:", err)
 		renderAdmin(w, "messages", http.StatusInternalServerError, map[string]interface{}{
-			"LoggedIn":   true,
-			"DBError":    "Could not load messages. Please try again.",
-			"EmailReady": sendGridConfigured(false),
+			"LoggedIn":        true,
+			"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
+			"DBError":         "Could not load messages. Please try again.",
 		})
 		return
 	}
 
 	renderAdmin(w, "messages", http.StatusOK, map[string]interface{}{
-		"LoggedIn":   true,
-		"Messages":   msgs,
-		"Message":    map[bool]string{true: "Message deleted and saved in Change History.", false: ""}[r.URL.Query().Get("deleted") == "1"],
-		"EmailReady": sendGridConfigured(false),
+		"LoggedIn":        true,
+		"Messages":        msgs,
+		"Message":         map[bool]string{true: "Message deleted and saved in Change History.", false: ""}[r.URL.Query().Get("deleted") == "1"],
+		"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
 	})
 }
 
@@ -562,7 +568,6 @@ func AdminSubscribersHandler(w http.ResponseWriter, r *http.Request) {
 			"LoggedIn":        true,
 			"Subscribers":     []struct{}{},
 			"SubscriberCount": 0,
-			"NewsletterReady": sendGridConfigured(true),
 			"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
 			"DBError":         "Could not load subscribers: " + err.Error(),
 		})
@@ -590,7 +595,6 @@ func AdminSubscribersHandler(w http.ResponseWriter, r *http.Request) {
 			"LoggedIn":        true,
 			"Subscribers":     []struct{}{},
 			"SubscriberCount": 0,
-			"NewsletterReady": sendGridConfigured(true),
 			"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
 			"DBError":         "Could not load subscribers. Please try again.",
 		})
@@ -606,7 +610,6 @@ func AdminSubscribersHandler(w http.ResponseWriter, r *http.Request) {
 		"Subscribers":     subs,
 		"SubscriberCount": len(subs),
 		"Message":         message,
-		"NewsletterReady": sendGridConfigured(true),
 		"EmailDraftReady": strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
 	})
 }

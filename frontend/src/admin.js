@@ -124,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  async function submitAdminEmailForm(form, button) {
+  async function submitAdminEmailForm(form) {
     const response = await fetch(form.action, {
       method: "POST",
       body: new URLSearchParams(new FormData(form)),
@@ -140,6 +140,36 @@ document.addEventListener("DOMContentLoaded", () => {
       throw new Error(payload.error || `Request failed (${response.status}).`);
     }
     return payload;
+  }
+
+  async function copyTextToClipboard(text) {
+    let clipboardError;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return;
+      } catch (error) {
+        clipboardError = error;
+      }
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.left = "-9999px";
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    let copied;
+    try {
+      copied = document.execCommand("copy");
+    } finally {
+      textarea.remove();
+    }
+    if (!copied) {
+      throw clipboardError || new Error("The browser could not copy the draft.");
+    }
   }
 
   document.querySelectorAll("form[data-admin-ai-draft]").forEach((form) => {
@@ -158,7 +188,7 @@ document.addEventListener("DOMContentLoaded", () => {
       feedback.textContent = "Preparing a draft...";
       feedback.className = "mt-2 text-sm text-gray-500";
       try {
-        const draft = await submitAdminEmailForm(form, button);
+        const draft = await submitAdminEmailForm(form);
         const subject = assistant.querySelector("[data-draft-subject]");
         const body = assistant.querySelector("[data-draft-body]");
         if (typeof draft.subject === "string" && subject) {
@@ -168,7 +198,7 @@ document.addEventListener("DOMContentLoaded", () => {
           throw new Error("The AI returned an incomplete draft. Please try again.");
         }
         body.value = draft.body;
-        feedback.textContent = "Draft ready. Review and edit it before sending.";
+        feedback.textContent = "Draft ready. Review, edit, and copy it to your email service.";
         feedback.className = "mt-2 text-sm text-emerald-700";
       } catch (error) {
         feedback.textContent = error.message || "Could not generate the draft. Please try again.";
@@ -180,40 +210,35 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  document.querySelectorAll("form[data-admin-email-send]").forEach((form) => {
-    const assistant = form.closest("[data-admin-email-assistant]");
+  document.querySelectorAll("[data-copy-admin-email-draft]").forEach((button) => {
+    const assistant = button.closest("[data-admin-email-assistant]");
     const feedback = assistant?.querySelector("[data-admin-mail-feedback]");
-    const button = form.querySelector('button[type="submit"]');
-    if (!assistant || !feedback || !button) {
+    if (!assistant || !feedback) {
       return;
     }
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const recipientCount = form.elements.expected_recipients?.value;
-      const confirmation = form.hasAttribute("data-newsletter-send")
-        ? `Send this newsletter to ${recipientCount} registered subscriber addresses?`
-        : "Send this reply to the visitor?";
-      if (!window.confirm(confirmation)) {
+    button.addEventListener("click", async () => {
+      const subject = assistant.querySelector("[data-draft-subject]")?.value.trim();
+      const body = assistant.querySelector("[data-draft-body]")?.value.trim();
+      const draft = [subject ? `Subject: ${subject}` : "", body || ""]
+        .filter(Boolean)
+        .join("\n\n");
+      if (!draft) {
+        feedback.textContent = "Write or generate a draft before copying it.";
+        feedback.className = "mt-2 text-sm text-red-600";
         return;
       }
-
-      const originalText = button.textContent;
       button.disabled = true;
-      button.textContent = "Sending...";
-      feedback.textContent = "Submitting email to SendGrid...";
-      feedback.className = "mt-2 text-sm text-gray-500";
       try {
-        const result = await submitAdminEmailForm(form, button);
-        feedback.textContent = result.message || "SendGrid accepted the email for processing.";
+        await copyTextToClipboard(draft);
+        feedback.textContent = "Draft copied. Paste it into your email service to send.";
         feedback.className = "mt-2 text-sm text-emerald-700";
-        form.reset();
       } catch (error) {
-        feedback.textContent = error.message || "SendGrid could not confirm the email. Check activity before retrying.";
+        console.error("Could not copy email draft:", error);
+        feedback.textContent = "Could not copy the draft. Select and copy it manually.";
         feedback.className = "mt-2 text-sm text-red-600";
       } finally {
         button.disabled = false;
-        button.textContent = originalText;
       }
     });
   });

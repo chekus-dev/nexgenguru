@@ -10,81 +10,6 @@ import (
 	"time"
 )
 
-func TestSendGridSendUsesSeparatePersonalizationsAndUnsubscribeTracking(t *testing.T) {
-	var received sendGridPayload
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost || r.URL.Path != "/v3/mail/send" {
-			t.Errorf("request = %s %s, want POST /v3/mail/send", r.Method, r.URL.Path)
-		}
-		if got := r.Header.Get("Authorization"); got != "Bearer test-sendgrid-key" {
-			t.Errorf("Authorization = %q, want configured API key", got)
-		}
-		if err := json.NewDecoder(r.Body).Decode(&received); err != nil {
-			t.Errorf("decode SendGrid request: %v", err)
-			http.Error(w, "invalid", http.StatusBadRequest)
-			return
-		}
-		w.WriteHeader(http.StatusAccepted)
-	}))
-	defer server.Close()
-
-	config := sendGridConfig{
-		APIKey:             "test-sendgrid-key",
-		FromEmail:          "team@example.com",
-		FromName:           "NexGen Guru",
-		UnsubscribeGroupID: 73,
-	}
-	accepted, err := sendGridSend(context.Background(), server.Client(), server.URL+"/v3/mail/send", config, []string{
-		"one@example.com",
-		"two@example.com",
-	}, "Course update", "New course information.", true)
-	if err != nil {
-		t.Fatalf("sendGridSend() error = %v", err)
-	}
-	if accepted != 2 {
-		t.Fatalf("accepted = %d, want 2", accepted)
-	}
-	if len(received.Personalizations) != 2 {
-		t.Fatalf("personalizations = %d, want one per recipient", len(received.Personalizations))
-	}
-	for i, want := range []string{"one@example.com", "two@example.com"} {
-		if len(received.Personalizations[i].To) != 1 || received.Personalizations[i].To[0].Email != want {
-			t.Errorf("personalization %d recipients = %#v, want only %q", i, received.Personalizations[i].To, want)
-		}
-	}
-	if received.ASM == nil || received.ASM.GroupID != 73 {
-		t.Errorf("ASM = %#v, want unsubscribe group 73", received.ASM)
-	}
-	if received.TrackingSettings == nil || !received.TrackingSettings.SubscriptionTracking.Enable {
-		t.Fatalf("subscription tracking = %#v, want enabled", received.TrackingSettings)
-	}
-	if received.TrackingSettings.SubscriptionTracking.SubstitutionTag != unsubscribeURLTag {
-		t.Errorf("unsubscribe substitution tag = %q, want %q", received.TrackingSettings.SubscriptionTracking.SubstitutionTag, unsubscribeURLTag)
-	}
-	if len(received.Content) != 1 || !strings.Contains(received.Content[0].Value, unsubscribeURLTag) {
-		t.Errorf("newsletter content = %#v, want an unsubscribe link placeholder", received.Content)
-	}
-}
-
-func TestSendGridSendDoesNotExposeProviderErrorBody(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		http.Error(w, "private provider detail", http.StatusUnauthorized)
-	}))
-	defer server.Close()
-
-	config := sendGridConfig{APIKey: "test-key", FromEmail: "team@example.com"}
-	accepted, err := sendGridSend(context.Background(), server.Client(), server.URL, config, []string{"visitor@example.com"}, "Re: question", "Thanks for writing.", false)
-	if err == nil {
-		t.Fatal("sendGridSend() error = nil, want provider failure")
-	}
-	if accepted != 0 {
-		t.Errorf("accepted = %d, want 0", accepted)
-	}
-	if strings.Contains(err.Error(), "private provider detail") {
-		t.Errorf("error exposed provider response body: %v", err)
-	}
-}
-
 func TestRedactVisitorContactDetails(t *testing.T) {
 	message := "Hi, I am Jane Doe. Contact me at jane@example.com or +1 (555) 234-5678; another address is other@example.org."
 	redacted := redactVisitorContactDetails(message, "Jane Doe", "jane@example.com", "+1 (555) 234-5678")
@@ -92,6 +17,62 @@ func TestRedactVisitorContactDetails(t *testing.T) {
 		if strings.Contains(redacted, privateValue) {
 			t.Errorf("redacted message still contains %q: %s", privateValue, redacted)
 		}
+	}
+}
+
+func TestParseAdminEmailDraftAcceptsJSONCodeFence(t *testing.T) {
+	draft, err := parseAdminEmailDraft("```json\n{\"subject\":\"Course update\",\"body\":\"New classes are available.\"}\n```", true)
+	if err != nil {
+		t.Fatalf("parseAdminEmailDraft() error = %v", err)
+	}
+	if draft.Subject != "Course update" || draft.Body != "New classes are available." {
+		t.Errorf("draft = %+v, want the fenced JSON content", draft)
+	}
+}
+
+func TestParseAdminEmailDraftAcceptsJSONWithSurroundingText(t *testing.T) {
+	response := "Here is the draft:\n```json\n{\"subject\":\"Course update\",\"body\":\"New {AI} classes are available.\"}\n```\n"
+	draft, err := parseAdminEmailDraft(response, true)
+	if err != nil {
+		t.Fatalf("parseAdminEmailDraft() error = %v", err)
+	}
+	if draft.Subject != "Course update" || draft.Body != "New {AI} classes are available." {
+		t.Errorf("draft = %+v, want the JSON object from the response", draft)
+	}
+}
+
+func TestParseAdminEmailDraftRejectsNonJSONOutput(t *testing.T) {
+	for _, response := range []string{
+		"```yaml\nsubject: Update\nbody: Details\n```",
+		"Gemini could not create a draft.",
+	} {
+		if _, err := parseAdminEmailDraft(response, true); err == nil {
+			t.Errorf("parseAdminEmailDraft(%q) error = nil, want invalid response", response)
+		}
+	}
+}
+
+func TestParseAdminNewsletterDraftAcceptsLabeledPlainText(t *testing.T) {
+	response := "```text\nSUBJECT: Updates on new courses\nBODY:\nExplore our latest courses.\nApplications are now open.\n```"
+	draft, err := parseAdminNewsletterDraft(response)
+	if err != nil {
+		t.Fatalf("parseAdminNewsletterDraft() error = %v", err)
+	}
+	if draft.Subject != "Updates on new courses" || draft.Body != "Explore our latest courses.\nApplications are now open." {
+		t.Errorf("draft = %+v, want the labeled newsletter content", draft)
+	}
+}
+
+func TestAdminEmailReplyResponseFormat(t *testing.T) {
+	format := adminEmailReplyResponseFormat()
+	if format.Type != "text" || format.MimeType != "application/json" || format.Schema.Type != "object" {
+		t.Fatalf("format = %+v, want JSON object response", format)
+	}
+	if len(format.Schema.Required) != 1 || format.Schema.Required[0] != "body" {
+		t.Errorf("required = %v, want [body]", format.Schema.Required)
+	}
+	if format.Schema.Properties["body"].Type != "string" {
+		t.Errorf("body schema = %+v, want string", format.Schema.Properties["body"])
 	}
 }
 
@@ -160,32 +141,15 @@ func TestGeminiAdminErrorMessageExplainsQuotaAndOverload(t *testing.T) {
 	}
 }
 
-func TestAdminNewsletterSendRequiresExplicitConfirmation(t *testing.T) {
-	request := httptest.NewRequest(http.MethodPost, "/admin/newsletter/send", strings.NewReader("subject=Update&body=Hello"))
-	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	addAdminTestSession(t, request)
-	response := httptest.NewRecorder()
-
-	AdminNewsletterSendHandler(response, request)
-
-	if response.Code != http.StatusBadRequest {
-		t.Fatalf("status = %d, want %d: %s", response.Code, http.StatusBadRequest, response.Body.String())
-	}
-	if !strings.Contains(response.Body.String(), "confirm") {
-		t.Errorf("response = %q, want explicit confirmation message", response.Body.String())
-	}
-}
-
 func TestAdminEmailHandlersRequireAuthentication(t *testing.T) {
 	tests := []struct {
 		name    string
 		path    string
 		handler http.HandlerFunc
 	}{
+		{"application welcome draft", "/admin/applications/1/welcome-draft", AdminApplicationWelcomeDraftHandler},
 		{"reply draft", "/admin/messages/1/draft", AdminMessageReplyDraftHandler},
-		{"reply send", "/admin/messages/1/reply", AdminMessageReplySendHandler},
 		{"newsletter draft", "/admin/newsletter/draft", AdminNewsletterDraftHandler},
-		{"newsletter send", "/admin/newsletter/send", AdminNewsletterSendHandler},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -228,12 +192,12 @@ func TestAdminEmailPagesRenderAssistantForms(t *testing.T) {
 		}}
 		response := httptest.NewRecorder()
 		renderAdmin(response, "messages", http.StatusOK, map[string]interface{}{
-			"LoggedIn":   true,
-			"Messages":   messages,
-			"EmailReady": true,
+			"LoggedIn":        true,
+			"Messages":        messages,
+			"EmailDraftReady": true,
 		})
-		if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), "Draft reply with AI") {
-			t.Fatalf("messages page response = %d, body contains assistant = %t", response.Code, strings.Contains(response.Body.String(), "Draft reply with AI"))
+		if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), "Draft reply with AI") || !strings.Contains(response.Body.String(), "Copy reply draft") {
+			t.Fatalf("messages page response = %d, body contains draft controls = %t", response.Code, strings.Contains(response.Body.String(), "Copy reply draft"))
 		}
 	})
 
@@ -248,28 +212,43 @@ func TestAdminEmailPagesRenderAssistantForms(t *testing.T) {
 			"LoggedIn":        true,
 			"Subscribers":     subscribers,
 			"SubscriberCount": 1,
-			"NewsletterReady": true,
 			"EmailDraftReady": true,
 		})
-		if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), "Send newsletter") {
-			t.Fatalf("subscribers page response = %d, body contains assistant = %t", response.Code, strings.Contains(response.Body.String(), "Send newsletter"))
+		if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), "Copy newsletter draft") || strings.Contains(response.Body.String(), "Send newsletter") {
+			t.Fatalf("subscribers page response = %d, body contains draft-only controls = %t", response.Code, strings.Contains(response.Body.String(), "Copy newsletter draft"))
 		}
 	})
-}
 
-func addAdminTestSession(t *testing.T, request *http.Request) {
-	t.Helper()
-	token, err := generateToken()
-	if err != nil {
-		t.Fatalf("generate admin session: %v", err)
-	}
-	adminSessions.Lock()
-	adminSessions.expiries[token] = time.Now().Add(time.Hour)
-	adminSessions.Unlock()
-	t.Cleanup(func() {
-		adminSessions.Lock()
-		delete(adminSessions.expiries, token)
-		adminSessions.Unlock()
+	t.Run("application welcome drafting", func(t *testing.T) {
+		applications := []struct {
+			ID              int
+			Name            string
+			Email           string
+			Phone           string
+			Age             int
+			Course          string
+			Location        string
+			HasProfileImage bool
+			CreatedAt       time.Time
+		}{{
+			ID:        1,
+			Name:      "Applicant",
+			Email:     "applicant@example.com",
+			Course:    "Graphic Design & Digital Branding",
+			CreatedAt: createdAt,
+		}}
+		response := httptest.NewRecorder()
+		renderAdmin(response, "applications", http.StatusOK, map[string]interface{}{
+			"LoggedIn":         true,
+			"Applications":     applications,
+			"EmailDraftReady": true,
+		})
+		body := response.Body.String()
+		if response.Code != http.StatusOK ||
+			!strings.Contains(body, "/admin/applications/1/welcome-draft") ||
+			!strings.Contains(body, "Copy welcome message") ||
+			!strings.Contains(body, "current course availability must be confirmed") {
+			t.Fatalf("applications page response = %d, contains welcome drafting controls = %t", response.Code, strings.Contains(body, "Copy welcome message"))
+		}
 	})
-	request.AddCookie(&http.Cookie{Name: "admin_session", Value: token})
 }

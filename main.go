@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -31,6 +32,15 @@ func loadEnv() {
 
 func main() {
 	loadEnv()
+
+	maxConcurrentRequests := defaultMaxConcurrentRequests
+	if value := strings.TrimSpace(os.Getenv("MAX_CONCURRENT_REQUESTS")); value != "" {
+		limit, err := strconv.Atoi(value)
+		if err != nil || limit < 1 {
+			log.Fatal("MAX_CONCURRENT_REQUESTS must be a positive integer")
+		}
+		maxConcurrentRequests = limit
+	}
 
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -72,19 +82,18 @@ func main() {
 	mux.HandleFunc("GET /admin/logout", AdminLogoutHandler)
 	mux.HandleFunc("GET /admin", AdminDashboardHandler)
 	mux.HandleFunc("GET /admin/applications", AdminApplicationsHandler)
+	mux.HandleFunc("POST /admin/applications/{id}/welcome-draft", AdminApplicationWelcomeDraftHandler)
 	mux.HandleFunc("GET /admin/applications/{id}/image", AdminApplicationProfileImageHandler)
 	mux.HandleFunc("POST /admin/applications/delete", AdminApplicationDeleteHandler)
 	mux.HandleFunc("GET /admin/assistant", AdminAssistantHandler)
 	mux.HandleFunc("POST /admin/assistant/chat", AdminAssistantChatHandler)
 	mux.HandleFunc("GET /admin/messages", AdminMessagesHandler)
 	mux.HandleFunc("POST /admin/messages/{id}/draft", AdminMessageReplyDraftHandler)
-	mux.HandleFunc("POST /admin/messages/{id}/reply", AdminMessageReplySendHandler)
 	mux.HandleFunc("GET /admin/messages/{id}/image", AdminMessageImageHandler)
 	mux.Handle("GET /admin/messages/delete", http.RedirectHandler("/admin/messages", http.StatusSeeOther))
 	mux.HandleFunc("POST /admin/messages/delete", AdminMessageDeleteHandler)
 	mux.HandleFunc("GET /admin/subscribers", AdminSubscribersHandler)
 	mux.HandleFunc("POST /admin/newsletter/draft", AdminNewsletterDraftHandler)
-	mux.HandleFunc("POST /admin/newsletter/send", AdminNewsletterSendHandler)
 	mux.HandleFunc("POST /admin/subscribers/delete", AdminSubscriberDeleteHandler)
 	mux.HandleFunc("GET /admin/testimonials", AdminTestimonialsHandler)
 	mux.HandleFunc("GET /admin/testimonials/{id}/image", AdminTestimonialProfileImageHandler)
@@ -99,7 +108,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              ":" + port,
-		Handler:           mux,
+		Handler:           limitConcurrentRequests(mux, maxConcurrentRequests),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      40 * time.Second,

@@ -58,9 +58,26 @@ type geminiRequest struct {
 	Input             []geminiInputStep `json:"input"`
 	SystemInstruction string            `json:"system_instruction"`
 	Store             bool              `json:"store"`
+	ResponseFormat    *geminiResponseFormat `json:"response_format,omitempty"`
 	GenerationConfig  struct {
 		MaxOutputTokens int `json:"max_output_tokens"`
 	} `json:"generation_config"`
+}
+
+type geminiResponseFormat struct {
+	Type     string          `json:"type"`
+	MimeType string          `json:"mime_type"`
+	Schema   geminiJSONSchema `json:"schema"`
+}
+
+type geminiJSONSchema struct {
+	Type       string                             `json:"type"`
+	Properties map[string]geminiJSONSchemaProperty `json:"properties"`
+	Required   []string                           `json:"required"`
+}
+
+type geminiJSONSchemaProperty struct {
+	Type string `json:"type"`
 }
 
 type geminiResponse struct {
