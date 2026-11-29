@@ -368,7 +368,7 @@ func buildPublicChatKnowledge(ctx context.Context) publicChatKnowledge {
 			Excerpt:    post.Excerpt,
 			ImageURL:   post.ImageURL,
 			Category:   post.Category,
-			ReadTime:   post.ReadTime,
+			ReadTime:   post.EstimatedReadTime(),
 			YouTubeURL: post.YouTubeURL,
 			Date:       post.Date.Format("2006-01-02"),
 		})

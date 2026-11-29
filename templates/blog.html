@@ -62,7 +62,7 @@
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-bold">
                         {{ if .Category }}<span class="rounded-full bg-[#f0edff] px-3 py-1.5 text-[#5b53cb]">{{ .Category }}</span>{{ end }}
                         <time class="text-[#777687]">{{ .Date.Format "Jan 02, 2006" }}</time>
-                        {{ if .ReadTime }}<span class="text-[#777687]">{{ .ReadTime }} min read</span>{{ end }}
+                        <span class="text-[#777687]">About {{ .EstimatedReadTime }} min read</span>
                     </div>
                     <h3 class="mt-5 text-xl font-extrabold leading-snug text-[#29273a] transition-colors group-hover:text-[#5b53cb]">
                         <a href="/blog/{{ .Slug }}">{{ .Title }}</a>

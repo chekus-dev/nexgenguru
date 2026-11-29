@@ -361,6 +361,28 @@ func TestBlogPostRendersBodyHTML(t *testing.T) {
 	}
 }
 
+func TestBlogListsPostsNewestFirst(t *testing.T) {
+	loadPages()
+
+	response := httptest.NewRecorder()
+	BlogHandler(response, httptest.NewRequest(http.MethodGet, "/blog", nil))
+
+	body := response.Body.String()
+	newest := strings.Index(body, "using-ai-responsibly-in-creative-projects")
+	middle := strings.Index(body, "building-your-first-graphic-design-portfolio")
+	oldest := strings.Index(body, "ai-changing-creative-industry-nigeria")
+	if newest < 0 || middle < 0 || oldest < 0 || newest >= middle || middle >= oldest {
+		t.Fatal("blog posts are not listed in newest-first order")
+	}
+}
+
+func TestPostEstimatedReadTimeCountsVisibleWordsAndRoundsUp(t *testing.T) {
+	post := Post{Body: `<p class="hidden words">` + strings.Repeat("word ", 201) + `</p>`}
+	if got := post.EstimatedReadTime(); got != 2 {
+		t.Fatalf("EstimatedReadTime() = %d, want 2", got)
+	}
+}
+
 func TestContactPageDoesNotLoadMapBeforeConsent(t *testing.T) {
 	loadPages()
 

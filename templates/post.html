@@ -13,10 +13,8 @@
                 {{ if .Post.Excerpt }}<p class="mt-4 text-base leading-7 text-gray-600 sm:mt-5 sm:text-lg sm:leading-8">{{ .Post.Excerpt }}</p>{{ end }}
                 <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-gray-500 sm:mt-6 sm:text-sm">
                     <time datetime="{{ .Post.Date.Format "2006-01-02" }}">{{ .Post.Date.Format "January 02, 2006" }}</time>
-                    {{ if .Post.ReadTime }}
                     <span aria-hidden="true">·</span>
-                    <span>{{ .Post.ReadTime }} min read</span>
-                    {{ end }}
+                    <span>About {{ .Post.EstimatedReadTime }} min read</span>
                 </div>
             </header>
 

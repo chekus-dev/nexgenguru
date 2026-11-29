@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"database/sql"
 	"errors"
+	"html"
 	"html/template"
 	"image"
 	_ "image/jpeg"
@@ -41,9 +42,20 @@ type Post struct {
 	ImageURL   string
 	ImageAlt   string
 	Category   string
-	ReadTime   int
 	YouTubeURL string
 	Date       time.Time
+}
+
+var htmlTagPattern = regexp.MustCompile(`<[^>]+>`)
+
+func (p Post) EstimatedReadTime() int {
+	text := html.UnescapeString(htmlTagPattern.ReplaceAllString(p.Body, " "))
+	const wordsPerMinute = 200
+	wordCount := len(strings.Fields(text))
+	if wordCount == 0 {
+		return 1
+	}
+	return (wordCount + wordsPerMinute - 1) / wordsPerMinute
 }
 
 // ✅ UPDATED: Sample blog post
@@ -55,8 +67,7 @@ var posts = []Post{
 		ImageURL: "/static/nigerian-students.png",
 		ImageAlt: "Learners collaborating on a digital project at the NexGen Innovation Hub.",
 		Category: "AI & Digital Skills",
-		ReadTime: 5,
-		Date:     time.Now(),
+		Date:     time.Date(2026, time.November, 29, 0, 0, 0, 0, time.UTC),
 		Body: `<p>AI tools can help you explore ideas, organise a draft, or try different creative directions. They do not replace the decisions that make a project useful: understanding its audience, checking the details, and choosing what belongs in the final work.</p>
 		<h2>Start with your own brief</h2>
 		<p>Before opening an AI tool, write down what you are trying to make, who it is for, and what it should help them understand or do. A clear brief gives you a way to judge whether a suggestion is relevant instead of accepting the first output.</p>
@@ -76,9 +87,8 @@ var posts = []Post{
 		Excerpt:    "Creative technologist Muhammad Nurudeen Al-Mustafa discusses practical applications of AI, digital innovation, and the importance of human creativity.",
 		ImageURL:   "https://i.ytimg.com/vi/Xz51nzko0Zk/hqdefault.jpg",
 		Category:   "AI & Tech",
-		ReadTime:   4,
 		YouTubeURL: "https://youtu.be/Xz51nzko0Zk?si=F5amNB6jUjcrBHvY",
-		Date:       time.Now(),
+		Date:       time.Date(2026, time.November, 21, 0, 0, 0, 0, time.UTC),
 		Body: `<p class="mb-6 text-lg leading-8 text-gray-700">Artificial intelligence is creating new possibilities across creative work and essential services. In an episode of <em>Creative Pulse</em>, host Kadija Muhammad speaks with Muhammad Nurudeen Al-Mustafa, a creative technologist, AI enthusiast, and founder of Box Creative and Digital Solutions, about applying technology to practical challenges in Nigeria.</p>
 		<h2 class="mt-10 mb-4 text-2xl font-extrabold tracking-tight text-gray-900">A career built across disciplines</h2>
 		<p class="mb-6">Al-Mustafa’s professional journey began in Geoinformatics and expanded into geographic information systems (GIS), graphic design, branding, artificial intelligence, and digital strategy. His experience illustrates how combining technical and creative disciplines can help organisations communicate clearly and approach complex problems from new perspectives.</p>
@@ -102,8 +112,7 @@ var posts = []Post{
 		ImageURL: "/static/graphic-design-portfolio.jpg",
 		ImageAlt: "A graphic design portfolio presentation featuring branding, packaging, campaign layouts, and mockups.",
 		Category: "Graphic Design",
-		ReadTime: 5,
-		Date:     time.Now(),
+		Date:     time.Date(2026, time.November, 27, 0, 0, 0, 0, time.UTC),
 		Body: `<p>Starting a graphic design portfolio can feel difficult when you have not yet worked with many clients. You do not need a long list of commissions to begin. A few carefully developed projects can show how you think, solve a communication problem, and refine a visual idea.</p>
 		<h2>Start with a clear brief</h2>
 		<p>Choose a small, specific design challenge, such as creating a poster for a community event or a set of social media graphics for a fictional small business. Write down who the design is for, what it needs to communicate, and where it will be used. A clear brief gives you a reason for each design decision.</p>
@@ -227,7 +236,11 @@ func ContactHandler(w http.ResponseWriter, r *http.Request) {
 // ---------- blog ----------
 
 func BlogHandler(w http.ResponseWriter, r *http.Request) {
-	render(w, "blog", http.StatusOK, pageData{Title: "Blog", Posts: posts})
+	blogPosts := slices.Clone(posts)
+	slices.SortFunc(blogPosts, func(a, b Post) int {
+		return b.Date.Compare(a.Date)
+	})
+	render(w, "blog", http.StatusOK, pageData{Title: "Blog", Posts: blogPosts})
 }
 
 func BlogPostHandler(w http.ResponseWriter, r *http.Request) {
