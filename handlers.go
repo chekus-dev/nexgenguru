@@ -49,6 +49,28 @@ type Post struct {
 // ✅ UPDATED: Sample blog post
 var posts = []Post{
 	{
+		Title:    "A Student's Guide to Using AI Responsibly in Creative Projects",
+		Slug:     "using-ai-responsibly-in-creative-projects",
+		Excerpt:  "Use AI to explore ideas and support your process while keeping your work thoughtful, accurate, and your own.",
+		ImageURL: "/static/nigerian-students.png",
+		ImageAlt: "Learners collaborating on a digital project at the NexGen Innovation Hub.",
+		Category: "AI & Digital Skills",
+		ReadTime: 5,
+		Date:     time.Now(),
+		Body: `<p>AI tools can help you explore ideas, organise a draft, or try different creative directions. They do not replace the decisions that make a project useful: understanding its audience, checking the details, and choosing what belongs in the final work.</p>
+		<h2>Start with your own brief</h2>
+		<p>Before opening an AI tool, write down what you are trying to make, who it is for, and what it should help them understand or do. A clear brief gives you a way to judge whether a suggestion is relevant instead of accepting the first output.</p>
+		<h2>Use AI to explore, then make choices</h2>
+		<p>Ask for several ideas, outlines, or approaches rather than treating one answer as the finished project. Compare the options, keep the parts that fit your goal, and rewrite or redesign them in your own voice. Your judgement and creative decisions should shape the result.</p>
+		<h2>Check claims and details</h2>
+		<p>AI-generated text and images can contain mistakes or misleading details. Verify names, dates, instructions, and other factual claims before sharing your work. If you cannot confirm a detail, leave it out or explain that it still needs checking.</p>
+		<h2>Protect people and respect the work</h2>
+		<p>Do not paste private information, passwords, or confidential project material into a tool unless you have permission and understand how the service handles it. Follow your school, client, or platform rules, and be clear about which parts of a project were AI-assisted when that context matters.</p>
+		<h2>A small project to try</h2>
+		<p>Choose a school club or community event and create a short promotional post. Write the brief yourself, ask an AI tool for a few headline ideas, and select or rewrite one that fits the audience. Design the post, check every event detail with a reliable source, and ask someone to review it for clarity.</p>
+		<p>Using AI responsibly is a practical skill: start with a purpose, question the output, and take responsibility for what you publish.</p>`,
+	},
+	{
 		Title:      "How AI, Creativity and Technology Can Help Shape Nigeria's Future",
 		Slug:       "ai-changing-creative-industry-nigeria",
 		Excerpt:    "Creative technologist Muhammad Nurudeen Al-Mustafa discusses practical applications of AI, digital innovation, and the importance of human creativity.",

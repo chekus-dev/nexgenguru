@@ -84,7 +84,14 @@ func TestBuildPublicChatKnowledgeIncludesPublicPageGuidance(t *testing.T) {
 		knowledge.LearningVenue.MapURL == "" {
 		t.Errorf("learning venue = %#v, want the active hub and published location details", knowledge.LearningVenue)
 	}
-	if len(knowledge.Articles) == 0 || !strings.Contains(knowledge.Articles[0].Body, "human-led process") {
+	hasHumanLedProcessArticle := false
+	for _, article := range knowledge.Articles {
+		if strings.Contains(article.Body, "human-led process") {
+			hasHumanLedProcessArticle = true
+			break
+		}
+	}
+	if !hasHumanLedProcessArticle {
 		t.Error("chat knowledge should include the complete text of published articles")
 	}
 

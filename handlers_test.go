@@ -343,8 +343,9 @@ func TestAdminMessageImageRequiresAuthentication(t *testing.T) {
 func TestBlogPostRendersBodyHTML(t *testing.T) {
 	loadPages()
 
-	request := httptest.NewRequest(http.MethodGet, "/blog/"+posts[0].Slug, nil)
-	request.SetPathValue("slug", posts[0].Slug)
+	const slug = "using-ai-responsibly-in-creative-projects"
+	request := httptest.NewRequest(http.MethodGet, "/blog/"+slug, nil)
+	request.SetPathValue("slug", slug)
 	response := httptest.NewRecorder()
 
 	BlogPostHandler(response, request)
@@ -353,7 +354,9 @@ func TestBlogPostRendersBodyHTML(t *testing.T) {
 		t.Fatalf("BlogPostHandler() status = %d, want %d", response.Code, http.StatusOK)
 	}
 	body := response.Body.String()
-	if !strings.Contains(body, "<h3") || strings.Contains(body, "&lt;h3") {
+	if !strings.Contains(body, "A Student&#39;s Guide to Using AI Responsibly") ||
+		!strings.Contains(body, "<h2>Start with your own brief</h2>") ||
+		strings.Contains(body, "&lt;h2&gt;") {
 		t.Fatal("blog post body HTML was escaped instead of rendered")
 	}
 }
