@@ -11,3 +11,9 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+      - key: DB_MAX_OPEN_CONNS
+        value: "3"
+      - key: DB_MAX_IDLE_CONNS
+        value: "1"
+      - key: DB_CONN_MAX_LIFETIME
+        value: 5m

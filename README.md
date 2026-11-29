@@ -135,7 +135,7 @@ Each server instance processes up to 256 requests at once by default. Excess req
 
 This is overload protection, not a way for one instance or database to serve a million simultaneous visitors. That scale requires a CDN for static assets, a load balancer/autoscaling across multiple app instances, and a database plan/pooler sized for the expected write rate. The actual capacity must be measured in the target hosting environment.
 
-The database pool defaults to 10 open connections and 5 idle connections per app instance. Set `DB_MAX_OPEN_CONNS`, `DB_MAX_IDLE_CONNS`, and `DB_CONN_MAX_LIFETIME` to tune it; for example, `DB_MAX_OPEN_CONNS=20`, `DB_MAX_IDLE_CONNS=10`, and `DB_CONN_MAX_LIFETIME=30m`. Keep the total across all app instances within your PostgreSQL provider's limit, and use its connection pooler when recommended. Raising the app pool beyond the database's capacity can make outages more likely, not less.
+The database pool defaults to 3 open connections and 1 idle connection per app instance, with a 5-minute maximum connection lifetime. Set `DB_MAX_OPEN_CONNS`, `DB_MAX_IDLE_CONNS`, and `DB_CONN_MAX_LIFETIME` to tune it. Keep the total across all app instances within your PostgreSQL provider's limit; a pooler's client cap is shared with every other service using it. Lowering this app's pool does not free connections already held by other deployments or services.
 
 ### Admin access
 

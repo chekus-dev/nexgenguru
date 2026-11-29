@@ -24,9 +24,9 @@ type databasePoolConfig struct {
 
 func databasePoolConfigFromEnv() (databasePoolConfig, error) {
 	config := databasePoolConfig{
-		maxOpenConns:    10,
-		maxIdleConns:    5,
-		connMaxLifetime: 30 * time.Minute,
+		maxOpenConns:    3,
+		maxIdleConns:    1,
+		connMaxLifetime: 5 * time.Minute,
 	}
 
 	if value := strings.TrimSpace(os.Getenv("DB_MAX_OPEN_CONNS")); value != "" {

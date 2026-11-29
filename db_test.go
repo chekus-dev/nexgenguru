@@ -14,7 +14,7 @@ func TestDatabasePoolConfigFromEnvDefaultsAndOverrides(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if config != (databasePoolConfig{maxOpenConns: 10, maxIdleConns: 5, connMaxLifetime: 30 * time.Minute}) {
+	if config != (databasePoolConfig{maxOpenConns: 3, maxIdleConns: 1, connMaxLifetime: 5 * time.Minute}) {
 		t.Fatalf("default config = %+v", config)
 	}
 
