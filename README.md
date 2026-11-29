@@ -143,9 +143,18 @@ Set a strong `ADMIN_PASSWORD` of at least 16 characters in the deployment enviro
 
 The backend limits request bodies to 4 MiB, sets browser security headers, and marks admin responses as non-cacheable. Admin POST requests must have a same-origin `Origin` or `Referer`. Logout uses POST; same-origin checks also preserve logout links in already-open admin pages while rejecting cross-site links.
 
-### Vercel deployment
+### Render deployment
 
-The project uses Vercel's Go Framework preset for its root `main.go` HTTP server. Import the repository into Vercel with the repository root as the project root; `vercel.json` selects the Go preset. Templates and static assets are embedded in the Go binary, so they remain available when the runtime doesn't include the source directories. Admin sessions are stored in PostgreSQL so they work across server instances. Set `DATABASE_URL`, `ADMIN_PASSWORD`, and `GEMINI_API_KEY` in the Vercel project's Production environment (and Preview if needed). Vercel supplies `PORT`; do not set it manually. Ensure the PostgreSQL database is reachable from Vercel and that its schema migrations have been applied before promoting the deployment.
+Render is the primary deployment target. The repository includes a `render.yaml` Blueprint for the Go web service. If a Render service already exists, update that service to match these settings instead of creating a duplicate:
+
+- Build command: `go build -o app .`
+- Start command: `./app`
+- Health check path: `/healthz`
+- Environment variables: `DATABASE_URL` and `ADMIN_PASSWORD`
+
+Set `DATABASE_URL` to the PostgreSQL connection string and `ADMIN_PASSWORD` to a secret of at least 16 characters in Render's environment settings. Add `GEMINI_API_KEY` there if you want to enable chat and AI drafting; it is optional. Render supplies `PORT`, so do not set it manually. Templates and static assets are embedded in the Go binary, and admin sessions are stored in PostgreSQL so they work across service instances. Make sure the database is reachable from Render and its schema migrations are applied.
+
+The Blueprint uses Render's free web-service plan, which can sleep when idle and cause a cold start on the next request. Upgrade the service in Render if you need it to remain continuously available. The existing `vercel.json` is retained; no Vercel project settings are changed by this repository update.
 
 ### AI chat
 
