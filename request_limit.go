@@ -5,6 +5,9 @@ import "net/http"
 const defaultMaxConcurrentRequests = 256
 
 func limitConcurrentRequests(next http.Handler, max int) http.Handler {
+	if max < 1 {
+		max = 1
+	}
 	slots := make(chan struct{}, max)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

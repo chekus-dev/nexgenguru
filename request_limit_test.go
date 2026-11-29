@@ -46,3 +46,16 @@ func TestLimitConcurrentRequestsShedsLoadAndKeepsHealthAvailable(t *testing.T) {
 		t.Fatalf("accepted response status = %d, want %d", firstResponse.Code, http.StatusNoContent)
 	}
 }
+
+func TestLimitConcurrentRequestsDefaultsInvalidLimitToOne(t *testing.T) {
+	handler := limitConcurrentRequests(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	}), 0)
+
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/work", nil))
+
+	if response.Code != http.StatusNoContent {
+		t.Fatalf("response status = %d, want %d", response.Code, http.StatusNoContent)
+	}
+}
