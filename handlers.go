@@ -64,7 +64,7 @@ var posts = []Post{
 		Title:    "A Student's Guide to Using AI Responsibly in Creative Projects",
 		Slug:     "using-ai-responsibly-in-creative-projects",
 		Excerpt:  "Use AI to explore ideas and support your process while keeping your work thoughtful, accurate, and your own.",
-		ImageURL: "/static/nigerian-students.png",
+		ImageURL: "/static/nigerian-students.png?v=2",
 		ImageAlt: "Learners collaborating on a digital project at the NexGen Innovation Hub.",
 		Category: "AI & Digital Skills",
 		Date:     time.Date(2026, time.November, 29, 0, 0, 0, 0, time.UTC),
