@@ -80,6 +80,7 @@ func main() {
 	mux.HandleFunc("GET /admin/login", AdminLoginHandler)
 	mux.HandleFunc("POST /admin/login", AdminLoginSubmitHandler)
 	mux.HandleFunc("GET /admin/logout", AdminLogoutHandler)
+	mux.HandleFunc("POST /admin/logout", AdminLogoutHandler)
 	mux.HandleFunc("GET /admin", AdminDashboardHandler)
 	mux.HandleFunc("GET /admin/applications", AdminApplicationsHandler)
 	mux.HandleFunc("POST /admin/applications/{id}/welcome-draft", AdminApplicationWelcomeDraftHandler)
@@ -108,7 +109,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              ":" + port,
-		Handler:           limitConcurrentRequests(mux, maxConcurrentRequests),
+		Handler:           secureBackend(limitConcurrentRequests(mux, maxConcurrentRequests)),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      40 * time.Second,

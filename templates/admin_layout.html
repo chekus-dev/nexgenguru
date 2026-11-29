@@ -73,10 +73,12 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
             Back to Website
         </a>
-        <a href="/admin/logout" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all text-sm font-medium mt-1">
+        <form action="/admin/logout" method="POST">
+        <button type="submit" class="flex w-full items-center gap-3 px-3 py-2.5 text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all text-sm font-medium mt-1">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
             Logout
-        </a>
+        </button>
+        </form>
     </div>
 </aside>
 
@@ -128,7 +130,9 @@
                     </div>
                     <a href="/admin" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Dashboard</a>
                     <a href="/" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">View website</a>
-                    <a href="/admin/logout" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">Sign out</a>
+                    <form action="/admin/logout" method="POST">
+                    <button type="submit" class="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50">Sign out</button>
+                    </form>
                 </div>
             </div>
         </div>

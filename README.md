@@ -141,6 +141,8 @@ The database pool defaults to 10 open connections and 5 idle connections per app
 
 Set a strong `ADMIN_PASSWORD` of at least 16 characters in the deployment environment or secret manager. Admin login is disabled when it is unset or shorter than 16 characters; there is no built-in default password. Rotate any password that may have been used with an earlier deployment.
 
+The backend limits request bodies to 4 MiB, sets browser security headers, and marks admin responses as non-cacheable. Admin POST requests must have a same-origin `Origin` or `Referer`. Logout uses POST; same-origin checks also preserve logout links in already-open admin pages while rejecting cross-site links.
+
 ### AI chat
 
 For local development, set `GEMINI_API_KEY` in the ignored `.env` file; the app loads it on startup. Add your Google AI Studio API key, then restart the app:
