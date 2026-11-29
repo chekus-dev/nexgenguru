@@ -57,6 +57,9 @@ func main() {
 	if err := initializeAdminContentStore(); err != nil {
 		log.Fatal("admin content store: ", err)
 	}
+	if err := initializeAdminSessionStore(db); err != nil {
+		log.Fatal("admin session store: ", err)
+	}
 
 	mux := http.NewServeMux()
 	mux.Handle("GET /static/", http.FileServer(http.FS(appAssets)))

@@ -145,7 +145,7 @@ The backend limits request bodies to 4 MiB, sets browser security headers, and m
 
 ### Vercel deployment
 
-The project uses Vercel's Go Framework preset for its root `main.go` HTTP server. Import the repository into Vercel with the repository root as the project root; `vercel.json` selects the Go preset. Templates and static assets are embedded in the Go binary, so they remain available when the runtime doesn't include the source directories. Set `DATABASE_URL`, `ADMIN_PASSWORD`, and `GEMINI_API_KEY` in the Vercel project's Production environment (and Preview if needed). Vercel supplies `PORT`; do not set it manually. Ensure the PostgreSQL database is reachable from Vercel and that its schema migrations have been applied before promoting the deployment.
+The project uses Vercel's Go Framework preset for its root `main.go` HTTP server. Import the repository into Vercel with the repository root as the project root; `vercel.json` selects the Go preset. Templates and static assets are embedded in the Go binary, so they remain available when the runtime doesn't include the source directories. Admin sessions are stored in PostgreSQL so they work across server instances. Set `DATABASE_URL`, `ADMIN_PASSWORD`, and `GEMINI_API_KEY` in the Vercel project's Production environment (and Preview if needed). Vercel supplies `PORT`; do not set it manually. Ensure the PostgreSQL database is reachable from Vercel and that its schema migrations have been applied before promoting the deployment.
 
 ### AI chat
 

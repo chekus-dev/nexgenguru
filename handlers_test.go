@@ -253,6 +253,7 @@ func TestAdminLoginUnavailableWithShortPassword(t *testing.T) {
 
 func TestAdminLoginWithConfiguredPasswordCreatesSession(t *testing.T) {
 	t.Setenv("ADMIN_PASSWORD", "configured-test-password")
+	store := installMemoryAdminSessionStore(t)
 	loadAdminPages()
 
 	request := httptest.NewRequest(http.MethodPost, "/admin/login", strings.NewReader("password=configured-test-password"))
@@ -275,12 +276,21 @@ func TestAdminLoginWithConfiguredPasswordCreatesSession(t *testing.T) {
 
 	authenticatedRequest := httptest.NewRequest(http.MethodGet, "/admin", nil)
 	authenticatedRequest.AddCookie(cookie)
-	if !isAuthenticated(authenticatedRequest) {
+	adminSessions = store.anotherInstance()
+	authenticated, err := isAuthenticated(authenticatedRequest)
+	if err != nil {
+		t.Fatalf("isAuthenticated() returned an error: %v", err)
+	}
+	if !authenticated {
 		t.Fatal("isAuthenticated() = false after successful login")
 	}
 
 	AdminLogoutHandler(httptest.NewRecorder(), authenticatedRequest)
-	if isAuthenticated(authenticatedRequest) {
+	authenticated, err = isAuthenticated(authenticatedRequest)
+	if err != nil {
+		t.Fatalf("isAuthenticated() after logout returned an error: %v", err)
+	}
+	if authenticated {
 		t.Fatal("isAuthenticated() = true after logout")
 	}
 }

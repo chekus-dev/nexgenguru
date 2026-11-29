@@ -6,7 +6,6 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 )
 
 func TestAdminAssistantRequiresAuthentication(t *testing.T) {
@@ -38,14 +37,7 @@ func TestAdminAssistantPageRequiresAuthentication(t *testing.T) {
 
 func TestAdminAssistantPageRendersForAuthenticatedAdmin(t *testing.T) {
 	token := "admin-assistant-page-test-session"
-	adminSessions.Lock()
-	adminSessions.expiries[token] = time.Now().Add(time.Hour)
-	adminSessions.Unlock()
-	t.Cleanup(func() {
-		adminSessions.Lock()
-		delete(adminSessions.expiries, token)
-		adminSessions.Unlock()
-	})
+	seedAdminSessionForTest(t, token)
 	loadAdminPages()
 
 	request := httptest.NewRequest(http.MethodGet, "/admin/assistant", nil)
@@ -76,14 +68,7 @@ func TestAdminAssistantChatUsesPublicContextAndDraftOnlyPolicy(t *testing.T) {
 	t.Setenv("GEMINI_API_KEY", "test-api-key")
 
 	token := "admin-assistant-test-session"
-	adminSessions.Lock()
-	adminSessions.expiries[token] = time.Now().Add(time.Hour)
-	adminSessions.Unlock()
-	t.Cleanup(func() {
-		adminSessions.Lock()
-		delete(adminSessions.expiries, token)
-		adminSessions.Unlock()
-	})
+	seedAdminSessionForTest(t, token)
 
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var payload geminiRequest

@@ -12,14 +12,8 @@ import (
 	"net/http"
 	"os"
 	"strings"
-	"sync"
 	"time"
 )
-
-var adminSessions = struct {
-	sync.Mutex
-	expiries map[string]time.Time
-}{expiries: make(map[string]time.Time)}
 
 func generateToken() (string, error) {
 	b := make([]byte, 32)
@@ -29,24 +23,22 @@ func generateToken() (string, error) {
 	return base64.URLEncoding.EncodeToString(b), nil
 }
 
-func isAuthenticated(r *http.Request) bool {
+func isAuthenticated(r *http.Request) (bool, error) {
 	cookie, err := r.Cookie("admin_session")
 	if err != nil {
-		return false
+		return false, nil
 	}
-	adminSessions.Lock()
-	defer adminSessions.Unlock()
-
-	expiry, ok := adminSessions.expiries[cookie.Value]
-	if !ok || time.Now().After(expiry) {
-		delete(adminSessions.expiries, cookie.Value)
-		return false
-	}
-	return true
+	return adminSessions.valid(r.Context(), cookie.Value)
 }
 
 func requireAuth(w http.ResponseWriter, r *http.Request) bool {
-	if !isAuthenticated(r) {
+	authenticated, err := isAuthenticated(r)
+	if err != nil {
+		log.Printf("admin session validation failed: %v", err)
+		http.Error(w, "Admin authentication is temporarily unavailable.", http.StatusServiceUnavailable)
+		return false
+	}
+	if !authenticated {
 		http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
 		return false
 	}
@@ -87,7 +79,13 @@ func renderAdmin(w http.ResponseWriter, name string, status int, d map[string]in
 // ---------- Handlers ----------
 
 func AdminLoginHandler(w http.ResponseWriter, r *http.Request) {
-	if isAuthenticated(r) {
+	authenticated, err := isAuthenticated(r)
+	if err != nil {
+		log.Printf("admin session validation failed: %v", err)
+		http.Error(w, "Admin authentication is temporarily unavailable.", http.StatusServiceUnavailable)
+		return
+	}
+	if authenticated {
 		http.Redirect(w, r, "/admin", http.StatusSeeOther)
 		return
 	}
@@ -123,9 +121,11 @@ func AdminLoginSubmitHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	expires := time.Now().Add(24 * time.Hour)
-	adminSessions.Lock()
-	adminSessions.expiries[token] = expires
-	adminSessions.Unlock()
+	if err := adminSessions.create(r.Context(), token, expires); err != nil {
+		log.Printf("admin session creation failed: %v", err)
+		http.Error(w, "Could not start admin session.", http.StatusServiceUnavailable)
+		return
+	}
 
 	http.SetCookie(w, &http.Cookie{
 		Name:     "admin_session",
@@ -140,17 +140,21 @@ func AdminLoginSubmitHandler(w http.ResponseWriter, r *http.Request) {
 
 func AdminLogoutHandler(w http.ResponseWriter, r *http.Request) {
 	cookie, err := r.Cookie("admin_session")
-	if err == nil {
-		adminSessions.Lock()
-		delete(adminSessions.expiries, cookie.Value)
-		adminSessions.Unlock()
-	}
 	http.SetCookie(w, &http.Cookie{
-		Name:   "admin_session",
-		Value:  "",
-		Path:   "/",
-		MaxAge: -1,
+		Name:     "admin_session",
+		Value:    "",
+		Path:     "/",
+		MaxAge:   -1,
+		HttpOnly: true,
+		SameSite: http.SameSiteStrictMode,
 	})
+	if err == nil {
+		if err := adminSessions.delete(r.Context(), cookie.Value); err != nil {
+			log.Printf("admin session deletion failed: %v", err)
+			http.Error(w, "Could not end the admin session.", http.StatusServiceUnavailable)
+			return
+		}
+	}
 	http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
 }
 
