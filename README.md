@@ -154,7 +154,7 @@ Render is the primary deployment target. The repository includes a `render.yaml`
 
 Set `DATABASE_URL` to the PostgreSQL connection string and `ADMIN_PASSWORD` to a secret of at least 16 characters in Render's environment settings. Add `GEMINI_API_KEY` there if you want to enable chat and AI drafting; it is optional. Render supplies `PORT`, so do not set it manually. Templates and static assets are embedded in the Go binary, and admin sessions are stored in PostgreSQL so they work across service instances. Make sure the database is reachable from Render and its schema migrations are applied.
 
-The Blueprint uses Render's free web-service plan, which can sleep when idle and cause a cold start on the next request. Upgrade the service in Render if you need it to remain continuously available. The existing `vercel.json` is retained; no Vercel project settings are changed by this repository update.
+The Blueprint uses Render's free web-service plan, which can sleep when idle and cause a cold start on the next request. Upgrade the service in Render if you need it to remain continuously available.
 
 ### AI chat
 
