@@ -124,7 +124,7 @@ func loadPages() {
 
 	for _, n := range []string{"home", "about", "courses", "schools", "apply", "testimonials", "blog", "post", "contact"} {
 		tmpl := template.New("root").Funcs(funcMap)
-		pages[n] = template.Must(tmpl.ParseFiles("templates/layout.html", "templates/"+n+".html"))
+		pages[n] = template.Must(tmpl.ParseFS(appAssets, "templates/layout.html", "templates/"+n+".html"))
 	}
 }
 
