@@ -32,7 +32,8 @@ func initializeAdminSessionStore(database *sql.DB) error {
 	statements := []string{
 		`CREATE TABLE IF NOT EXISTS admin_sessions (
 			token_hash TEXT PRIMARY KEY,
-			expires_at TIMESTAMPTZ NOT NULL
+			expires_at TIMESTAMPTZ NOT NULL,
+			csrf_token TEXT NOT NULL DEFAULT ''
 		)`,
 		`CREATE INDEX IF NOT EXISTS admin_sessions_expiry_idx
 			ON admin_sessions (expires_at)`,
@@ -52,8 +53,8 @@ func (s postgresAdminSessionStore) create(ctx context.Context, token string, exp
 		return fmt.Errorf("remove expired admin sessions: %w", err)
 	}
 	if _, err := s.db.ExecContext(ctx,
-		`INSERT INTO admin_sessions (token_hash, expires_at) VALUES ($1, $2)`,
-		hashAdminSessionToken(token), expiresAt); err != nil {
+		`INSERT INTO admin_sessions (token_hash, expires_at, csrf_token) VALUES ($1, $2, $3)`,
+		hashAdminSessionToken(token), expiresAt, ""); err != nil {
 		return fmt.Errorf("save admin session: %w", err)
 	}
 	return nil
