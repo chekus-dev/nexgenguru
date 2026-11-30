@@ -62,7 +62,7 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
-	mux.Handle("GET /static/", http.FileServer(http.FS(appAssets)))
+	mux.Handle("GET /static/", staticAssetsHandler())
 	mux.HandleFunc("POST /api/chat", GeminiChatHandler)
 	mux.HandleFunc("GET /{$}", HomeHandler)
 	mux.Handle("GET /home", http.RedirectHandler("/", http.StatusMovedPermanently))

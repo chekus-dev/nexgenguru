@@ -7,7 +7,7 @@ import (
 )
 
 func TestEmbeddedStaticAssetsAreServedFromTheBundle(t *testing.T) {
-	handler := http.FileServer(http.FS(appAssets))
+	handler := staticAssetsHandler()
 	response := httptest.NewRecorder()
 	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/static/app.min.css", nil))
 
@@ -20,7 +20,7 @@ func TestEmbeddedStaticAssetsAreServedFromTheBundle(t *testing.T) {
 }
 
 func TestPortfolioTemplatePNGIsServed(t *testing.T) {
-	handler := http.FileServer(http.FS(appAssets))
+	handler := staticAssetsHandler()
 	response := httptest.NewRecorder()
 	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/static/graphic-design-portfolio-template.png", nil))
 
@@ -29,6 +29,9 @@ func TestPortfolioTemplatePNGIsServed(t *testing.T) {
 	}
 	if contentType := response.Header().Get("Content-Type"); contentType != "image/png" {
 		t.Fatalf("portfolio template PNG content type = %q, want %q", contentType, "image/png")
+	}
+	if cacheControl := response.Header().Get("Cache-Control"); cacheControl != "public, max-age=86400" {
+		t.Errorf("portfolio template PNG Cache-Control = %q, want %q", cacheControl, "public, max-age=86400")
 	}
 	if response.Body.Len() == 0 {
 		t.Fatal("portfolio template PNG response was empty")
