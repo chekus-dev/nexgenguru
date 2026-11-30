@@ -126,7 +126,7 @@ var posts = []Post{
 		<p>Design a one-page event poster for an imagined workshop. Decide on the audience and the single most important message, then create two layout options. Choose one, refine its spacing and type hierarchy, and make a matching social media version. Ask someone to look at it briefly and tell you what they noticed first. Use their response to decide what to improve.</p>
 		<p>Repeat this process with a different kind of brief. A small collection of distinct, well-explained projects can communicate your range more effectively than many unfinished designs.</p>
 		<h2>Use the Figma-ready starter template</h2>
-		<p>Use <a href="/static/graphic-design-portfolio-template.svg" download>the portfolio template reference</a> as a visual guide for your own case study. Import it into Figma by dragging the SVG onto your canvas. It contains the supplied portfolio image as one embedded picture, so create your own editable layers over or alongside it; it is not a native Figma file.</p>`,
+		<p>Download the <a href="/static/graphic-design-portfolio-template.png" download>PNG for mobile</a> or the <a href="/static/graphic-design-portfolio-template.svg" download>SVG for Figma</a> as a visual guide for your own case study. Import the SVG into Figma by dragging it onto your canvas. It contains the supplied portfolio image as one embedded picture, so create your own editable layers over or alongside it; it is not a native Figma file.</p>`,
 	},
 }
 
