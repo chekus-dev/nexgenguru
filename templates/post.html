@@ -20,7 +20,7 @@
 
             {{ if .Post.ImageURL }}
             <figure class="group relative mt-6 overflow-hidden rounded-2xl bg-[#211f32] shadow-xl sm:mt-8 sm:rounded-3xl">
-                <img src="{{ .Post.ImageURL }}" alt="{{ .Post.ImageAlt }}" class="{{ if eq .Post.Slug "building-your-first-graphic-design-portfolio" }}aspect-[3/2]{{ else }}aspect-video{{ end }} w-full object-cover transition duration-700 group-hover:scale-[1.02]">
+                <img src="{{ .Post.ImageURL }}" alt="{{ .Post.ImageAlt }}" fetchpriority="high" decoding="async" class="{{ if eq .Post.Slug "building-your-first-graphic-design-portfolio" }}aspect-[3/2]{{ else }}aspect-video{{ end }} w-full object-cover transition duration-700 group-hover:scale-[1.02]">
             </figure>
             {{ end }}
 

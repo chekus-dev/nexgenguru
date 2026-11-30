@@ -37,3 +37,19 @@ func TestPortfolioTemplatePNGIsServed(t *testing.T) {
 		t.Fatal("portfolio template PNG response was empty")
 	}
 }
+
+func TestOptimizedHomepageImageIsServedAsWebP(t *testing.T) {
+	handler := staticAssetsHandler()
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/static/nigerian-students.webp", nil))
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("optimized homepage image status = %d, want %d", response.Code, http.StatusOK)
+	}
+	if contentType := response.Header().Get("Content-Type"); contentType != "image/webp" {
+		t.Fatalf("optimized homepage image content type = %q, want %q", contentType, "image/webp")
+	}
+	if response.Body.Len() == 0 {
+		t.Fatal("optimized homepage image response was empty")
+	}
+}
